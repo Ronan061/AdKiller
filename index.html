@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ad killer</title>
+<meta name="description" content="Ad-free apps that open right on the page, starting with a barcode and QR code scanner.">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Ad killer">
+<style>
+/* VOICE: calm and familiar, like a phone's own app store; no clutter, no ads.
+   IDEA: an app store shelf where "Open" runs the app right there instead of installing it.
+   PICTURE: a featured card for the newest app, then rows of rounded app icons with Open buttons.
+   COLOUR and TYPE: white or near-black ground, one system blue for actions, each app with its own icon colour; the phone's own system font.
+   LAYOUT: store home (featured card, search, list); tapping Open slides the app over the whole screen with a back button. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#111,#f5f5f7);--soft:light-dark(#6e6e73,#98989d);
+--line:light-dark(#e1e1e6,#2c2c2e);--blue:light-dark(#0a66e8,#3d8bff);--pill:light-dark(#eef0f5,#2c2c2e);--field:light-dark(#e6e6eb,#1c1c1e);
+--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;--ok:light-dark(#1a7f4b,#5fd39a);--bad:light-dark(#c4271d,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--font);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.home{max-width:760px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.date{font-size:13px;font-weight:600;color:var(--soft);text-transform:uppercase;letter-spacing:.02em}
+h1{font-size:clamp(32px,7vw,40px);line-height:1.05;margin:2px 0 16px;font-weight:800;letter-spacing:-.02em}
+.feature{display:block;border-radius:20px;overflow:hidden;background:linear-gradient(135deg,#0a4fc4,#2f86ff 60%,#62b1ff);color:#fff;text-decoration:none;box-shadow:0 10px 30px rgba(10,80,200,.25);margin-bottom:22px}
+.feature .art{height:clamp(150px,30vw,210px);position:relative}
+.feature .art svg{position:absolute;inset:0;width:100%;height:100%}
+.feature .txt{padding:16px 18px 18px;display:flex;align-items:center;gap:14px;background:rgba(0,0,0,.14)}
+.feature .k{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
+.feature .t{font-size:22px;font-weight:800;line-height:1.15;letter-spacing:-.01em}
+.feature .s{font-size:15px;opacity:.9}
+.feature .open{margin-left:auto;background:rgba(255,255,255,.95);color:#0a4fc4}
+.search{display:flex;align-items:center;gap:8px;background:var(--field);border-radius:12px;padding:0 12px;margin:0 0 14px}
+.search input{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;min-height:42px;outline:none}
+.search svg{flex:none;opacity:.55}
+h2{font-size:22px;font-weight:800;margin:6px 0 6px;letter-spacing:-.01em}
+.list{background:var(--card);border-radius:16px;padding:0 14px}
+.app{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.app:first-child{border-top:0}
+.icon{width:62px;height:62px;border-radius:14px;flex:none;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+.icon svg{width:100%;height:100%;display:block}
+.app .name{font-weight:600;font-size:17px}
+.app .sub{color:var(--soft);font-size:14px}
+.app .meta{flex:1}
+.open{border:0;border-radius:99px;background:var(--pill);color:var(--blue);font:700 15px/1 var(--font);padding:0 18px;min-height:32px;min-width:72px;cursor:pointer;text-transform:uppercase;letter-spacing:.02em}
+.open:focus-visible,button:focus-visible,input:focus-visible,.feature:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.soon .name{color:var(--soft)}
+.soon .open{color:var(--soft);cursor:default}
+.empty{color:var(--soft);padding:14px 0}
+.foot{color:var(--soft);font-size:13px;margin-top:22px;text-align:center}
+/* app view */
+.view{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:5;transform:translateX(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+.view.on{transform:none;visibility:visible}
+.bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.back{border:0;background:none;color:var(--blue);font:inherit;font-size:17px;min-height:44px;padding:0 6px;display:flex;align-items:center;gap:2px;cursor:pointer}
+.bar .ttl{position:absolute;left:50%;transform:translateX(-50%);font-weight:600;font-size:17px;white-space:nowrap;pointer-events:none}
+.pane{max-width:760px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.card{background:var(--card);border-radius:16px;padding:18px}
+/* scanner */
+.scanhead{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
+.go{width:150px;height:150px;border-radius:50%;border:0;cursor:pointer;color:#fff;font:800 22px/1 var(--font);letter-spacing:.04em;
+background:radial-gradient(circle at 38% 30%,#5aa0ff,var(--blue) 55%,#0947a8);box-shadow:0 12px 26px rgba(10,90,220,.35),inset 0 -6px 12px rgba(0,0,0,.25),inset 0 4px 8px rgba(255,255,255,.3);transition:transform .08s}
+.go:active{transform:scale(.96)}
+.hint{color:var(--soft);font-size:15px;margin:0;max-width:34ch}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--pill);color:var(--blue);font:600 16px/1.2 var(--font);cursor:pointer;text-decoration:none}
+.btn input{position:absolute;width:1px;height:1px;opacity:0}
+.manual{display:flex;gap:8px;width:100%;max-width:380px}
+.manual input{flex:1;font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:12px;border:0;background:var(--field);color:var(--ink)}
+.result{margin-top:16px}
+.cam{position:relative;border-radius:14px;overflow:hidden;background:#000;margin-bottom:12px}
+.cam[hidden],#out[hidden]{display:none}
+.cam video{display:block;width:100%;max-height:55vh;object-fit:cover}
+.aim{position:absolute;left:12%;right:12%;top:30%;bottom:30%;border:2px solid rgba(255,255,255,.9);border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.3);pointer-events:none}
+.aim::after{content:"";position:absolute;left:4%;right:4%;top:50%;height:2px;background:#ff453a}
+.camrow{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
+.camrow button{background:rgba(0,0,0,.6);color:#fff}
+.lab{font-size:13px;font-weight:600;color:var(--soft);text-transform:uppercase;letter-spacing:.02em;margin-bottom:6px}
+.digits{font-size:clamp(28px,7vw,42px);font-weight:700;line-height:1.1;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.digits.long{font-size:clamp(17px,3.5vw,22px);font-weight:500;letter-spacing:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.tag{font-size:13px;background:var(--pill);border-radius:99px;padding:3px 10px;color:var(--soft)}
+.result .row{justify-content:flex-start}
+.status{font-size:15px;min-height:1.4em;margin:10px 0 0}
+.status.ok{color:var(--ok)}.status.bad{color:var(--bad)}
+.shot{display:none;max-height:130px;max-width:100%;border-radius:10px;margin-top:10px;object-fit:contain}
+.muted{color:var(--soft)}
+.hist{margin-top:16px}
+.histhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.histhead h3{margin:0;font-size:20px;font-weight:700}
+ul.past{list-style:none;margin:6px 0 0;padding:0}
+ul.past li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.code{font-weight:600;font-size:17px;overflow-wrap:anywhere}
+.when{font-size:13px;color:var(--soft);white-space:nowrap}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.acts .btn{min-height:38px;padding:0 12px;font-size:15px}
+.copied{color:var(--ok)!important}
+.drop{outline:3px dashed var(--blue);outline-offset:4px}
+@media(prefers-reduced-motion:reduce){.view{transition:none}.go{transition:none}}
+</style>
+</head>
+<body>
+<main class="home" id="home">
+  <div class="date" id="today"></div>
+  <h1>Ad killer</h1>
+  <a class="feature" href="#scanner" data-open="scanner" aria-label="Open Barcode Scanner">
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+        <defs><linearGradient id="ph" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#dfe9ff"/></linearGradient></defs>
+        <circle cx="340" cy="30" r="90" fill="#fff" opacity=".08"/><circle cx="40" cy="190" r="70" fill="#fff" opacity=".07"/>
+        <g transform="translate(200 104) rotate(-8)">
+          <rect x="-58" y="-92" width="116" height="190" rx="20" fill="#0b2f73" opacity=".35" transform="translate(6 8)"/>
+          <rect x="-58" y="-92" width="116" height="190" rx="20" fill="#14171c"/>
+          <rect x="-50" y="-82" width="100" height="170" rx="13" fill="url(#ph)"/>
+          <rect x="-36" y="-40" width="72" height="56" rx="6" fill="#fff" stroke="#0a66e8" stroke-width="2.5"/>
+          <g fill="#14171c"><rect x="-28" y="-32" width="3" height="40"/><rect x="-22" y="-32" width="6" height="40"/><rect x="-13" y="-32" width="2" height="40"/><rect x="-8" y="-32" width="5" height="40"/><rect x="0" y="-32" width="2" height="40"/><rect x="5" y="-32" width="6" height="40"/><rect x="14" y="-32" width="3" height="40"/><rect x="20" y="-32" width="2" height="40"/><rect x="25" y="-32" width="4" height="40"/></g>
+          <rect x="-40" y="-13" width="80" height="2.5" fill="#ff453a"/>
+          <rect x="-36" y="32" width="72" height="12" rx="6" fill="#0a66e8"/>
+          <rect x="-30" y="52" width="60" height="6" rx="3" fill="#b9c8e6"/>
+        </g>
+      </svg>
+    </div>
+    <div class="txt">
+      <div><div class="k">No ads</div><div class="t">Barcode Scanner</div><div class="s">Point, scan, done.</div></div>
+      <span class="open">Open</span>
+    </div>
+  </a>
+  <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search apps" aria-label="Search apps" autocomplete="off"></label>
+  <h2>All apps</h2>
+  <div class="list" id="apps"></div>
+  <p class="foot">No ads and no tracking. Everything runs on this page.</p>
+</main>
+
+<section class="view" id="v-scanner" aria-label="Barcode Scanner" aria-hidden="true">
+  <div class="bar"><button class="back" type="button" data-back aria-label="Back to apps"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg> Apps</button><span class="ttl">Barcode Scanner</span></div>
+  <div class="pane">
+    <div class="card" id="scanzone">
+      <div class="scanhead">
+        <button class="go" id="go" type="button" aria-label="Scan a barcode">SCAN</button>
+        <p class="hint" id="hint">Tap Scan and take a photo of the barcode or QR code.</p>
+        <div class="row">
+          <label class="btn" id="takebtn">Take a photo<input id="cam" type="file" accept="image/*" capture="environment"></label>
+          <label class="btn">Choose a photo<input id="pick" type="file" accept="image/*"></label>
+        </div>
+        <form class="manual" id="manual" autocomplete="off"><input id="typed" placeholder="Or type a code" aria-label="Type a code"><button class="btn" type="submit">Add</button></form>
+      </div>
+      <div class="result" aria-live="polite">
+        <div class="cam" id="camwrap" hidden><video id="vid" playsinline muted autoplay></video><div class="aim"></div>
+          <div class="camrow"><button class="btn" id="torch" type="button" hidden>Light</button><button class="btn" id="stop" type="button">Stop</button></div></div>
+        <div id="out"></div>
+        <p class="status" id="status"></p>
+        <img class="shot" id="shot" alt="The photo that was scanned">
+      </div>
+    </div>
+    <div class="card hist">
+      <div class="histhead"><h3>Past scans</h3><span id="clearbox"><button class="btn" id="clear" type="button">Clear all</button></span></div>
+      <ul class="past" id="list"></ul>
+    </div>
+    <p class="foot">Codes are read right on this page. Past scans stay in this browser only. Barcode reading by ZXing (Apache 2.0).</p>
+  </div>
+</section>
+
+<script src="zxing.min.js"></script>
+<script>
+{
+function makeReader(Z){
+  const r=new Z.MultiFormatReader();
+  const h=new Map();
+  const F=Z.BarcodeFormat;
+  h.set(Z.DecodeHintType.TRY_HARDER,true);
+  h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.CODE_93,F.ITF,F.CODABAR,F.QR_CODE,F.DATA_MATRIX,F.PDF_417,F.AZTEC]);
+  r.setHints(h);
+  return r;
+}
+function rotLum(l,w,h){const o=new Uint8ClampedArray(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)o[x*h+(h-1-y)]=l[y*w+x];return o;}
+function tryLum(Z,reader,l,w,h){
+  for(const B of [Z.HybridBinarizer,Z.GlobalHistogramBinarizer]){
+    try{const bmp=new Z.BinaryBitmap(new B(new Z.RGBLuminanceSource(l,w,h)));return reader.decodeWithState(bmp);}
+    catch(e){reader.reset();}
+  }
+  return null;
+}
+function decodeLum(Z,l,w,h){
+  const reader=makeReader(Z);
+  const imgs=[[l,w,h],[rotLum(l,w,h),h,w]];
+  for(const [a,b,c] of imgs){const r=tryLum(Z,reader,a,b,c);if(r)return {text:r.getText(),format:Z.BarcodeFormat[r.getBarcodeFormat()]};}
+  for(const [a,b,c] of imgs)for(const B of [Z.HybridBinarizer,Z.GlobalHistogramBinarizer]){
+    const t=upceScan(Z,new Z.BinaryBitmap(new B(new Z.RGBLuminanceSource(a,b,c))));if(t)return {text:t,format:'UPC_E'};}
+  return null;
+}
+function toLum(rgba,w,h){const l=new Uint8ClampedArray(w*h);for(let i=0,j=0;i<l.length;i++,j+=4)l[i]=(rgba[j]*77+rgba[j+1]*150+rgba[j+2]*29)>>8;return l;}
+function upceToA(u){const n=u[0],d=u.slice(1,7),c=u[7],l=d[5];
+  if(l<'3')return n+d[0]+d[1]+l+'0000'+d.slice(2,5)+c;
+  if(l==='3')return n+d.slice(0,3)+'00000'+d.slice(3,5)+c;
+  if(l==='4')return n+d.slice(0,4)+'00000'+d[4]+c;
+  return n+d.slice(0,5)+'0000'+l+c;}
+function upcaOk(a){let s=0;for(let i=0;i<11;i++)s+=(+a[i])*(i%2?1:3);return (10-s%10)%10===+a[11];}
+function upceScan(Z,bmp){
+  const C=new Z.MultiFormatOneDReader(null).readers[0].readers.find(r=>r.getBarcodeFormat()===Z.BarcodeFormat.UPC_E).constructor;
+  const END=Int32Array.from([1,1,1,1,1,1]);
+  const tryRow=row=>{
+    let start;try{start=C.findStartGuardPattern(row);}catch(e){return null;}
+    for(let guard=0;guard<4&&start;guard++){
+      try{
+        const cnt=new Int32Array(4);let off=start[1],s='',lg=0;
+        for(let x=0;x<6;x++){const m=C.decodeDigit(row,cnt,off,C.L_AND_G_PATTERNS);s+=m%10;for(const c of cnt)off+=c;if(m>=10)lg|=1<<(5-x);}
+        const end=C.findGuardPatternWithoutCounters(row,off,true,END);
+        const q=end[1]+(end[1]-end[0]);if(q>=row.getSize()||!row.isRange(end[1],q,false))throw 0;
+        const P=C.NUMSYS_AND_CHECK_DIGIT_PATTERNS;let out=null;
+        for(let ns=0;ns<=1&&!out;ns++)for(let d=0;d<10;d++)if(P[ns][d]===lg){out=ns+s+d;break;}
+        if(out&&upcaOk(upceToA(out)))return out;
+      }catch(e){}
+      try{start=C.findGuardPattern(row,start[1],false,C.START_END_PATTERN,new Int32Array(3));}catch(e){start=null;}
+    }
+    return null;
+  };
+  const h=bmp.getHeight(),step=Math.max(1,Math.floor(h/60));let row=null;
+  for(let i=0;i<h;i+=step){
+    const y=Math.floor(h/2)+((i/step)%2?-1:1)*Math.floor(i/2);if(y<0||y>=h)continue;
+    try{row=bmp.getBlackRow(y,row);}catch(e){continue;}
+    let r=tryRow(row);if(r)return r;row.reverse();r=tryRow(row);row.reverse();if(r)return r;
+  }
+  return null;
+}
+
+const $=id=>document.getElementById(id);
+/* ---------- store home ---------- */
+const ICONS={scanner:'<svg viewBox="0 0 64 64"><defs><linearGradient id="gs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d8bff"/><stop offset="1" stop-color="#0a4fc4"/></linearGradient></defs><rect width="64" height="64" fill="url(#gs)"/><g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"><path d="M14 22v-6a2 2 0 0 1 2-2h6M42 14h6a2 2 0 0 1 2 2v6M50 42v6a2 2 0 0 1-2 2h-6M22 50h-6a2 2 0 0 1-2-2v-6"/></g><g fill="#fff"><rect x="21" y="22" width="2.5" height="20"/><rect x="25.5" y="22" width="4.5" height="20"/><rect x="32" y="22" width="2" height="20"/><rect x="36" y="22" width="4" height="20"/><rect x="41.5" y="22" width="2" height="20"/></g><rect x="17" y="31" width="30" height="2" fill="#ff6b5e"/></svg>',
+soon:'<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="currentColor" opacity=".12"/><path d="M32 22v20M22 32h20" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" opacity=".45"/></svg>'};
+const APPS=[{id:'scanner',name:'Barcode Scanner',sub:'Scan barcodes and QR codes',tags:'upc qr code product lookup camera'}];
+function renderApps(){
+  const q=($('q').value||'').trim().toLowerCase();
+  const list=$('apps');list.textContent='';
+  const hits=APPS.filter(a=>!q||(a.name+' '+a.sub+' '+a.tags).toLowerCase().includes(q));
+  for(const a of hits){
+    const row=document.createElement('div');row.className='app';
+    row.innerHTML='<div class="icon">'+ICONS[a.id]+'</div><div class="meta"><div class="name"></div><div class="sub"></div></div><button class="open" type="button">Open</button>';
+    row.querySelector('.name').textContent=a.name;row.querySelector('.sub').textContent=a.sub;
+    row.querySelector('.open').setAttribute('aria-label','Open '+a.name);row.querySelector('.open').onclick=()=>openApp(a.id);
+    row.querySelector('.icon').onclick=()=>openApp(a.id);row.querySelector('.icon').style.cursor='pointer';
+    list.append(row);
+  }
+  if(!q){const s=document.createElement('div');s.className='app soon';
+    s.innerHTML='<div class="icon" style="color:var(--ink)">'+ICONS.soon+'</div><div class="meta"><div class="name">More apps</div><div class="sub">New ones will show up here</div></div><span class="open" aria-hidden="true">Soon</span>';list.append(s);}
+  if(!hits.length){const e=document.createElement('div');e.className='empty';e.textContent='No apps match that search.';list.append(e);}
+}
+let current=null,fromHome=false;
+function show(id){
+  for(const v of document.querySelectorAll('.view')){const on=v.id==='v-'+id;v.classList.toggle('on',on);v.setAttribute('aria-hidden',on?'false':'true');}
+  $('home').inert=!!id;$('home').setAttribute('aria-hidden',id?'true':'false');
+  if(current==='scanner'&&id!=='scanner')stopCam();
+  current=id||null;
+  document.title=id?(APPS.find(a=>a.id===id)||{}).name+' · Ad killer':'Ad killer';
+  if(id){const v=$('v-'+id);v.scrollTop=0;const b=v.querySelector('[data-back]');if(b)setTimeout(()=>b.focus({preventScroll:true}),300);}
+}
+function openApp(id){fromHome=true;if(location.hash==='#'+id)show(id);else location.hash=id;}
+function route(){const h=location.hash.slice(1);show(APPS.some(a=>a.id===h)?h:null);}
+for(const b of document.querySelectorAll('[data-back]'))b.onclick=()=>{show(null);if(!location.hash)return;if(fromHome){fromHome=false;history.back();}else location.hash='';};
+document.querySelector('.feature').addEventListener('click',e=>{e.preventDefault();openApp('scanner');});
+window.addEventListener('hashchange',route);
+$('q').addEventListener('input',renderApps);
+$('today').textContent=new Date().toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&current)document.querySelector('#v-'+current+' [data-back]').click();});
+
+/* ---------- barcode scanner ---------- */
+const KEY='myapps.scanner.history.v1';
+let hist=[];try{hist=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(hist))hist=[];}catch(e){hist=[];}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(hist.slice(0,200)));}catch(e){}};
+const NAMES={EAN_13:'EAN-13',EAN_8:'EAN-8',UPC_A:'UPC-A',UPC_E:'UPC-E',CODE_128:'Code 128',CODE_39:'Code 39',CODE_93:'Code 93',ITF:'ITF',CODABAR:'Codabar',QR_CODE:'QR code',DATA_MATRIX:'Data Matrix',PDF_417:'PDF417',AZTEC:'Aztec',TYPED:'Typed in'};
+const NATIVE={ean_13:'EAN_13',ean_8:'EAN_8',upc_a:'UPC_A',upc_e:'UPC_E',code_128:'CODE_128',code_39:'CODE_39',code_93:'CODE_93',itf:'ITF',codabar:'CODABAR',qr_code:'QR_CODE',data_matrix:'DATA_MATRIX',pdf417:'PDF_417',aztec:'AZTEC'};
+const isProduct=t=>/^\d{8}$|^\d{12,14}$/.test(t);
+const isUrl=t=>/^https?:\/\/[^\s]+$/i.test(t);
+const when=t=>{const d=new Date(t);return d.toLocaleDateString([], {month:'short',day:'numeric'})+', '+d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});};
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function link(text,href){const a=el('a','btn',text);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a;}
+function copyBtn(text){const b=el('button','btn','Copy');b.type='button';b.onclick=()=>{
+  const done=ok=>{b.textContent=ok?'Copied':'Copy failed';b.classList.toggle('copied',ok);setTimeout(()=>{b.textContent='Copy';b.classList.remove('copied');},1600);};
+  try{navigator.clipboard.writeText(text).then(()=>done(true),()=>done(false));}catch(e){done(false);}};return b;}
+function lookups(t){const out=[link('Search the web','https://www.google.com/search?q='+encodeURIComponent(t))];
+  if(isProduct(t))out.push(link('Product lookup','https://www.upcitemdb.com/upc/'+encodeURIComponent(t)));
+  if(isUrl(t))out.push(link('Open link',t));return out;}
+function showResult(item){
+  const out=$('out');out.textContent='';
+  if(!item){out.append(el('div','lab','Last scan'),el('p','muted','Nothing scanned yet. Your code will show up here.'));return;}
+  const tags=el('div','tags');tags.append(el('span','tag',NAMES[item.format]||item.format));
+  if(isUrl(item.text))tags.append(el('span','tag','Link to '+item.text.replace(/^https?:\/\//i,'').split('/')[0]));
+  const row=el('div','row');row.append(copyBtn(item.text),...lookups(item.text));
+  out.append(el('div','lab','Last scan'),el('div','digits'+(item.text.length>24?' long':''),item.text),tags,row);
+}
+function renderHist(){
+  const ul=$('list');ul.textContent='';$('clearbox').hidden=!hist.length;
+  if(!hist.length){const li=el('li');li.append(el('span','when','Scans you make will be listed here.'));ul.append(li);return;}
+  for(const it of hist){
+    const li=el('li');const left=el('div');left.append(el('div','code',it.text),el('div','when',(NAMES[it.format]||it.format)+' · '+when(it.t)));
+    const acts=el('div','acts');const del=el('button','btn','Delete');del.type='button';del.setAttribute('aria-label','Delete '+it.text);
+    del.onclick=()=>{hist=hist.filter(h=>h.id!==it.id);save();renderHist();};
+    acts.append(copyBtn(it.text),link('Search','https://www.google.com/search?q='+encodeURIComponent(it.text)),del);li.append(left,acts);ul.append(li);
+  }
+}
+function add(text,format){
+  const item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),text,format,t:Date.now()};
+  hist=[item,...hist.filter(h=>!(h.text===text&&h.format===format))];save();renderHist();showResult(item);
+}
+function status(msg,cls){const s=$('status');s.textContent=msg;s.className='status'+(cls?' '+cls:'');}
+const wait=()=>new Promise(r=>setTimeout(r,16));
+async function loadImage(file){
+  try{return await createImageBitmap(file,{imageOrientation:'from-image'});}catch(e){}
+  const url=URL.createObjectURL(file);
+  try{const img=new Image();img.src=url;await img.decode();return img;}finally{setTimeout(()=>URL.revokeObjectURL(url),5000);}
+}
+function lumAt(img,max,crop){
+  const W=img.videoWidth||img.naturalWidth||img.width,H=img.videoHeight||img.naturalHeight||img.height;
+  const sx=crop?W*(1-crop)/2:0,sy=crop?H*(1-crop)/2:0,sw=crop?W*crop:W,sh=crop?H*crop:H;
+  const k=Math.min(1,max/Math.max(sw,sh)),w=Math.max(1,Math.round(sw*k)),h=Math.max(1,Math.round(sh*k));
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});
+  x.imageSmoothingQuality='high';x.drawImage(img,sx,sy,sw,sh,0,0,w,h);
+  return [toLum(x.getImageData(0,0,w,h).data,w,h),w,h];
+}
+let det=null;try{if('BarcodeDetector' in window)det=new BarcodeDetector();}catch(e){det=null;}
+async function nativeRead(src){
+  if(!det)return null;
+  try{const r=await det.detect(src);if(r&&r[0])return {text:r[0].rawValue,format:NATIVE[r[0].format]||String(r[0].format).toUpperCase()};}catch(e){}
+  return null;
+}
+let busy=false;
+async function handle(file){
+  if(!file||busy)return;busy=true;if(scanning)stopCam();
+  const shot=$('shot');try{shot.src=URL.createObjectURL(file);shot.style.display='block';}catch(e){}
+  status('Reading the photo…');await wait();
+  try{
+    const img=await loadImage(file);
+    let r=await nativeRead(img);
+    if(!r){
+      if(typeof ZXing==='undefined')throw new Error('lib');
+      for(const [max,crop] of [[1280,0],[900,0],[1400,.6],[1900,0],[700,0]]){await wait();const [l,w,h]=lumAt(img,max,crop);r=decodeLum(ZXing,l,w,h);if(r)break;}
+    }
+    if(r&&r.text){add(r.text,r.format);status('Got it.','ok');}
+    else status('No barcode found. Try again a little closer, with the code flat, in good light and in focus.','bad');
+  }catch(e){status(e&&e.message==='lib'?'The barcode reader did not load. Check your connection and reload the page.':'That photo could not be opened. Try taking it again.','bad');}
+  finally{busy=false;}
+}
+/* live camera: only where the page runs on its own website */
+const LIVE=window.isSecureContext&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&window.top===window.self;
+let stream=null,loop=0,scanning=false,torchOn=false,frame=0,liveReader=null;
+function decodeFast(l,w,h,rot){
+  if(!liveReader)liveReader=makeReader(ZXing);
+  if(rot){l=rotLum(l,w,h);[w,h]=[h,w];}
+  const src=new ZXing.RGBLuminanceSource(l,w,h);
+  try{const r=liveReader.decodeWithState(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(src)));return {text:r.getText(),format:ZXing.BarcodeFormat[r.getBarcodeFormat()]};}catch(e){liveReader.reset();}
+  if(!rot){const t=upceScan(ZXing,new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(src)));if(t)return {text:t,format:'UPC_E'};}
+  return null;
+}
+async function startCam(){
+  if(scanning)return;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});}
+  catch(e){status('The camera is blocked or not available. Allow camera access for this site, or use Take a photo.','bad');return;}
+  if(current!=='scanner'){stream.getTracks().forEach(t=>t.stop());stream=null;return;}
+  const v=$('vid');v.srcObject=stream;try{await v.play();}catch(e){}
+  $('camwrap').hidden=false;$('out').hidden=true;$('shot').style.display='none';status('Hold the code inside the box.');
+  try{const tr=stream.getVideoTracks()[0];const c=tr.getCapabilities&&tr.getCapabilities();if(c&&c.torch)$('torch').hidden=false;}catch(e){}
+  scanning=true;frame=0;tick();
+}
+function stopCam(){
+  scanning=false;clearTimeout(loop);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
+  $('vid').srcObject=null;$('camwrap').hidden=true;$('out').hidden=false;torchOn=false;$('torch').hidden=true;$('torch').textContent='Light';
+}
+async function tick(){
+  if(!scanning)return;const v=$('vid');let r=null;
+  if(v.readyState>=2&&v.videoWidth){
+    if(det){r=await nativeRead(v);}
+    else if(typeof ZXing!=='undefined'){const m=frame%4;const [l,w,h]=lumAt(v,m===3?1100:900,m===2?0:.75);r=decodeFast(l,w,h,m===1);}
+    frame++;
+  }
+  if(r&&r.text&&scanning){stopCam();try{navigator.vibrate&&navigator.vibrate(80);}catch(e){}add(r.text,r.format);status('Got it.','ok');return;}
+  loop=setTimeout(tick,det?120:40);
+}
+if(LIVE){$('hint').textContent='Tap Scan and hold the barcode or QR code inside the box. It reads on its own.';$('go').onclick=startCam;}
+else{$('go').onclick=()=>$('cam').click();$('takebtn').hidden=true;}
+$('stop').onclick=()=>{stopCam();status('');};
+$('torch').onclick=async()=>{try{const tr=stream.getVideoTracks()[0];await tr.applyConstraints({advanced:[{torch:!torchOn}]});torchOn=!torchOn;$('torch').textContent=torchOn?'Light off':'Light';}catch(e){$('torch').hidden=true;}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&scanning){stopCam();status('');}});
+for(const id of ['cam','pick'])$(id).addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];handle(f);e.target.value='';});
+$('manual').addEventListener('submit',e=>{e.preventDefault();const v=$('typed').value.trim();if(!v)return;add(v,'TYPED');$('typed').value='';status('Added.','ok');});
+const zone=$('scanzone');
+zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('drop');});
+zone.addEventListener('dragleave',()=>zone.classList.remove('drop'));
+zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('drop');const f=[...(e.dataTransfer.files||[])].find(f=>f.type.startsWith('image/'));handle(f);});
+document.addEventListener('paste',e=>{if(current!=='scanner')return;const f=[...(e.clipboardData&&e.clipboardData.files||[])].find(f=>f.type.startsWith('image/'));if(f)handle(f);});
+function clearAsk(){const box=$('clearbox');box.textContent='';
+  const sure=el('button','btn','Yes, clear all');sure.type='button';const no=el('button','btn','Keep them');no.type='button';
+  const back=()=>{box.textContent='';const b=el('button','btn','Clear all');b.id='clear';b.type='button';b.onclick=clearAsk;box.append(b);};
+  sure.onclick=()=>{hist=[];save();back();renderHist();};no.onclick=back;box.append(sure,' ',no);sure.focus();}
+$('clear').onclick=clearAsk;
+
+renderApps();renderHist();showResult(hist[0]);route();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
