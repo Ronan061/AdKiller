@@ -219,7 +219,8 @@ button.livep{font:inherit;font-weight:800;font-size:11px;color:#fff;cursor:point
 .vsec h3{margin:0 0 6px;font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#c9b8ff}
 .vrow{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:4px 0;font-size:14px;color:#ddd5f5}
 .vrow b{flex:none;font-variant-numeric:tabular-nums;color:#fff;text-align:right}
-.vrow b.up{color:#7dff8a}.vrow b.down{color:#ff7a7a}.vrow b.gift{color:#7ee8ff}
+.vrow b.vpos{color:#7dff8a}.vrow b.vneg{color:#ff7a7a}.vrow b.vgift{color:#7ee8ff}
+.vrow span{min-width:0;flex:1 1 auto}
 .vnote{font-size:12px;color:#a99fc8;margin:4px 0 0}
 .vbar{height:8px;border-radius:99px;background:#2a2142;overflow:hidden;margin:6px 0 2px}.vbar i{display:block;height:100%;background:linear-gradient(90deg,#ff7ad9,#ffd23f);border-radius:99px}
 .tophead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
@@ -2093,25 +2094,25 @@ function vBody(){const v=cr.view,b=vBuff(),t=giftTier(),f=cr.floor,box=$('cr-vbo
   const row=(d,label,val,cls)=>{const r=el('div','vrow');r.append(el('span',null,label),el('b',cls||null,val));d.append(r);return r;};
   const big=el('div','vbig');big.append(el('b',null,fmt(Math.floor(v))),el('span',null,'watching now · '+fmt(Math.floor(cr.peak))+' at the peak'));box.append(big);
   const pct=x=>'+'+(x*100).toFixed(1)+'%';
-  let d=sec('Bonus from viewers');row(d,'Damage (taps and helpers)',pct(b),'up');row(d,'Gold from kills',pct(b),'up');row(d,'Gold while you’re away',pct(b),'up');
+  let d=sec('Bonus from viewers');row(d,'Damage (taps and helpers)',pct(b),'vpos');row(d,'Gold from kills',pct(b),'vpos');row(d,'Gold while you’re away',pct(b),'vpos');
   const nb=Math.pow(10,Math.floor(Math.log10(Math.max(1,v)))+1);d.append(el('p','vnote','1% more for every tenfold of viewers. At '+fmt(nb)+' viewers it becomes '+pct(Math.log10(1+nb)/100)+'. A lost fight lowers it until the viewers come back.'));
   d=sec('Viewer gifts');
-  if(v<100)row(d,'Drop chance','starts at 100 viewers');else row(d,'Drop chance','about 1 in '+Math.round(1/GIFT_P)+' kills','gift');
-  row(d,'Gifts waiting',String(cr.gifts),'gift');row(d,'Opening one now',GIFT_NAMES[t],'gift');
+  if(v<100)row(d,'Drop chance','starts at 100 viewers');else row(d,'Drop chance','about 1 in '+Math.round(1/GIFT_P)+' kills','vgift');
+  row(d,'Gifts waiting',String(cr.gifts),'vgift');row(d,'Opening one now',GIFT_NAMES[t],'vgift');
   const gg=goldFor(curL())*Math.round(10*Math.pow(t,1.3)),gb=Math.max(1,Math.floor(t/2));
   row(d,'Could hold',fmt(gg)+' gold, +'+(2*t)+'% damage, or '+gb+(gb===1?' loot box':' loot boxes'));
   if(t<7)d.append(el('p','vnote','At '+fmt(Math.pow(10,t+1))+' viewers gifts become '+GIFT_NAMES[t+1]+'s: +'+(2*(t+1))+'% damage or more gold. Gifts use your viewers at the moment you open them.'));
   else d.append(el('p','vnote','You’re at the best gift level. Gifts use your viewers at the moment you open them.'));
   d=sec('What changes your viewers');const vf=Math.pow(f,1.6),n=nextBoss();
   if(n){const first=stageOf(f,n.st)>cr.bestB,lab={D:'den boss',Q:'quarter boss',F:'floor boss'}[n.k];
-    row(d,'Next '+lab+(first?', first win':', again'),'+'+fmt(first?Math.round(V_FIRST[n.k]*vf+v*0.08):10*(1+f)),'up');}
-  row(d,'Each monster you kill','+'+fmt(2*(1+f)),'up');row(d,'Each tap','+0.25','up');
-  row(d,'Losing a boss fight','−'+fmt(Math.round(v*0.45))+' (45%)','down');
+    row(d,'Next '+lab+(first?', first win':', again'),'+'+fmt(first?Math.round(V_FIRST[n.k]*vf+v*0.08):10*(1+f)),'vpos');}
+  row(d,'Each monster you kill','+'+fmt(2*(1+f)),'vpos');row(d,'Each tap','+0.25','vpos');
+  row(d,'Losing a boss fight','−'+fmt(Math.round(v*0.45))+' (45%)','vneg');
   d.append(el('p','vnote','Every boss gives a big jump the first time you beat it, even if you lost to it before. Bosses you’ve already beaten give only a little.'));
   d=sec('Viewer achievements');const nx=V_MILES.find(m=>cr.peak<m[0]);
   if(nx){row(d,'Next: '+nx[1],fmt(Math.floor(cr.peak))+' / '+fmt(nx[0]));const prev=V_MILES[V_MILES.indexOf(nx)-1],lo=prev?prev[0]:0,bar=el('div','vbar'),fill=el('i');fill.style.width=Math.max(2,Math.min(100,(cr.peak-lo)/(nx[0]-lo)*100))+'%';bar.append(fill);d.append(bar);}
-  else row(d,'All viewer milestones','done','up');
-  row(d,'Ratings Freefall',cr.ach.includes('crash')?'done':'lose 10,000 in one fight',cr.ach.includes('crash')?'up':null);
+  else row(d,'All viewer milestones','done','vpos');
+  row(d,'Ratings Freefall',cr.ach.includes('crash')?'done':'lose 10,000 in one fight',cr.ach.includes('crash')?'vpos':null);
   d.append(el('p','vnote','Milestones count your highest number, so a crash never takes one away.'));}
 function openViewers(){unlockAudio();sfx('click');vBody();$('cr-vmenu').hidden=false;$('cr-vmenux').focus({preventScroll:true});}
 function closeViewers(){$('cr-vmenu').hidden=true;$('cr-viewpill').focus({preventScroll:true});}
