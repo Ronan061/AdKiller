@@ -1767,7 +1767,7 @@ const gRM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').m
 const gRaf=window.requestAnimationFrame?f=>window.requestAnimationFrame(f):f=>setTimeout(()=>f(performance.now()),16);
 let gW=0,gH=0,gDPR=1,gBg=null,gBgKey='',gVig=null,gLayAt=0;
 const gL={cx:150,base:300,S:90,hz:200,SB:110,top:160,gx:30,gy:60};
-function gLay(){const s=gScene.getBoundingClientRect();if(!s.width)return;
+function gLay(){const s=gScene.getBoundingClientRect();if(!s.width)return;gSafeRead();
   const mb=$('cr-mobbox').getBoundingClientRect(),gp=$('cr-goldpill').getBoundingClientRect();
   gL.cx=gW/2;gL.top=Math.max(40,mb.bottom-s.top+8);gL.base=Math.max(gL.top+70,gH-50);
   gL.S=Math.max(36,Math.min(gW*0.42,(gL.base-gL.top)/1.6));gL.SB=Math.max(gL.S,Math.min(gL.S*1.25,(gL.base-gL.top)/1.48));gL.hz=Math.min(gH*0.66,gL.base-gL.S*0.42);
@@ -1888,10 +1888,24 @@ function gDraw(now){const dt=Math.min(50,now-(gLastFrame||now));gLastFrame=now;c
   for(let i=gTX.length-1;i>=0;i--){const q=gTX[i];q.life+=dt;if(q.life>=q.max){gTX.splice(i,1);continue;}const p=q.life/q.max;q.y+=q.vy*k;
     const sc=q.life<90?1.35-.35*q.life/90:1;gCtx.globalAlpha=1-p*p;gCtx.font='900 '+Math.round(q.size*sc)+'px system-ui,-apple-system,sans-serif';gCtx.lineWidth=4;gCtx.strokeStyle='rgba(0,0,0,.8)';gCtx.strokeText(q.text,q.x,q.y);gCtx.fillStyle=q.col;gCtx.fillText(q.text,q.x,q.y);}
   gCtx.globalAlpha=1;gCtx.restore();gCtx.drawImage(gVig,0,0,gW,gH);
-  const b=gBQ[0];if(b){if(!b.t0)b.t0=now;const p=(now-b.t0)/1250;if(p>=1)gBQ.shift();else{const a=p<.12?p/.12:p>.8?(1-p)/.2:1,sc=gRM?1:p<.12?1.6-.6*p/.12:1,y=(gL.top+gL.base)/2-gL.S*.2;
-    gCtx.globalAlpha=a*.55;gCtx.fillStyle='#000';gCtx.fillRect(0,y-46,gW,92);gCtx.globalAlpha=a;gCtx.save();gCtx.translate(gW/2,y-8);gCtx.scale(sc,sc);
-    gCtx.font='900 '+Math.round(Math.min(46,gW*.11))+'px system-ui,-apple-system,sans-serif';gCtx.lineWidth=6;gCtx.strokeStyle='#000';gCtx.strokeText(b.t,0,0);gCtx.fillStyle=b.col;gCtx.fillText(b.t,0,0);gCtx.restore();
-    gCtx.font='700 '+Math.round(Math.min(16,gW*.04))+'px system-ui,-apple-system,sans-serif';gCtx.fillStyle='#e9e3ff';gCtx.fillText(b.s,gW/2,y+26);gCtx.globalAlpha=1;}}}
+  const b=gBQ[0];if(b){if(!b.t0)b.t0=now;const p=(now-b.t0)/1250;if(p>=1)gBQ.shift();else gBanner(b,p);}}
+/* banners (Floor clear, Den cleared, boss names...) shrink and wrap to fit the screen and stay clear of the notch and rounded corners */
+const gBF='px system-ui,-apple-system,sans-serif';let gSafe={t:0,r:0,b:0,l:0};
+function gSafeRead(){try{let e=document.getElementById('cr-safe');if(!e){e=document.createElement('div');e.id='cr-safe';e.setAttribute('aria-hidden','true');e.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';document.body.appendChild(e);}
+  const c=getComputedStyle(e),n=v=>parseFloat(v)||0;gSafe={t:n(c.paddingTop),r:n(c.paddingRight),b:n(c.paddingBottom),l:n(c.paddingLeft)};}catch(_){}}
+function gWrap(t,w){const out=[];let line='';for(const word of String(t).split(/\s+/)){const tryL=line?line+' '+word:word;if(line&&gCtx.measureText(tryL).width>w){out.push(line);line=word;}else line=tryL;}if(line)out.push(line);return out;}
+function gBanner(b,p){const room=Math.max(80,gW-gSafe.l-gSafe.r-28),cx=gSafe.l+(gW-gSafe.l-gSafe.r)/2;
+  let f1=Math.round(Math.max(16,Math.min(46,gW*.11,gH*.075)));gCtx.font='900 '+f1+gBF;let w1=gCtx.measureText(b.t).width;
+  if(w1>room){f1=Math.max(12,Math.floor(f1*room/w1));gCtx.font='900 '+f1+gBF;w1=gCtx.measureText(b.t).width;}
+  let f2=Math.round(Math.max(12,Math.min(16,gW*.04,f1*.45)));gCtx.font='700 '+f2+gBF;let sub=gWrap(b.s,room);
+  if(sub.length>2){f2=11;gCtx.font='700 '+f2+gBF;sub=gWrap(b.s,room).slice(0,3);}
+  const lh=Math.round(f2*1.3),bandH=Math.round(f1*1.35+sub.length*lh+22),half=bandH/2;
+  const top=gSafe.t+4,bot=gH-gSafe.b-4;let y=(gL.top+gL.base)/2-gL.S*.2;y=Math.min(Math.max(y,top+half),Math.max(top+half,bot-half));
+  const a=p<.12?p/.12:p>.8?(1-p)/.2:1,grow=Math.max(1,Math.min(1.6,(gW-gSafe.l-gSafe.r-8)/Math.max(1,w1+8))),sc=gRM?1:p<.12?grow-(grow-1)*p/.12:1;
+  const ty=y-half+11+f1*.62;
+  gCtx.globalAlpha=a*.55;gCtx.fillStyle='#000';gCtx.fillRect(0,y-half,gW,bandH);gCtx.globalAlpha=a;
+  gCtx.save();gCtx.translate(cx,ty);gCtx.scale(sc,sc);gCtx.font='900 '+f1+gBF;gCtx.lineWidth=Math.max(3,Math.round(f1/8));gCtx.strokeStyle='#000';gCtx.strokeText(b.t,0,0);gCtx.fillStyle=b.col;gCtx.fillText(b.t,0,0);gCtx.restore();
+  gCtx.font='700 '+f2+gBF;gCtx.fillStyle='#e9e3ff';let sy=ty+f1*.68+lh*.55;for(const l of sub){gCtx.fillText(l,cx,sy);sy+=lh;}gCtx.globalAlpha=1;}
 function bumpGold(){const now=performance.now();sfx('coin',70);if(now-gBumpT<200)return;gBumpT=now;const g=$('cr-goldpill');g.classList.remove('bump');void g.offsetWidth;g.classList.add('bump');}
 /* wipe the whole canvas and every drawing setting before each frame, so nothing from the last frame can show through */
 let gBroke=false,gLoop=0;
