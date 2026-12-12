@@ -208,6 +208,8 @@ ul.achs li.lock{opacity:.5}
 html.cr-lock,html.cr-lock body{overflow:hidden;overscroll-behavior:none}
 html.cr-lock body{position:fixed;left:0;right:0;width:100%}
 @media (max-width:340px){.livep .dot{display:none}}
+
+.giftbtn{background:linear-gradient(135deg,#06b6d4,#2563eb);box-shadow:0 6px 20px rgba(37,99,235,.55)}.giftbtn b{background:#7ee8ff;color:#06283d}
 .tophead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .who{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--card);color:var(--ink);border-radius:99px;padding:5px 12px 5px 5px;font:600 15px/1.2 var(--font);cursor:pointer;margin-top:4px;max-width:46vw;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .who span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -388,6 +390,7 @@ fieldset.gh legend+*{clear:both}
     </div>
     <div class="ticker" id="cr-ticker"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="8" width="34" height="25" rx="6" fill="#1a1030" stroke="#fff" stroke-width="2.4"/><path d="M14 2l6 6 6-6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="15" cy="19" r="3.4" fill="#fff"/><circle cx="25" cy="19" r="3.4" fill="#fff"/><circle cx="15.6" cy="19.6" r="1.6" fill="#111"/><circle cx="25.6" cy="19.6" r="1.6" fill="#111"/><path d="M15 26q5 3.5 10 0" stroke="#ffd23f" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="32" cy="12" r="2.4" fill="#ff3b30"/></svg><p aria-live="polite"><span class="sr">Announcer: </span><span id="cr-say"></span></p></div>
     <div class="gfloat">
+      <span id="cr-giftbox" hidden><button class="lootbtn giftbtn" id="cr-gift" type="button" aria-label="Open a viewer gift">📺<b id="cr-giftn">1</b></button></span>
       <span id="cr-loot" hidden><button class="lootbtn" id="cr-open" type="button" aria-label="Open a loot box">🎁<b id="cr-lootn">1</b></button></span>
       <span id="cr-bossbox" hidden><button class="bossbtn" id="cr-boss" type="button">⚔️ Fight the boss</button></span>
     </div>
@@ -847,6 +850,7 @@ const SAY={
  kill:['Ratings up. Do it again, but meaner.','Another one down. The sponsors are thrilled.','Brutal. The audience is eating snacks about it.','Was that necessary? Yes. Keep going.','That mob had a family. Just kidding. Probably.','Lovely technique. By which I mean violence.'],
  floor:['Stairs unlocked. They only go down, much like your prospects.','New floor, same terrible decisions.','Descending. Please keep your limbs inside the dungeon.','Deeper we go. The snacks get worse down here.'],
  boss:['Boss fight! You have 30 seconds. We’ve pre-written your obituary, just in case.','Thirty seconds on the clock. Our insurance does not cover this.','Here comes the boss. Our legal team says good luck.','It’s a boss! Viewers, place your final bets.'],
+ gift:['A viewer just sent you a gift. Open it before the lawyers do.','Fan gift incoming! Someone out there believes in you, inexplicably.','A gift from the audience. It’s ticking slightly, but probably fine.'],
  hype:['The viewer count just went through the roof. Act natural.','First time anyone’s seen that boss go down. The chat is losing its mind.','New viewers are pouring in. Somebody clipped that kill.'],
  win:['You won?! Somebody tell accounting.','The boss is down. Enjoy this loot box, a reward for your ongoing suffering.','Incredible. We’ll have to fire the boss now. Oh wait.'],
  fail:['Time’s up! The audience loved watching that.','Ouch. Back to the last room, champ. Get stronger, or don’t. Content is content.','You lost to a boss on live TV. That clip is going to follow you.'],
@@ -873,6 +877,7 @@ const ACH=[
  ['crash',()=>cr.drop>=1e4,'Ratings Freefall','10,000 viewers left during one lost fight. They said it was a scheduling conflict.'],
  ['v100k',()=>cr.peak>=1e5,'Prime Time','100,000 viewers. The network moved the cooking show for you.'],
  ['v1m',()=>cr.peak>=1e6,'Mandatory Viewing','A million viewers. Offices are streaming you on the break-room TV.'],
+ ['gift',()=>cr.giftsOpened>=1,'Fan Mail','You opened a viewer gift. It was not a bomb. This time.'],
  ['v10m',()=>cr.peak>=1e7,'Nobody Is Doing Anything Else','Ten million viewers. Traffic lights have stopped to watch.']];
 const BOOSTS=['Sponsor’s Cursed Ring','Slightly Radioactive Gauntlet','Emotional Support Brick','Spiked Sandals of Confidence','Pre-Owned Lucky Tooth'];
 const JUNK=['A single wet sock','A participation trophy','A coupon for another coupon','Half a sandwich, cursed','A signed photo of the announcer'];
@@ -1698,7 +1703,7 @@ const prevRoom=st=>{let i=st-1;while(i>0&&STEPS[i]!=='R')i--;return Math.max(0,i
 /* the stage your helpers fight while you're away: the room you're in, or the room before a boss */
 const curL=()=>stageOf(cr.floor,STEPS[cr.step]==='R'?cr.step:prevRoom(cr.step));
 const crNum=v=>typeof v==='number'&&isFinite(v)&&v>=0?v:0;
-const crFresh=()=>({gold:0,floor:1,max:1,kills:0,step:0,retry:-1,dens:0,quarters:0,farm:false,tap:0,hl:{},boost:0,boxes:0,ach:[],taps:0,slain:0,bosses:0,failed:0,opened:0,earned:0,resetAt:0,bal:3,view:0,peak:0,bestB:-1,drop:0,last:Date.now()});
+const crFresh=()=>({gold:0,floor:1,max:1,kills:0,step:0,retry:-1,dens:0,quarters:0,farm:false,tap:0,hl:{},boost:0,boxes:0,ach:[],taps:0,slain:0,bosses:0,failed:0,opened:0,earned:0,resetAt:0,bal:3,view:0,peak:0,bestB:-1,drop:0,gifts:0,giftsOpened:0,last:Date.now()});
 function crLoad(s){const c=crFresh();if(!s||typeof s!=='object'||Array.isArray(s))return c;
   for(const k of ['gold','boost','taps','slain','bosses','failed','opened','earned','boxes','kills','tap','resetAt','dens','quarters'])c[k]=crNum(s[k]);
   c.floor=Math.max(1,Math.floor(crNum(s.floor)));c.max=Math.max(c.floor,Math.floor(crNum(s.max)));c.farm=!!s.farm;c.last=crNum(s.last)||Date.now();
@@ -1710,7 +1715,7 @@ function crLoad(s){const c=crFresh();if(!s||typeof s!=='object'||Array.isArray(s
   /* viewers (Dec 12): a save from before keeps the audience it showed and counts the bosses behind it as already beaten */
   if(typeof s.view==='number'&&isFinite(s.view)&&s.view>=0){c.view=s.view;c.bestB=Number.isInteger(s.bestB)&&s.bestB>=-1?s.bestB:stageOf(c.floor,c.step)-1;}
   else{c.view=c.slain*37+c.max*c.max*120+c.bosses*900+c.taps*3;c.bestB=c.bosses>0||c.floor>1||c.step>0?stageOf(c.floor,c.step)-1:-1;}
-  c.peak=Math.max(c.view,crNum(s.peak));c.drop=crNum(s.drop);return c;}
+  c.peak=Math.max(c.view,crNum(s.peak));c.drop=crNum(s.drop);c.gifts=Math.floor(crNum(s.gifts));c.giftsOpened=Math.floor(crNum(s.giftsOpened));return c;}
 const crKey=()=>Cloud.player()?CR_KEY+'.p.'+Cloud.slug():CR_KEY;
 function crRead(k){try{return JSON.parse(localStorage.getItem(k||crKey())||'null');}catch(e){return null;}}
 const crStore=()=>{try{localStorage.setItem(crKey(),JSON.stringify(cr));}catch(e){}};
@@ -1721,8 +1726,11 @@ const crCmp=(a,b)=>(a.resetAt-b.resetAt)||(a.earned-b.earned)||(a.last-b.last);
 const lvl=id=>cr.hl[id]||0;
 const mult=n=>{let m=1;for(const t of [10,25,50,100,200,400])if(n>=t)m*=2;return m;};
 const rawDps=()=>HELP.reduce((s,h)=>s+h[4]*lvl(h[0])*mult(lvl(h[0])),0);
-const dps=()=>rawDps()*(1+cr.boost);
-const tapDmg=()=>((1+cr.tap)*mult(cr.tap)+rawDps()*0.01)*(1+cr.boost);
+/* viewers give a very small bonus to damage and gold: 1% for every tenfold of viewers (about 3% at 1,000, 7% at 10 million) */
+const vBuff=()=>Math.log10(1+Math.max(0,crNum(cr.view)))/100;
+const dmgMul=()=>(1+cr.boost)*(1+vBuff());
+const dps=()=>rawDps()*dmgMul();
+const tapDmg=()=>((1+cr.tap)*mult(cr.tap)+rawDps()*0.01)*dmgMul();
 function fmt(n){n=Math.floor(n);if(n<1e4)return n.toLocaleString();const U=['K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];let i=-1;while(n>=1000&&i<U.length-1){n/=1000;i++;}
   return (n<10?n.toFixed(2):n<100?n.toFixed(1):Math.floor(n).toString()).replace(/\.0+$|(\.\d*?)0+$/,'$1')+U[i];}
 const costN=(base,gL,n)=>Math.ceil(base*Math.pow(COST_G,gL)*(Math.pow(COST_G,n)-1)/(COST_G-1)-1e-6);
@@ -1960,7 +1968,8 @@ function kill(){
   const key=stageOf(cr.floor,cr.step),vf=Math.pow(cr.floor,1.6);
   if(mob.kind!=='R'){if(key>cr.bestB){cr.bestB=key;const n=Math.round(V_FIRST[mob.kind]*vf+cr.view*0.08);vAdd(n);vFlash(true);vFloat('+'+fmt(n)+' viewers','#ff7ad9');setTimeout(()=>{if(current==='crawl')say(pick(SAY.hype));},2600);}else vAdd(10*(1+cr.floor));}
   else vAdd(2*(1+cr.floor));
-  const k=mob.kind,g=goldFor(mob.L)*KIND[k].gold;addGold(g);cr.slain++;fxKill(mob,g);sfx('kill',90);
+  const k=mob.kind,g=goldFor(mob.L)*KIND[k].gold*(1+vBuff());addGold(g);cr.slain++;fxKill(mob,g);sfx('kill',90);
+  if(cr.view>=100&&Math.random()<GIFT_P){cr.gifts++;vFloat('📺 A viewer sent a gift!','#7ee8ff');sfx('loot');say(pick(SAY.gift));}
   if(k==='F'){cr.bosses++;cr.boxes++;cr.floor++;cr.step=0;cr.kills=0;cr.retry=-1;cr.max=Math.max(cr.max,cr.floor);say(pick(SAY.win));sfx('win');fxBanner('STAIRS UNLOCKED','You earned a loot box','#ffd23f');fxBanner('FLOOR '+cr.floor,zoneOf(cr.floor).name,'#fff');crSave();}
   else if(k!=='R'){cr.bosses++;if(k==='D')cr.dens++;else{cr.quarters++;cr.boxes++;}cr.step++;cr.kills=0;cr.retry=-1;say(pick(SAY.win));sfx('win');
     fxBanner(k==='D'?'DEN CLEARED':'QUARTER CLEARED',k==='Q'?'You earned a loot box':stairsLeft(),'#ffd23f');crSave();}
@@ -2003,7 +2012,7 @@ function renderShop(){
     if(s.li.hidden)continue;
     const n=amtFor(h[3],L0),k=costN(h[3],L0,n);
     s.n.textContent=h[1];if(L0)s.n.append(el('em',null,'Lv '+L0));
-    s.d.textContent=isTap?fmt(((1+L0)*mult(L0))*(1+cr.boost))+' per tap':L0?fmt(h[4]*L0*mult(L0)*(1+cr.boost))+' damage a second':h[2];
+    s.d.textContent=isTap?fmt(((1+L0)*mult(L0))*dmgMul())+' per tap':L0?fmt(h[4]*L0*mult(L0)*dmgMul())+' damage a second':h[2];
     s.c.textContent='';s.c.append(el('small',null,(L0?'Level up':isTap?'Train':'Hire')+(n>1?' ×'+n:'')),document.createTextNode(fmt(k)));
     const ok=cr.gold>=k;if(s.b.disabled===ok)s.b.disabled=!ok;
     s.b.title=h[2];
@@ -2016,6 +2025,15 @@ $('cr-open').onclick=()=>{unlockAudio();if(cr.boxes<1)return;cr.boxes--;cr.opene
   else if(r<0.8){const b=pick(BOOSTS);cr.boost=Math.round((cr.boost+0.05)*100)/100;head='+5% damage';msg='Loot box: '+b+'! All damage +5%, forever. Side effects are not our problem.';}
   else{const j=pick(JUNK),g=goldFor(f)*3;addGold(g);head='Junk';msg='Loot box: '+j+'. Worthless, but here’s '+fmt(g)+' gold for your trouble.';}
   sfx('loot');fxBanner('🎁 '+head,'Loot box opened','#ffd23f');say(msg);checkAch();crSave();crRender();};
+/* viewer gifts: very rare drops (about 1 in 300 kills once 100 people watch); what's inside grows with the viewers watching when you open it */
+const GIFT_P=1/300;
+const giftTier=()=>Math.max(2,Math.min(7,Math.floor(Math.log10(Math.max(1,cr.view)))));
+const GIFT_NAMES=['','','Small Fan Gift','Fan Gift','Big Fan Gift','Superfan Gift','Network Gift','Planet-Wide Gift'];
+$('cr-gift').onclick=()=>{unlockAudio();if(cr.gifts<1)return;cr.gifts--;cr.giftsOpened++;const t=giftTier(),r=Math.random(),name=GIFT_NAMES[t];let head,msg;
+  if(r<0.4){const g=goldFor(curL())*Math.round(10*Math.pow(t,1.3));addGold(g);head='+'+fmt(g)+' gold';msg=name+': a viewer mailed you '+fmt(g)+' gold in a shoebox. Very trusting.';}
+  else if(r<0.8){const b=2*t;cr.boost=Math.round((cr.boost+b/100)*100)/100;head='+'+b+'% damage';msg=name+': a fan-made weapon. All damage +'+b+'%, forever. It has your face carved on it.';}
+  else{const n=Math.max(1,Math.floor(t/2));cr.boxes+=n;head='+'+n+(n===1?' loot box':' loot boxes');msg=name+': '+n+(n===1?' loot box':' loot boxes')+' from a sponsor who refuses to be named.';}
+  sfx('loot');fxBanner('📺 '+head,name+' opened','#7ee8ff');say(msg);checkAch();crSave();crRender();};
 /* render */
 const gPips=$('cr-pips');for(let i=0;i<KILLS;i++)gPips.append(el('i'));
 function crStairs(){const st=STEPS[cr.step]==='R'||cr.retry<0?cr.step:cr.retry,box=$('cr-stairs');if(!box)return;
@@ -2035,9 +2053,10 @@ function crRender(){
   $('cr-bossbox').hidden=!cr.farm;if(cr.farm&&cr.retry>0)$('cr-boss').textContent='⚔️ Fight the '+KIND[STEPS[cr.retry]].label.toLowerCase()+' again';
   crStairs();
   $('cr-gold').textContent=fmt(cr.gold);$('cr-tapd').textContent=fmt(Math.max(1,tapDmg()));$('cr-dps').textContent=fmt(dps());
+  $('cr-giftbox').hidden=cr.gifts<1;$('cr-giftn').textContent=cr.gifts;$('cr-gift').setAttribute('aria-label','Open a viewer gift ('+GIFT_NAMES[giftTier()]+'). You have '+cr.gifts+'.');
   $('cr-loot').hidden=cr.boxes<1;$('cr-lootn').textContent=cr.boxes;$('cr-open').setAttribute('aria-label','Open a loot box. You have '+cr.boxes+'.');
   renderShop();
-  $('cr-stats').textContent='Deepest floor '+cr.max+' · '+fmt(cr.slain)+' kills · '+fmt(cr.taps)+' taps · '+cr.bosses+(cr.bosses===1?' boss':' bosses')+' beaten · '+fmt(Math.floor(cr.peak))+' viewers at the peak'+(cr.boost?' · +'+Math.round(cr.boost*100)+'% damage from loot':'');
+  $('cr-stats').textContent='Deepest floor '+cr.max+' · '+fmt(cr.slain)+' kills · '+fmt(cr.taps)+' taps · '+cr.bosses+(cr.bosses===1?' boss':' bosses')+' beaten · '+fmt(Math.floor(cr.peak))+' viewers at the peak'+(cr.boost?' · +'+Math.round(cr.boost*100)+'% damage from loot':'')+' · +'+(vBuff()*100).toFixed(1)+'% damage and gold from viewers';
   const ab=$('cr-achs');if(ab.dataset.n!==String(cr.ach.length)){ab.dataset.n=cr.ach.length;ab.textContent='';
     for(const a of ACH){const got=cr.ach.includes(a[0]);const li=el('li',got?null:'lock');li.append(el('span',null,got?'🏆':'🔒'));const d=el('div');d.append(el('b',null,got?a[2]:'Locked'),document.createTextNode(got?a[3]:'Keep playing to find out.'));li.append(d);ab.append(li);}
     $('cr-achn').textContent=cr.ach.length+' of '+ACH.length;}
@@ -2067,7 +2086,7 @@ function crShown(id){const on=id==='crawl';crLock(on);for(const m of gMetas)m.co
   if(on){$('cr-menu').hidden=true;gP.length=0;gTX.length=0;gBQ.length=0;gDying=null;gResize();gLay();fxStart();crRender();}else{fxStop();crSave();}}
 /* time */
 function awayGain(sec){const d=dps();if(d<=0||sec<1)return 0;const L=curL();
-  const kills=Math.floor(Math.min(sec*d*AWAY_RATE/mobHp(L),sec));const g=kills*goldFor(L);addGold(g);cr.slain+=kills;return [kills,g];}
+  const kills=Math.floor(Math.min(sec*d*AWAY_RATE/mobHp(L),sec));const g=kills*goldFor(L)*(1+vBuff());addGold(g);cr.slain+=kills;return [kills,g];}
 function awayMsg(r){if(r&&r[0]>0)say('While you were away, your helpers killed '+fmt(r[0])+' monsters and looted '+fmt(r[1])+' gold. Unpaid. Like heroes.');}
 let crPrev=Date.now(),crSaved=Date.now(),dpsAcc=0,dpsShow=Date.now();
 function crTick(){const now=Date.now();let dt=(now-crPrev)/1000;crPrev=now;if(dt<0)dt=0;
