@@ -337,23 +337,37 @@ function tap(){
   if(T-lastTap<0.33){trySky();lastTap=-9}else lastTap=T;
 }
 const onUI=e=>e.target&&e.target.closest&&e.target.closest('button,.card');
+/* Touch swipes. A swipe counts once the finger has moved 22px, or 14px by the time it lifts (8px if cancelled), and also when the browser
+   cancels the touch part way (iOS does this inside an embedded page when it decides to scroll the page around it). */
+const SW_MOVE=22,SW_END=14,SW_CANCEL=8;
+function swipeFrom(dx,dy){swipe(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'))}
+function findT(list){if(!touch)return null;for(const t of list)if(t.identifier===touch.id)return t;return null}
 window.addEventListener('touchstart',e=>{
-  if(onUI(e))return;
-  e.preventDefault();
-  const t=e.changedTouches[0];touch={x:t.clientX,y:t.clientY,t:performance.now(),used:false};
+  const ui=!!onUI(e);
+  if(!ui)e.preventDefault();
+  if(touch&&!touch.used&&e.touches.length>1)return;
+  const t=e.changedTouches[0];touch={id:t.identifier,x:t.clientX,y:t.clientY,lx:t.clientX,ly:t.clientY,t:performance.now(),used:false,ui};
 },{passive:false});
 window.addEventListener('touchmove',e=>{
-  if(onUI(e))return;
-  e.preventDefault();
-  if(!touch||touch.used)return;
-  const t=e.changedTouches[0],dx=t.clientX-touch.x,dy=t.clientY-touch.y;
-  if(Math.hypot(dx,dy)>26){touch.used=true;swipe(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'))}
+  const t=findT(e.changedTouches);
+  if(!touch||!t){if(!onUI(e))e.preventDefault();return}
+  touch.lx=t.clientX;touch.ly=t.clientY;
+  const dx=t.clientX-touch.x,dy=t.clientY-touch.y;
+  if(!touch.ui||touch.used||Math.hypot(dx,dy)>8)e.preventDefault();
+  if(touch.used)return;
+  if(Math.hypot(dx,dy)>SW_MOVE){touch.used=true;swipeFrom(dx,dy)}
 },{passive:false});
-window.addEventListener('touchend',e=>{
-  if(!touch)return;
-  if(!touch.used&&performance.now()-touch.t<260)tap();
+function touchDone(e,cancelled){
+  const t=findT(e.changedTouches);if(!touch||!t)return;
+  const x=cancelled?touch.lx:t.clientX,y=cancelled?touch.ly:t.clientY,dx=x-touch.x,dy=y-touch.y;
+  if(!touch.used){
+    if(Math.hypot(dx,dy)>=(cancelled?SW_CANCEL:SW_END))swipeFrom(dx,dy);
+    else if(!touch.ui&&!cancelled&&performance.now()-touch.t<260)tap();
+  }
   touch=null;
-},{passive:false});
+}
+window.addEventListener('touchend',e=>touchDone(e,false),{passive:false});
+window.addEventListener('touchcancel',e=>touchDone(e,true),{passive:false});
 let mouse=null;
 window.addEventListener('mousedown',e=>{if(onUI(e))return;mouse={x:e.clientX,y:e.clientY,t:performance.now(),used:false}});
 window.addEventListener('mousemove',e=>{
@@ -1118,7 +1132,7 @@ resetWorld();threat=0.55;menuBest();
 requestAnimationFrame(frame);
 
 // small hook used for automated checks
-window.galebound={get dbg(){return{sky,shards,meter}},get state(){return state},get score(){return score},get dist(){return dist},start:startGame,swipe,tap:trySky,fillMeter(){meter=1;ready=true},
+window.galebound={get dbg(){return{sky,shards,meter,lane:P.lane,y:P.y,vy:P.vy,slide:P.slide,pend:pendingTurn}},get state(){return state},get score(){return score},get dist(){return dist},start:startGame,swipe,tap:trySky,fillMeter(){meter=1;ready=true},
   autopilot(on){autop=on}};
 let autop=false;
 setInterval(()=>{

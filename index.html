@@ -1637,10 +1637,21 @@ Cloud.onChange(crCloudUI);crCloudUI();
     }
   });
 
+  /* while the game is open, hold the page behind it still, so a swipe in the game moves the runner
+     and doesn't scroll or bounce the store underneath (on iPhone that scroll cancels the game's touches) */
+  let lockY=0;
+  function lockPage(on){
+    const de=document.documentElement,b=document.body;
+    if(on===de.classList.contains('gb-lock'))return;
+    if(on){lockY=window.scrollY||0;b.style.top=(-lockY)+'px';de.classList.add('gb-lock')}
+    else{de.classList.remove('gb-lock');b.style.top='';try{window.scrollTo(0,lockY)}catch(e){}}
+  }
+  document.addEventListener('touchmove',e=>{if(document.documentElement.classList.contains('gb-lock'))e.preventDefault()},{passive:false});
   /* load the game the first time it opens; pause it when it closes */
   let wasOn=false;
   new MutationObserver(()=>{
     const on=sec.classList.contains('on');if(on===wasOn)return;wasOn=on;
+    lockPage(on);
     if(on){
       if(!frame.getAttribute('src'))frame.setAttribute('src',FILE);
       else try{frame.contentWindow.postMessage({type:'gb-show'},'*');}catch(e){}
@@ -1656,7 +1667,10 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 <!--galebound:start (added by the Galebound task; re-apply with storm-runner/patch_adkiller.py after any rebuild)-->
 <style>
 #v-storm.view{background:#050816;overflow:hidden;overscroll-behavior:none}
-#v-storm .gb-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#050816}
+#v-storm .gb-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#050816;touch-action:none}
+#v-storm.view{touch-action:none}
+html.gb-lock,html.gb-lock body{overflow:hidden;overscroll-behavior:none;touch-action:none}
+html.gb-lock body{position:fixed;left:0;right:0;width:100%}
 #v-storm .gb-back{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .feature.fgale{background:linear-gradient(160deg,#0b1440,#2c4f9c 60%,#7fb7e8);box-shadow:0 10px 30px rgba(44,79,156,.32)}
 .feature.fgale .open{color:#1e3a8a}
