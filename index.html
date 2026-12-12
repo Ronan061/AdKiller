@@ -132,7 +132,10 @@ ul.past li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;al
 .livep{margin-left:auto;font-size:11px;color:#fff;padding:5px 9px;overflow:hidden}
 .livep .dot{flex:none;width:7px;height:7px;border-radius:50%;background:#ff3b30;animation:blink 1.4s infinite}
 @keyframes blink{50%{opacity:.25}}
-@media (max-width:380px){.livep{display:none}}
+@media (max-width:380px){.livep{padding:5px 7px}.livep .vw{display:none}}
+.livep{transition:color .2s}.livep.vup{animation:vup 1.4s ease-out}.livep.vdown{animation:vdown 1.4s ease-out}
+@keyframes vup{0%{transform:scale(1)}15%{transform:scale(1.25);background:rgba(255,122,217,.55);color:#fff}100%{transform:scale(1)}}
+@keyframes vdown{0%,30%,60%{transform:translateX(0)}10%,40%{transform:translateX(-4px)}20%,50%{transform:translateX(4px)}15%{background:rgba(255,59,48,.6)}100%{transform:none}}
 .mobbox{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 100px);width:min(80%,360px);z-index:2;pointer-events:none;text-align:center}
 .mobname{font-weight:800;font-size:16px;text-shadow:0 2px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mobbox.isboss .mobname{color:#ff9a9a}
@@ -204,6 +207,7 @@ ul.achs li.lock{opacity:.5}
 #v-crawl ul.ups,#v-crawl .gpanel{touch-action:pan-y}
 html.cr-lock,html.cr-lock body{overflow:hidden;overscroll-behavior:none}
 html.cr-lock body{position:fixed;left:0;right:0;width:100%}
+@media (max-width:340px){.livep .dot{display:none}}
 .tophead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .who{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--card);color:var(--ink);border-radius:99px;padding:5px 12px 5px 5px;font:600 15px/1.2 var(--font);cursor:pointer;margin-top:4px;max-width:46vw;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .who span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -371,7 +375,7 @@ fieldset.gh legend+*{clear:both}
         <span class="pill gold" id="cr-goldpill"><i aria-hidden="true">🪙</i><span id="cr-gold">0</span><span class="sr"> gold</span></span>
         <span class="pill"><i aria-hidden="true">👊</i><span id="cr-tapd">1</span><small>/tap</small></span>
         <span class="pill"><i aria-hidden="true">⚔️</i><span id="cr-dps">0</span><small>/s</small></span>
-        <span class="pill livep"><span class="dot"></span><span id="cr-view">0</span></span>
+        <span class="pill livep" id="cr-viewpill"><span class="dot"></span><span id="cr-view">0</span><small class="vw">&nbsp;watching</small></span>
       </div>
     </div>
     <div class="mobbox" id="cr-mobbox">
@@ -843,6 +847,7 @@ const SAY={
  kill:['Ratings up. Do it again, but meaner.','Another one down. The sponsors are thrilled.','Brutal. The audience is eating snacks about it.','Was that necessary? Yes. Keep going.','That mob had a family. Just kidding. Probably.','Lovely technique. By which I mean violence.'],
  floor:['Stairs unlocked. They only go down, much like your prospects.','New floor, same terrible decisions.','Descending. Please keep your limbs inside the dungeon.','Deeper we go. The snacks get worse down here.'],
  boss:['Boss fight! You have 30 seconds. We’ve pre-written your obituary, just in case.','Thirty seconds on the clock. Our insurance does not cover this.','Here comes the boss. Our legal team says good luck.','It’s a boss! Viewers, place your final bets.'],
+ hype:['The viewer count just went through the roof. Act natural.','First time anyone’s seen that boss go down. The chat is losing its mind.','New viewers are pouring in. Somebody clipped that kill.'],
  win:['You won?! Somebody tell accounting.','The boss is down. Enjoy this loot box, a reward for your ongoing suffering.','Incredible. We’ll have to fire the boss now. Oh wait.'],
  fail:['Time’s up! The audience loved watching that.','Ouch. Back to the last room, champ. Get stronger, or don’t. Content is content.','You lost to a boss on live TV. That clip is going to follow you.'],
  hire:['New hire! Paid entirely in exposure.','Welcome to the team. Benefits are a myth.','Another helper. They signed the waiver without reading it.'],
@@ -862,7 +867,13 @@ const ACH=[
  ['kill500',()=>cr.slain>=500,'Professional Exterminator','500 kills. You put the fun in funeral.'],
  ['f25',()=>cr.max>=4,'Deep Cut','Floor 4. Ratings are through the floor. Literally.'],
  ['rich',()=>cr.earned>=1e6,'Disgustingly Rich','A million gold earned. Still can’t afford rent.'],
- ['f50',()=>cr.max>=8,'Contractually Immortal','Floor 8. The producers are getting nervous.']];
+ ['f50',()=>cr.max>=8,'Contractually Immortal','Floor 8. The producers are getting nervous.'],
+ ['v1k',()=>cr.peak>=1e3,'Local Celebrity','1,000 people watching. Your neighbor is one of them, and he’s judging.'],
+ ['v10k',()=>cr.peak>=1e4,'Trending in Three Countries','10,000 viewers. Two of the countries are fictional.'],
+ ['crash',()=>cr.drop>=1e4,'Ratings Freefall','10,000 viewers left during one lost fight. They said it was a scheduling conflict.'],
+ ['v100k',()=>cr.peak>=1e5,'Prime Time','100,000 viewers. The network moved the cooking show for you.'],
+ ['v1m',()=>cr.peak>=1e6,'Mandatory Viewing','A million viewers. Offices are streaming you on the break-room TV.'],
+ ['v10m',()=>cr.peak>=1e7,'Nobody Is Doing Anything Else','Ten million viewers. Traffic lights have stopped to watch.']];
 const BOOSTS=['Sponsor’s Cursed Ring','Slightly Radioactive Gauntlet','Emotional Support Brick','Spiked Sandals of Confidence','Pre-Owned Lucky Tooth'];
 const JUNK=['A single wet sock','A participation trophy','A coupon for another coupon','Half a sandwich, cursed','A signed photo of the announcer'];
 
@@ -1687,7 +1698,7 @@ const prevRoom=st=>{let i=st-1;while(i>0&&STEPS[i]!=='R')i--;return Math.max(0,i
 /* the stage your helpers fight while you're away: the room you're in, or the room before a boss */
 const curL=()=>stageOf(cr.floor,STEPS[cr.step]==='R'?cr.step:prevRoom(cr.step));
 const crNum=v=>typeof v==='number'&&isFinite(v)&&v>=0?v:0;
-const crFresh=()=>({gold:0,floor:1,max:1,kills:0,step:0,retry:-1,dens:0,quarters:0,farm:false,tap:0,hl:{},boost:0,boxes:0,ach:[],taps:0,slain:0,bosses:0,failed:0,opened:0,earned:0,resetAt:0,bal:3,last:Date.now()});
+const crFresh=()=>({gold:0,floor:1,max:1,kills:0,step:0,retry:-1,dens:0,quarters:0,farm:false,tap:0,hl:{},boost:0,boxes:0,ach:[],taps:0,slain:0,bosses:0,failed:0,opened:0,earned:0,resetAt:0,bal:3,view:0,peak:0,bestB:-1,drop:0,last:Date.now()});
 function crLoad(s){const c=crFresh();if(!s||typeof s!=='object'||Array.isArray(s))return c;
   for(const k of ['gold','boost','taps','slain','bosses','failed','opened','earned','boxes','kills','tap','resetAt','dens','quarters'])c[k]=crNum(s[k]);
   c.floor=Math.max(1,Math.floor(crNum(s.floor)));c.max=Math.max(c.floor,Math.floor(crNum(s.max)));c.farm=!!s.farm;c.last=crNum(s.last)||Date.now();
@@ -1695,7 +1706,11 @@ function crLoad(s){const c=crFresh();if(!s||typeof s!=='object'||Array.isArray(s
   c.step=Math.min(STEPS.length-1,Math.floor(crNum(s.step)));c.retry=Number.isInteger(s.retry)&&s.retry>0&&s.retry<STEPS.length&&STEPS[s.retry]!=='R'?s.retry:-1;
   if(c.retry<0)c.farm=false;if(c.farm&&STEPS[c.step]!=='R')c.farm=false;
   for(const h of HELP)c.hl[h[0]]=Math.floor(crNum(s.hl&&s.hl[h[0]]));
-  c.ach=Array.isArray(s.ach)?s.ach.filter(a=>ACH.some(x=>x[0]===a)):[];return c;}
+  c.ach=Array.isArray(s.ach)?s.ach.filter(a=>ACH.some(x=>x[0]===a)):[];
+  /* viewers (Dec 12): a save from before keeps the audience it showed and counts the bosses behind it as already beaten */
+  if(typeof s.view==='number'&&isFinite(s.view)&&s.view>=0){c.view=s.view;c.bestB=Number.isInteger(s.bestB)&&s.bestB>=-1?s.bestB:stageOf(c.floor,c.step)-1;}
+  else{c.view=c.slain*37+c.max*c.max*120+c.bosses*900+c.taps*3;c.bestB=c.bosses>0||c.floor>1||c.step>0?stageOf(c.floor,c.step)-1:-1;}
+  c.peak=Math.max(c.view,crNum(s.peak));c.drop=crNum(s.drop);return c;}
 const crKey=()=>Cloud.player()?CR_KEY+'.p.'+Cloud.slug():CR_KEY;
 function crRead(k){try{return JSON.parse(localStorage.getItem(k||crKey())||'null');}catch(e){return null;}}
 const crStore=()=>{try{localStorage.setItem(crKey(),JSON.stringify(cr));}catch(e){}};
@@ -1936,7 +1951,15 @@ function newMob(){
 }
 function addGold(g){cr.gold+=g;cr.earned+=g;}
 function hit(n){if(!mob)return;mob.hp-=n;if(mob.hp<=0)kill();}
+/* the live audience: a little for every kill and tap, a big jump the first time each boss goes down, a crash when a boss fight is lost */
+const V_FIRST={D:400,Q:1500,F:5000};
+function vAdd(n){cr.view=Math.max(0,cr.view+n);if(cr.view>cr.peak)cr.peak=cr.view;}
+function vFlash(up){const e=$('cr-viewpill');if(!e)return;e.classList.remove('vup','vdown');void e.offsetWidth;e.classList.add(up?'vup':'vdown');}
+function vFloat(text,col){if(!gCtx)return;gTX.push({x:gL.cx,y:gL.base-gL.S*1.15,vy:-.45,life:0,max:1600,text,col,size:24});gTrim();}
 function kill(){
+  const key=stageOf(cr.floor,cr.step),vf=Math.pow(cr.floor,1.6);
+  if(mob.kind!=='R'){if(key>cr.bestB){cr.bestB=key;const n=Math.round(V_FIRST[mob.kind]*vf+cr.view*0.08);vAdd(n);vFlash(true);vFloat('+'+fmt(n)+' viewers','#ff7ad9');setTimeout(()=>{if(current==='crawl')say(pick(SAY.hype));},2600);}else vAdd(10*(1+cr.floor));}
+  else vAdd(2*(1+cr.floor));
   const k=mob.kind,g=goldFor(mob.L)*KIND[k].gold;addGold(g);cr.slain++;fxKill(mob,g);sfx('kill',90);
   if(k==='F'){cr.bosses++;cr.boxes++;cr.floor++;cr.step=0;cr.kills=0;cr.retry=-1;cr.max=Math.max(cr.max,cr.floor);say(pick(SAY.win));sfx('win');fxBanner('STAIRS UNLOCKED','You earned a loot box','#ffd23f');fxBanner('FLOOR '+cr.floor,zoneOf(cr.floor).name,'#fff');crSave();}
   else if(k!=='R'){cr.bosses++;if(k==='D')cr.dens++;else{cr.quarters++;cr.boxes++;}cr.step++;cr.kills=0;cr.retry=-1;say(pick(SAY.win));sfx('win');
@@ -1947,9 +1970,9 @@ function kill(){
   newMob();checkAch();
 }
 function stairsLeft(){const st=cr.step,d=4-doneOf(st,'D'),q=2-doneOf(st,'Q');const p=[];if(d)p.push(d+' den boss'+(d>1?'es':''));if(q)p.push(q+' quarter boss'+(q>1?'es':''));p.push('the floor boss');return 'Still between you and the stairs: '+p.join(', ');}
-function bossFail(){cr.failed++;cr.retry=cr.step;cr.farm=true;cr.step=prevRoom(cr.step);cr.kills=0;say(pick(SAY.fail));sfx('fail');fxBanner('TIME’S UP','Train in the last room, then try again','#ff5a5a');newMob();checkAch();crSave();}
+function bossFail(){const lost=Math.round(cr.view*0.45);vAdd(-lost);cr.drop=Math.max(cr.drop,lost);vFlash(false);if(lost>0)vFloat('−'+fmt(lost)+' viewers','#ff5a5a');cr.failed++;cr.retry=cr.step;cr.farm=true;cr.step=prevRoom(cr.step);cr.kills=0;say(pick(SAY.fail));sfx('fail');fxBanner('TIME’S UP','Train in the last room, then try again','#ff5a5a');newMob();checkAch();crSave();}
 $('cr-boss').onclick=()=>{unlockAudio();sfx('click');if(cr.retry>0)cr.step=cr.retry;cr.farm=false;cr.retry=-1;cr.kills=0;newMob();crRender();};
-function tapAt(x,y){unlockAudio();const crit=Math.random()<0.06;const n=Math.max(1,tapDmg())*(crit?3:1);cr.taps++;
+function tapAt(x,y){unlockAudio();const crit=Math.random()<0.06;const n=Math.max(1,tapDmg())*(crit?3:1);cr.taps++;vAdd(0.25);
   fxHit(x,y,n,crit);sfx(crit?'crit':'hit',crit?0:35);hit(n);if(cr.taps%25===0)checkAch();crRender();}
 const gHz=$('cr-mob');
 gHz.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();const r=gScene.getBoundingClientRect();tapAt(e.clientX-r.left,e.clientY-r.top);});
@@ -2003,7 +2026,7 @@ function crStairs(){const st=STEPS[cr.step]==='R'||cr.retry<0?cr.step:cr.retry,b
 function crRender(){
   const f=cr.floor,z=zoneOf(f),sn=season(f),st=cr.step;
   $('cr-zone').textContent=z.name+(sn>1?' · Season '+sn:'');$('cr-floor').textContent='Floor '+f;
-  $('cr-view').textContent=fmt(cr.slain*37+cr.max*cr.max*120+cr.bosses*900+cr.taps*3)+' watching';
+  $('cr-view').textContent=fmt(Math.floor(cr.view));
   if(mob){const w=Math.max(0,mob.hp/mob.max*100)+'%';$('cr-hpfill').style.width=w;$('cr-hplag').style.width=w;$('cr-hptext').textContent=fmt(Math.max(0,Math.ceil(mob.hp)))+' / '+fmt(mob.max);}
   const boss=mob&&mob.boss;$('cr-timer').hidden=!boss;gPips.hidden=!!boss||cr.farm;
   if(boss){const left=Math.max(0,bossEnd-Date.now());$('cr-tmfill').style.width=(left/BOSS_MS*100)+'%';$('cr-prog').textContent=KIND[mob.kind].label.charAt(0)+KIND[mob.kind].label.slice(1).toLowerCase()+': beat it in '+Math.ceil(left/1000)+' seconds';}
@@ -2014,7 +2037,7 @@ function crRender(){
   $('cr-gold').textContent=fmt(cr.gold);$('cr-tapd').textContent=fmt(Math.max(1,tapDmg()));$('cr-dps').textContent=fmt(dps());
   $('cr-loot').hidden=cr.boxes<1;$('cr-lootn').textContent=cr.boxes;$('cr-open').setAttribute('aria-label','Open a loot box. You have '+cr.boxes+'.');
   renderShop();
-  $('cr-stats').textContent='Deepest floor '+cr.max+' · '+fmt(cr.slain)+' kills · '+fmt(cr.taps)+' taps · '+cr.bosses+(cr.bosses===1?' boss':' bosses')+' beaten'+(cr.boost?' · +'+Math.round(cr.boost*100)+'% damage from loot':'');
+  $('cr-stats').textContent='Deepest floor '+cr.max+' · '+fmt(cr.slain)+' kills · '+fmt(cr.taps)+' taps · '+cr.bosses+(cr.bosses===1?' boss':' bosses')+' beaten · '+fmt(Math.floor(cr.peak))+' viewers at the peak'+(cr.boost?' · +'+Math.round(cr.boost*100)+'% damage from loot':'');
   const ab=$('cr-achs');if(ab.dataset.n!==String(cr.ach.length)){ab.dataset.n=cr.ach.length;ab.textContent='';
     for(const a of ACH){const got=cr.ach.includes(a[0]);const li=el('li',got?null:'lock');li.append(el('span',null,got?'🏆':'🔒'));const d=el('div');d.append(el('b',null,got?a[2]:'Locked'),document.createTextNode(got?a[3]:'Keep playing to find out.'));li.append(d);ab.append(li);}
     $('cr-achn').textContent=cr.ach.length+' of '+ACH.length;}
