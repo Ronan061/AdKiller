@@ -1,5 +1,5 @@
 // Keeps the page working offline. Change the version to push an update.
-const CACHE = 'ad-killer-v5';
+const CACHE = 'ad-killer-v6';
 const FILES = ['./', 'index.html', 'zxing.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
