@@ -210,6 +210,18 @@ html.cr-lock body{position:fixed;left:0;right:0;width:100%}
 @media (max-width:340px){.livep .dot{display:none}}
 
 .giftbtn{background:linear-gradient(135deg,#06b6d4,#2563eb);box-shadow:0 6px 20px rgba(37,99,235,.55)}.giftbtn b{background:#7ee8ff;color:#06283d}
+
+/* viewer pill is a button that opens the viewer breakdown */
+button.livep{font:inherit;font-weight:800;font-size:11px;color:#fff;cursor:pointer;min-height:30px;-webkit-appearance:none;appearance:none}
+.livep .vmore{margin-left:3px;font-size:14px;line-height:1;color:#c9b8ff}
+.vbig{display:flex;align-items:baseline;gap:8px;margin:10px 0 4px}.vbig b{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums}.vbig span{color:#a99fc8;font-size:13px}
+.vsec{background:#1c1630;border-radius:14px;padding:10px 12px;margin-top:10px}
+.vsec h3{margin:0 0 6px;font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#c9b8ff}
+.vrow{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:4px 0;font-size:14px;color:#ddd5f5}
+.vrow b{flex:none;font-variant-numeric:tabular-nums;color:#fff;text-align:right}
+.vrow b.up{color:#7dff8a}.vrow b.down{color:#ff7a7a}.vrow b.gift{color:#7ee8ff}
+.vnote{font-size:12px;color:#a99fc8;margin:4px 0 0}
+.vbar{height:8px;border-radius:99px;background:#2a2142;overflow:hidden;margin:6px 0 2px}.vbar i{display:block;height:100%;background:linear-gradient(90deg,#ff7ad9,#ffd23f);border-radius:99px}
 .tophead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .who{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--card);color:var(--ink);border-radius:99px;padding:5px 12px 5px 5px;font:600 15px/1.2 var(--font);cursor:pointer;margin-top:4px;max-width:46vw;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .who span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -377,7 +389,7 @@ fieldset.gh legend+*{clear:both}
         <span class="pill gold" id="cr-goldpill"><i aria-hidden="true">🪙</i><span id="cr-gold">0</span><span class="sr"> gold</span></span>
         <span class="pill"><i aria-hidden="true">👊</i><span id="cr-tapd">1</span><small>/tap</small></span>
         <span class="pill"><i aria-hidden="true">⚔️</i><span id="cr-dps">0</span><small>/s</small></span>
-        <span class="pill livep" id="cr-viewpill"><span class="dot"></span><span id="cr-view">0</span><small class="vw">&nbsp;watching</small></span>
+        <button class="pill livep" id="cr-viewpill" type="button" aria-haspopup="dialog" aria-label="Viewers: see what they do for you"><span class="dot"></span><span id="cr-view">0</span><small class="vw">&nbsp;watching</small><span class="vmore" aria-hidden="true">›</span></button>
       </div>
     </div>
     <div class="mobbox" id="cr-mobbox">
@@ -417,6 +429,13 @@ fieldset.gh legend+*{clear:both}
     <h2 style="font-size:16px;margin-top:16px">Achievements · <span id="cr-achn"></span></h2>
     <ul class="achs" id="cr-achs"></ul>
     <p class="ghint">An original game made for Ad killer. Your helpers keep fighting while you're away, for up to 8 hours. If you hear nothing on iPhone, check that the silent switch is off.</p>
+  </div>
+</div>
+<div class="gmenu" id="cr-vmenu" role="dialog" aria-modal="true" aria-labelledby="cr-vmenut" hidden>
+  <div class="gpanel">
+    <div class="hrow"><h2 id="cr-vmenut" style="flex:1">📺 Your viewers</h2><button class="gbtn" id="cr-vmenux" type="button" aria-label="Close viewers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div id="cr-vbody"></div>
+    <button class="gact" type="button" id="cr-vok" style="width:100%;margin-top:12px">▶ Keep playing</button>
   </div>
 </div>
 </section>
@@ -2066,6 +2085,39 @@ const gFsOk=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
 const gStandalone=()=>!!((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone);
 function openMenu(){unlockAudio();sfx('click');crRender();$('cr-fs').hidden=!gFsOk;$('cr-fs').textContent=(document.fullscreenElement||document.webkitFullscreenElement)?'⤡ Leave full screen':'⛶ Full screen';
   crCloudUI();$('cr-fshint').hidden=gFsOk||gStandalone();$('cr-menu').hidden=false;setTimeout(()=>$('cr-resume').focus(),30);}
+/* viewer breakdown: tap the viewer count to see everything viewers do for you */
+const V_MILES=[[1e3,'Local Celebrity'],[1e4,'Trending in Three Countries'],[1e5,'Prime Time'],[1e6,'Mandatory Viewing'],[1e7,'Nobody Is Doing Anything Else']];
+function nextBoss(){for(let i=cr.step;i<STEPS.length;i++)if(STEPS[i]!=='R')return {k:STEPS[i],st:i};return null;}
+function vBody(){const v=cr.view,b=vBuff(),t=giftTier(),f=cr.floor,box=$('cr-vbody');box.textContent='';
+  const sec=(title)=>{const d=el('div','vsec');d.append(el('h3',null,title));box.append(d);return d;};
+  const row=(d,label,val,cls)=>{const r=el('div','vrow');r.append(el('span',null,label),el('b',cls||null,val));d.append(r);return r;};
+  const big=el('div','vbig');big.append(el('b',null,fmt(Math.floor(v))),el('span',null,'watching now · '+fmt(Math.floor(cr.peak))+' at the peak'));box.append(big);
+  const pct=x=>'+'+(x*100).toFixed(1)+'%';
+  let d=sec('Bonus from viewers');row(d,'Damage (taps and helpers)',pct(b),'up');row(d,'Gold from kills',pct(b),'up');row(d,'Gold while you’re away',pct(b),'up');
+  const nb=Math.pow(10,Math.floor(Math.log10(Math.max(1,v)))+1);d.append(el('p','vnote','1% more for every tenfold of viewers. At '+fmt(nb)+' viewers it becomes '+pct(Math.log10(1+nb)/100)+'. A lost fight lowers it until the viewers come back.'));
+  d=sec('Viewer gifts');
+  if(v<100)row(d,'Drop chance','starts at 100 viewers');else row(d,'Drop chance','about 1 in '+Math.round(1/GIFT_P)+' kills','gift');
+  row(d,'Gifts waiting',String(cr.gifts),'gift');row(d,'Opening one now',GIFT_NAMES[t],'gift');
+  const gg=goldFor(curL())*Math.round(10*Math.pow(t,1.3)),gb=Math.max(1,Math.floor(t/2));
+  row(d,'Could hold',fmt(gg)+' gold, +'+(2*t)+'% damage, or '+gb+(gb===1?' loot box':' loot boxes'));
+  if(t<7)d.append(el('p','vnote','At '+fmt(Math.pow(10,t+1))+' viewers gifts become '+GIFT_NAMES[t+1]+'s: +'+(2*(t+1))+'% damage or more gold. Gifts use your viewers at the moment you open them.'));
+  else d.append(el('p','vnote','You’re at the best gift level. Gifts use your viewers at the moment you open them.'));
+  d=sec('What changes your viewers');const vf=Math.pow(f,1.6),n=nextBoss();
+  if(n){const first=stageOf(f,n.st)>cr.bestB,lab={D:'den boss',Q:'quarter boss',F:'floor boss'}[n.k];
+    row(d,'Next '+lab+(first?', first win':', again'),'+'+fmt(first?Math.round(V_FIRST[n.k]*vf+v*0.08):10*(1+f)),'up');}
+  row(d,'Each monster you kill','+'+fmt(2*(1+f)),'up');row(d,'Each tap','+0.25','up');
+  row(d,'Losing a boss fight','−'+fmt(Math.round(v*0.45))+' (45%)','down');
+  d.append(el('p','vnote','Every boss gives a big jump the first time you beat it, even if you lost to it before. Bosses you’ve already beaten give only a little.'));
+  d=sec('Viewer achievements');const nx=V_MILES.find(m=>cr.peak<m[0]);
+  if(nx){row(d,'Next: '+nx[1],fmt(Math.floor(cr.peak))+' / '+fmt(nx[0]));const prev=V_MILES[V_MILES.indexOf(nx)-1],lo=prev?prev[0]:0,bar=el('div','vbar'),fill=el('i');fill.style.width=Math.max(2,Math.min(100,(cr.peak-lo)/(nx[0]-lo)*100))+'%';bar.append(fill);d.append(bar);}
+  else row(d,'All viewer milestones','done','up');
+  row(d,'Ratings Freefall',cr.ach.includes('crash')?'done':'lose 10,000 in one fight',cr.ach.includes('crash')?'up':null);
+  d.append(el('p','vnote','Milestones count your highest number, so a crash never takes one away.'));}
+function openViewers(){unlockAudio();sfx('click');vBody();$('cr-vmenu').hidden=false;$('cr-vmenux').focus({preventScroll:true});}
+function closeViewers(){$('cr-vmenu').hidden=true;$('cr-viewpill').focus({preventScroll:true});}
+$('cr-viewpill').onclick=openViewers;$('cr-vmenux').onclick=closeViewers;$('cr-vok').onclick=closeViewers;
+$('cr-vmenu').addEventListener('click',e=>{if(e.target===e.currentTarget)closeViewers();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&current==='crawl'&&!$('cr-vmenu').hidden){e.stopImmediatePropagation();closeViewers();}},true);
 function closeMenu(){$('cr-menu').hidden=true;$('cr-menubtn').focus({preventScroll:true});}
 $('cr-menubtn').onclick=openMenu;$('cr-menux').onclick=closeMenu;$('cr-resume').onclick=closeMenu;
 $('cr-menu').addEventListener('click',e=>{if(e.target===e.currentTarget)closeMenu();});
@@ -2083,7 +2135,7 @@ document.addEventListener('touchmove',e=>{if(document.documentElement.classList.
 document.addEventListener('dblclick',e=>{if(current==='crawl')e.preventDefault();},{passive:false});
 for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 function crShown(id){const on=id==='crawl';crLock(on);for(const m of gMetas)m.content=on?'#07060c':m.dataset.c;
-  if(on){$('cr-menu').hidden=true;gP.length=0;gTX.length=0;gBQ.length=0;gDying=null;gResize();gLay();fxStart();crRender();}else{fxStop();crSave();}}
+  if(on){$('cr-menu').hidden=true;$('cr-vmenu').hidden=true;gP.length=0;gTX.length=0;gBQ.length=0;gDying=null;gResize();gLay();fxStart();crRender();}else{fxStop();crSave();}}
 /* time */
 function awayGain(sec){const d=dps();if(d<=0||sec<1)return 0;const L=curL();
   const kills=Math.floor(Math.min(sec*d*AWAY_RATE/mobHp(L),sec));const g=kills*goldFor(L)*(1+vBuff());addGold(g);cr.slain+=kills;return [kills,g];}
