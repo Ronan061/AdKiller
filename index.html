@@ -2039,6 +2039,20 @@ gHz.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();c
 gHz.addEventListener('click',e=>{if(e.detail!==0)return;tapAt(gL.cx,gL.base-gL.S*.6);});
 gHz.addEventListener('contextmenu',e=>e.preventDefault());
 for(const ev of ['touchend','click','keydown'])document.addEventListener(ev,()=>{if(current==='crawl')unlockAudio(true);},{passive:true,capture:true});
+/* buttons: on iPhone the game screen blocks touch gestures, and Safari can then drop a button's click.
+   So a finger tap on any Crawl Live button acts when the finger lifts, and the late click that may follow is ignored. */
+(function(){const SEL='#v-crawl button:not(#cr-mob)';let dn=null,lastEl=null,lastAt=0;/* lastEl: where the last finger tap lifted */
+  const btn=t=>(t&&t.closest)?t.closest(SEL):null;
+  document.addEventListener('pointerdown',e=>{const b=e.pointerType==='mouse'?null:btn(e.target);dn=b?{b,id:e.pointerId,x:e.clientX,y:e.clientY}:null;},true);
+  document.addEventListener('pointercancel',()=>{dn=null;},true);
+  document.addEventListener('pointerup',e=>{const d=dn;dn=null;if(!d||e.pointerId!==d.id)return;
+    const at=document.elementFromPoint?document.elementFromPoint(e.clientX,e.clientY):e.target;const b=btn(at)||btn(e.target);
+    if(b!==d.b||b.disabled||Math.hypot(e.clientX-d.x,e.clientY-d.y)>16)return;
+    lastEl={x:e.clientX,y:e.clientY};lastAt=performance.now();unlockAudio(true);b.click();},true);
+  /* the click Safari sends after the lift must not land on whatever the tap just opened or revealed */
+  document.addEventListener('click',e=>{if(!e.isTrusted||!lastEl)return;
+    if(performance.now()-lastAt<800&&Math.hypot(e.clientX-lastEl.x,e.clientY-lastEl.y)<40){e.preventDefault();e.stopImmediatePropagation();}lastEl=null;},true);
+})();
 /* toasts */
 const gToastQ=[];let gToastOn=false;
 function toast(title,text){gToastQ.push([title,text]);if(!gToastOn)nextToast();}
