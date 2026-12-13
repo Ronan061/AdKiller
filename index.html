@@ -259,6 +259,21 @@ ul.cmore li.sec:first-child{padding-top:2px}
 #v-crawl .up.wown,#v-crawl .up.wlock{cursor:default}
 .wtop{font-size:12px;color:#c9b8ff;font-weight:700;padding:0 4px 6px;text-align:center}
 @media (max-width:360px){.ttabs button{font-size:13px;padding:7px 6px}}
+
+/* first-time tutorial (Dec 13) */
+.tut{position:absolute;inset:0;z-index:8}
+.tring{position:absolute;border:2px solid #ffd23f;border-radius:16px;box-shadow:0 0 0 200vmax rgba(5,4,10,.74),0 0 18px rgba(255,210,63,.55);pointer-events:none;transition:left .25s,top .25s,width .25s,height .25s}
+.tring.none{border-color:transparent;box-shadow:0 0 0 200vmax rgba(5,4,10,.74)}
+.tcard{position:absolute;left:50%;transform:translateX(-50%);width:min(340px,calc(100% - 24px));background:#1a1430;border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:14px 16px 12px;box-shadow:0 12px 40px rgba(0,0,0,.6);color:#fff}
+.tstep{font:800 11px var(--font);letter-spacing:.08em;text-transform:uppercase;color:#a99fc8}
+.tcard h3{margin:4px 0 6px;font:900 19px var(--font);color:#ffd23f}
+.tcard p{margin:0;font-size:14.5px;line-height:1.45;color:#e9e3ff}
+.tbtns{display:flex;align-items:center;gap:8px;margin-top:12px}.tsp{flex:1}
+.tbtns button{min-height:40px;border-radius:12px;font:800 14px var(--font);cursor:pointer;padding:0 14px}
+.tskip{border:0;background:none;color:#a99fc8;padding:0 6px!important}
+.tback{border:1px solid rgba(255,255,255,.14);background:#221b36;color:#fff}
+.tnext{border:0;background:linear-gradient(#ffd23f,#f0a400);color:#3a2300}
+.tbtns button:focus-visible{outline:3px solid #7ee8ff;outline-offset:2px}
 .tophead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .who{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--card);color:var(--ink);border-radius:99px;padding:5px 12px 5px 5px;font:600 15px/1.2 var(--font);cursor:pointer;margin-top:4px;max-width:46vw;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .who span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -456,6 +471,7 @@ fieldset.gh legend+*{clear:both}
     <div class="gacts">
       <button class="gact" type="button" id="cr-resume">▶ Keep playing</button>
       <button class="gact" type="button" id="cr-mute2">🔊 Sound: on</button>
+      <button class="gact" type="button" id="cr-tutbtn">📖 How to play</button>
       <button class="gact" type="button" id="cr-fs" hidden>⛶ Full screen</button>
       <button class="gact" type="button" data-back>🏠 Back to Ad killer</button>
       <span id="cr-resetbox"><button class="gact warn" type="button" id="cr-reset">↺ Start over</button></span>
@@ -483,6 +499,15 @@ fieldset.gh legend+*{clear:both}
     <ul class="cmore" id="cr-smore"></ul>
     <button class="gact" type="button" id="cr-sok" style="width:100%;margin-top:12px">▶ Keep playing</button>
   </div>
+<div class="tut" id="cr-tut" role="dialog" aria-modal="true" aria-labelledby="cr-tt" aria-describedby="cr-tp" hidden>
+  <div class="tring" id="cr-tring" aria-hidden="true"></div>
+  <div class="tcard" id="cr-tcard">
+    <div class="tstep" id="cr-tstep"></div>
+    <h3 id="cr-tt"></h3>
+    <p id="cr-tp"></p>
+    <div class="tbtns"><button class="tskip" type="button" id="cr-tskip">Skip</button><span class="tsp"></span><button class="tback" type="button" id="cr-tback">Back</button><button class="tnext" type="button" id="cr-tnext">Next</button></div>
+  </div>
+</div>
 </div>
 </section>
 
@@ -1870,7 +1895,17 @@ const SFX={
  loot:a=>{for(let i=0;i<7;i++)gTone(a,{f:1100+i*230,t:i*.05,d:.14,type:'sine',v:.08});gNoise(a,{d:.3,v:.07,f:6000,q:.7,type:'highpass'});},
  buy:a=>{gTone(a,{f:660,d:.05,type:'square',v:.07});gTone(a,{f:990,t:.05,d:.1,type:'square',v:.07});},
  ach:a=>{[659,784,988,1319].forEach((f,i)=>gTone(a,{f,t:i*.09,d:.28,type:'triangle',v:.12}));},
- click:a=>gTone(a,{f:820,d:.03,type:'square',v:.05})};
+ click:a=>gTone(a,{f:820,d:.03,type:'square',v:.05}),
+ /* tap sounds for each weapon (Dec 13): taps sound like the best weapon you own, or plain fists before the first one */
+ w_stick:a=>{gNoise(a,{d:.05,v:.3,f:420+Math.random()*160,q:1.6});gTone(a,{f:240+Math.random()*25,f2:115,d:.07,type:'triangle',v:.32});},
+ w_pick:a=>{const f=1720+Math.random()*90;gNoise(a,{d:.035,v:.3,f:3600,q:1});gTone(a,{f,f2:f*.97,d:.24,type:'triangle',v:.13});gTone(a,{f:f*1.51,d:.12,type:'sine',v:.07});gTone(a,{f:150,f2:60,d:.08,type:'sine',v:.32});},
+ w_chair:a=>{const r=1+Math.random()*.04;[311,467,733,1050].forEach((f,i)=>gTone(a,{f:f*r,d:.16-i*.02,type:'square',v:.045}));gNoise(a,{d:.09,v:.26,f:1800,q:.7});gTone(a,{f:120,f2:55,d:.1,type:'sine',v:.34});},
+ w_swat:a=>{gTone(a,{f:1900+Math.random()*300,f2:170,d:.09,type:'sawtooth',v:.12});gNoise(a,{d:.11,v:.22,f:5200,q:.4,type:'highpass'});gTone(a,{f:62,d:.13,type:'square',v:.07});gNoise(a,{t:.05,d:.05,v:.16,f:7000,q:.5,type:'highpass'});},
+ w_pan:a=>{const f=190+Math.random()*14;gNoise(a,{d:.03,v:.26,f:2600,q:1});gTone(a,{f,d:.42,type:'sine',v:.34});gTone(a,{f:f*2.76,d:.26,type:'sine',v:.12});gTone(a,{f:f*5.4,d:.12,type:'sine',v:.06});},
+ w_tromb:a=>{const f=[175,196,233,262][Math.floor(Math.random()*4)];gNoise(a,{d:.04,v:.14,f:900,q:1});gTone(a,{f,f2:f*.84,d:.21,type:'sawtooth',v:.1});gTone(a,{f:f/2,f2:f*.42,d:.21,type:'square',v:.06});},
+ w_mop:a=>{gNoise(a,{d:.15,v:.42,f:520,q:.5,type:'lowpass'});gTone(a,{f:110,f2:45,d:.12,type:'sine',v:.4});gNoise(a,{t:.04,d:.07,v:.12,f:2400,q:2.5});},
+ w_spork:a=>{const n=[1568,1760,2093,2349,2637],f=n[Math.floor(Math.random()*n.length)];gTone(a,{f:160,f2:60,d:.08,type:'sine',v:.3});gTone(a,{f,d:.14,type:'sine',v:.12});gTone(a,{f:f*1.5,t:.04,d:.16,type:'sine',v:.08});gNoise(a,{d:.18,v:.05,f:8000,q:.7,type:'highpass'});}};
+function tapSound(){let k='hit';for(const w of WEAP)if(cr.wp.includes(w[0]))k='w_'+w[0];return k;}
 const sfxLast={};
 function sfx(name,gap){if(muted||!gAC||gAC.state!=='running'||current!=='crawl'||document.hidden)return;const now=performance.now();if(gap&&sfxLast[name]&&now-sfxLast[name]<gap)return;sfxLast[name]=now;try{SFX[name](gAC);}catch(e){}}
 const SPK_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
@@ -2106,7 +2141,7 @@ function stairsLeft(){const st=cr.step,d=4-doneOf(st,'D'),q=2-doneOf(st,'Q');con
 function bossFail(){const lost=Math.round(cr.view*0.45);vAdd(-lost);cr.drop=Math.max(cr.drop,lost);vFlash(false);if(lost>0)vFloat('−'+fmt(lost)+' viewers','#ff5a5a');cr.failed++;cr.retry=cr.step;cr.farm=true;cr.again=true;cr.step=prevRoom(cr.step);cr.kills=0;say(pick(SAY.fail));sfx('fail');fxBanner('TIME’S UP','Train in the last room, then tap Fight when you’re ready','#ff5a5a');newMob();checkAch();crSave();}
 $('cr-boss').onclick=()=>{unlockAudio();sfx('click');if(cr.retry<=0)return;cr.step=cr.retry;cr.farm=false;cr.retry=-1;cr.again=false;cr.kills=0;newMob();crSave();crRender();};
 function tapAt(x,y){unlockAudio();const crit=Math.random()<0.06;const n=Math.max(1,tapDmg())*(crit?3:1);cr.taps++;vAdd(0.25);
-  fxHit(x,y,n,crit);sfx(crit?'crit':'hit',crit?0:35);hit(n);if(cr.taps%25===0)checkAch();crRender();}
+  fxHit(x,y,n,crit);sfx(tapSound(),35);if(crit)sfx('crit');hit(n);if(cr.taps%25===0)checkAch();crRender();}
 const gHz=$('cr-mob');
 gHz.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();const r=gScene.getBoundingClientRect();tapAt(e.clientX-r.left,e.clientY-r.top);});
 gHz.addEventListener('click',e=>{if(e.detail!==0)return;tapAt(gL.cx,gL.base-gL.S*.6);});
@@ -2164,7 +2199,7 @@ function buildWeap(){const ul=$('cr-weap');ul.textContent='';const top=el('li','
     const av=el('span','av',w[2]),n=el('span','un',w[1]),d=el('span','ud'),c=el('span','uc');av.setAttribute('aria-hidden','true');b.append(av,n,d,c);li.append(b);ul.append(li);
     b.onclick=()=>buyWeap(w);gWpEls[w[0]]={b,d,c,w};}}
 function buyWeap(w){unlockAudio();if(wOwn(w[0])||cr.max<w[3])return;const k=wCost(w);if(cr.gold<k)return;
-  cr.gold-=k;cr.wp.push(w[0]);sfx('buy');toast(w[2]+' '+w[1],'Taps hit harder now. '+w[6]);say('New weapon: the '+w[1]+'. The audience is concerned. Delighted, but concerned.');
+  cr.gold-=k;cr.wp.push(w[0]);sfx('buy');setTimeout(()=>sfx(tapSound()),220);toast(w[2]+' '+w[1],'Taps hit harder now. '+w[6]);say('New weapon: the '+w[1]+'. The audience is concerned. Delighted, but concerned.');
   checkAch();crSave();crRender();}
 function renderWeap(){if(trayTab!=='wp')return;
   $('cr-wtop').textContent='Your taps: '+fmt(Math.max(1,tapDmg()))+' each · helpers add '+(Math.round((0.01+wPct())*1000)/10)+'% of their damage to every tap';
@@ -2275,6 +2310,40 @@ $('cr-menubtn').onclick=openMenu;$('cr-menux').onclick=closeMenu;$('cr-resume').
 $('cr-menu').addEventListener('click',e=>{if(e.target===e.currentTarget)closeMenu();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&current==='crawl'&&!$('cr-menu').hidden){e.stopImmediatePropagation();closeMenu();}},true);
 $('cr-mute').onclick=()=>setMute(!muted);$('cr-mute2').onclick=()=>setMute(!muted);
+/* first-time tutorial (Dec 13): runs once for a brand-new player, and any time from How to play in the menu.
+   Players who already have a save never see it unless they open it. */
+const TUT_KEY='adkiller.crawl.tut';
+const tutSeen=()=>{try{return localStorage.getItem(TUT_KEY)==='1';}catch(e){return true;}};
+const TUT=[
+ {t:[()=>{const r=gScene.getBoundingClientRect(),S=(mob&&mob.boss?gL.SB:gL.S)||80;return {left:r.left+gL.cx-S*.62,top:r.top+gL.base-S*1.3,right:r.left+gL.cx+S*.62,bottom:r.top+gL.base+6,width:S,height:S};}],h:'Tap the monster',p:()=>'Welcome to Crawl Live, the dungeon show where you are the star. Tap the monster to hit it. Kill '+KILLS+' monsters to clear a room.'},
+ {t:['#cr-goldpill'],h:'Gold',p:()=>'Every monster drops gold. Spend it to get stronger. Bosses drop a lot more.'},
+ {t:['#v-crawl .tray'],tab:'up',h:'Hire and upgrade',p:()=>'Your Fists make every tap stronger. Helpers fight for you on their own, even while you are away, for up to 8 hours.'},
+ {t:['#cr-tab-wp','#cr-weap'],tab:'wp',h:'Weapon shop',p:()=>'Weapons make each tap hit much harder and add some of your helpers’ damage to every tap. Each one unlocks on a deeper floor and has its own hit sound.'},
+ {t:['#v-crawl .where','#cr-mobbox'],h:'Rooms and bosses',p:()=>'Each floor has '+ROOMS+' rooms, with den bosses, two wardens and a floor boss along the way. Beat a boss in '+Math.round(BOSS_MS/1000)+' seconds. If time runs out, train a bit and tap Fight when you are ready. Beat the floor boss to unlock the stairs.'},
+ {t:['#cr-pills'],h:'Viewers and stats',p:()=>'More viewers means more gold, and some send gifts. Tap the viewer count to see what they do. Stats, just below, shows your damage and the bosses you have beaten.'},
+ {t:['#cr-menubtn','#cr-mute'],h:'Sound and menu',p:()=>'The speaker turns sound on or off. The menu has full screen, achievements and How to play, if you want this tour again.'}];
+let tutI=-1,tutPrevTab='up';
+function tutRect(sels){let r=null;for(const q of sels){let b;if(typeof q==='function')b=q();else{const e=document.querySelector(q);if(!e||e.hidden)continue;b=e.getBoundingClientRect();}if(b.width<2||b.height<2)continue;
+  r=r?{l:Math.min(r.l,b.left),t:Math.min(r.t,b.top),r:Math.max(r.r,b.right),b:Math.max(r.b,b.bottom)}:{l:b.left,t:b.top,r:b.right,b:b.bottom};}return r;}
+function tutPlace(){if(tutI<0)return;const S=TUT[tutI],box=$('cr-tut'),c=box.getBoundingClientRect(),ring=$('cr-tring'),card=$('cr-tcard');
+  const r=tutRect(S.t),pad=6;card.style.top=card.style.bottom='';
+  if(!r){ring.className='tring none';ring.style.cssText='left:50%;top:50%;width:0;height:0';card.style.top='50%';card.style.transform='translate(-50%,-50%)';return;}
+  card.style.transform='';const L=Math.max(4,r.l-c.left-pad),T=Math.max(4,r.t-c.top-pad),W=Math.min(c.width-4,r.r-c.left+pad)-L,H=Math.min(c.height-4,r.b-c.top+pad)-T;
+  ring.className='tring';ring.style.cssText='left:'+L+'px;top:'+T+'px;width:'+W+'px;height:'+H+'px';
+  const ch=card.offsetHeight||180,below=c.height-(T+H),above=T;
+  if(below>=ch+16||below>=above)card.style.top=Math.min(c.height-ch-8,T+H+12)+'px';else card.style.top=Math.max(8,T-ch-12)+'px';}
+function tutShow(i){tutI=i;const S=TUT[i];if(S.tab)setTrayTab(S.tab);$('cr-tstep').textContent='Step '+(i+1)+' of '+TUT.length;$('cr-tt').textContent=S.h;$('cr-tp').textContent=S.p();
+  $('cr-tback').hidden=i===0;$('cr-tnext').textContent=i===TUT.length-1?'Start playing':'Next';$('cr-tskip').hidden=i===TUT.length-1;
+  requestAnimationFrame(()=>{tutPlace();requestAnimationFrame(tutPlace);});$('cr-tnext').focus({preventScroll:true});}
+function tutOpen(){if(current!=='crawl')return;$('cr-menu').hidden=true;$('cr-vmenu').hidden=true;$('cr-smenu').hidden=true;tutPrevTab=trayTab;$('cr-tut').hidden=false;tutShow(0);}
+function tutClose(){if(tutI<0)return;tutI=-1;$('cr-tut').hidden=true;try{localStorage.setItem(TUT_KEY,'1');}catch(e){}setTrayTab(tutPrevTab==='wp'?'wp':'up');$('cr-mob').focus({preventScroll:true});}
+$('cr-tnext').onclick=()=>{unlockAudio(true);sfx('click');if(tutI>=TUT.length-1)tutClose();else tutShow(tutI+1);};
+$('cr-tback').onclick=()=>{sfx('click');if(tutI>0)tutShow(tutI-1);};
+$('cr-tskip').onclick=()=>{sfx('click');tutClose();};
+$('cr-tutbtn').onclick=()=>{unlockAudio(true);sfx('click');closeMenu();tutOpen();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&current==='crawl'&&!$('cr-tut').hidden){e.stopImmediatePropagation();tutClose();}},true);
+window.addEventListener('resize',()=>{if(tutI>=0)setTimeout(tutPlace,60);});
+const tutNew=()=>!tutSeen()&&cr.taps===0&&cr.slain===0&&cr.max<=1&&cr.gold<1;
 $('cr-fs').onclick=()=>{try{const d=document,r=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const p=(r.requestFullscreen||r.webkitRequestFullscreen).call(r);if(p&&p.catch)p.catch(()=>{});}}catch(e){}closeMenu();};
 const gMetas=[...document.querySelectorAll('meta[name=theme-color]')];for(const m of gMetas)m.dataset.c=m.content;
 /* while the game is open, pin the page behind it so taps and drags can't slide or bounce it, and stop iPhone zoom gestures */
@@ -2287,7 +2356,7 @@ document.addEventListener('touchmove',e=>{if(document.documentElement.classList.
 document.addEventListener('dblclick',e=>{if(current==='crawl')e.preventDefault();},{passive:false});
 for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 function crShown(id){const on=id==='crawl';crLock(on);for(const m of gMetas)m.content=on?'#07060c':m.dataset.c;
-  if(on){$('cr-menu').hidden=true;$('cr-vmenu').hidden=true;$('cr-smenu').hidden=true;gP.length=0;gTX.length=0;gBQ.length=0;gDying=null;gResize();gLay();fxStart();crRender();}else{fxStop();soundSleep();crSave();}}
+  if(on){$('cr-menu').hidden=true;$('cr-vmenu').hidden=true;$('cr-smenu').hidden=true;gP.length=0;gTX.length=0;gBQ.length=0;gDying=null;gResize();gLay();fxStart();crRender();if(tutNew())setTimeout(()=>{if(current==='crawl'&&tutNew()&&$('cr-tut').hidden)tutOpen();},450);}else{if(tutI>=0){tutI=-1;$('cr-tut').hidden=true;}fxStop();soundSleep();crSave();}}
 /* time */
 function awayGain(sec){const d=dps();if(d<=0||sec<1)return 0;const L=curL();
   const kills=Math.floor(Math.min(sec*d*AWAY_RATE/mobHp(L),sec));const g=kills*goldFor(L)*(1+vBuff());addGold(g);cr.slain+=kills;return [kills,g];}
@@ -2422,7 +2491,7 @@ Cloud.onChange(crCloudUI);crCloudUI();
 /*galebound:end*/
 renderApps();renderHist();showResult(hist[0]);route();Cloud.start();
 /* updates: the installed app checks for a newer copy whenever it comes back on screen, and reloads once to get it */
-const AK_BUILD='v27';
+const AK_BUILD='v28';
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
   let busy=false;const check=async()=>{if(busy||!navigator.onLine)return;busy=true;try{reg.update().catch(()=>{});
     const t=await fetch('index.html?b='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const AK_BUILD='([^']+)'/);
