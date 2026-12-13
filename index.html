@@ -2350,7 +2350,15 @@ Cloud.onChange(crCloudUI);crCloudUI();
 }
 /*galebound:end*/
 renderApps();renderHist();showResult(hist[0]);route();Cloud.start();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* updates: the installed app checks for a newer copy whenever it comes back on screen, and reloads once to get it */
+const AK_BUILD='v22';
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+  let busy=false;const check=async()=>{if(busy||!navigator.onLine)return;busy=true;try{reg.update().catch(()=>{});
+    const t=await fetch('index.html?b='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const AK_BUILD='([^']+)'/);
+    if(m&&m[1]!==AK_BUILD&&sessionStorage.getItem('ak-tried')!==m[1]){sessionStorage.setItem('ak-tried',m[1]);try{if(typeof crSave==='function'&&current==='crawl')crSave();}catch(e){}location.reload();}
+  }catch(e){}busy=false;};
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});window.addEventListener('pageshow',e=>{if(e.persisted)check();});setTimeout(check,2000);
+}).catch(()=>{});
 }
 </script>
 <!--galebound:start (added by the Galebound task; re-apply with storm-runner/patch_adkiller.py after any rebuild)-->
