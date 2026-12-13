@@ -1782,8 +1782,21 @@ const amtFor=(base,gL)=>buyAmt==='max'?Math.max(1,maxN(base,gL)):buyAmt;
 const MUTE_KEY='adkiller.crawl.mute';
 let muted=false;try{muted=localStorage.getItem(MUTE_KEY)==='1';}catch(e){}
 let gAC=null,gMaster=null,gNoiseBuf=null;
+/* iPhones (Dec 13): Safari treats game sound like a ringtone, so the silent switch muted it, and it only wakes on the end of a tap.
+   Ask for normal playback (sound plays even on silent, like a video), wake the sound on every tap end, and play a silent sound to unlock it. */
+let gSilentEl=null;
+function iosPlayback(on){try{if(navigator.audioSession){navigator.audioSession.type=on?'playback':'auto';return;}}catch(e){}
+  /* older iPhones: a silent looping audio element does the same job while the game is open */
+  try{if(on){if(!gSilentEl){const n=800,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i);};
+        w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);
+        let bin='';for(const x of b)bin+=String.fromCharCode(x);gSilentEl=new Audio('data:audio/wav;base64,'+btoa(bin));gSilentEl.loop=true;gSilentEl.setAttribute('playsinline','');gSilentEl.setAttribute('x-webkit-airplay','deny');}
+      const p=gSilentEl.play();if(p&&p.catch)p.catch(()=>{});}
+    else if(gSilentEl)gSilentEl.pause();}catch(e){}}
 function unlockAudio(){if(muted)return;try{if(!gAC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;gAC=new C();gMaster=gAC.createGain();gMaster.gain.value=.5;const comp=gAC.createDynamicsCompressor();gMaster.connect(comp);comp.connect(gAC.destination);}
-  if(gAC.state==='suspended')gAC.resume();}catch(e){gAC=null;}}
+  iosPlayback(true);
+  if(gAC.state!=='running'){const p=gAC.resume();if(p&&p.catch)p.catch(()=>{});
+    const s=gAC.createBufferSource();s.buffer=gAC.createBuffer(1,1,22050);s.connect(gAC.destination);s.start(0);}}catch(e){}}
+function soundSleep(){iosPlayback(false);if(gAC&&gAC.state==='running')gAC.suspend().catch(()=>{});}
 function gTone(a,o){const t0=a.currentTime+(o.t||0),d=o.d||.12,v=o.v||.15;const os=a.createOscillator(),g=a.createGain();os.type=o.type||'square';os.frequency.setValueAtTime(o.f,t0);
   if(o.f2)os.frequency.exponentialRampToValueAtTime(o.f2,t0+d);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.006);g.gain.exponentialRampToValueAtTime(.0001,t0+d);
   os.connect(g);g.connect(gMaster);os.start(t0);os.stop(t0+d+.03);}
@@ -1810,7 +1823,7 @@ const SPK_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 function muteUI(){const m=muted;const b=$('cr-mute');b.innerHTML=m?SPK_OFF:SPK_ON;b.setAttribute('aria-label',m?'Sound is off':'Sound is on');b.setAttribute('aria-pressed',m?'true':'false');
   $('cr-mute2').textContent=m?'🔇 Sound: off':'🔊 Sound: on';}
 function setMute(m){muted=m;try{localStorage.setItem(MUTE_KEY,m?'1':'0');}catch(e){}muteUI();
-  if(m){if(gAC&&gAC.state==='running')gAC.suspend();}else{unlockAudio();sfx('click');}}
+  if(m)soundSleep();else{unlockAudio();setTimeout(()=>sfx('click'),60);}}
 
 /* monster looks, drawn from each name */
 function gHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
@@ -2031,7 +2044,7 @@ const gHz=$('cr-mob');
 gHz.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();const r=gScene.getBoundingClientRect();tapAt(e.clientX-r.left,e.clientY-r.top);});
 gHz.addEventListener('click',e=>{if(e.detail!==0)return;tapAt(gL.cx,gL.base-gL.S*.6);});
 gHz.addEventListener('contextmenu',e=>e.preventDefault());
-for(const ev of ['touchend','click'])gScene.addEventListener(ev,unlockAudio,{passive:true});
+for(const ev of ['touchend','pointerup','click','keydown'])document.addEventListener(ev,()=>{if(current==='crawl')unlockAudio();},{passive:true,capture:true});
 /* toasts */
 const gToastQ=[];let gToastOn=false;
 function toast(title,text){gToastQ.push([title,text]);if(!gToastOn)nextToast();}
@@ -2160,7 +2173,7 @@ document.addEventListener('touchmove',e=>{if(document.documentElement.classList.
 document.addEventListener('dblclick',e=>{if(current==='crawl')e.preventDefault();},{passive:false});
 for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 function crShown(id){const on=id==='crawl';crLock(on);for(const m of gMetas)m.content=on?'#07060c':m.dataset.c;
-  if(on){$('cr-menu').hidden=true;$('cr-vmenu').hidden=true;gP.length=0;gTX.length=0;gBQ.length=0;gDying=null;gResize();gLay();fxStart();crRender();}else{fxStop();crSave();}}
+  if(on){$('cr-menu').hidden=true;$('cr-vmenu').hidden=true;gP.length=0;gTX.length=0;gBQ.length=0;gDying=null;gResize();gLay();fxStart();crRender();}else{fxStop();soundSleep();crSave();}}
 /* time */
 function awayGain(sec){const d=dps();if(d<=0||sec<1)return 0;const L=curL();
   const kills=Math.floor(Math.min(sec*d*AWAY_RATE/mobHp(L),sec));const g=kills*goldFor(L)*(1+vBuff());addGold(g);cr.slain+=kills;return [kills,g];}
@@ -2172,7 +2185,7 @@ function crTick(){const now=Date.now();let dt=(now-crPrev)/1000;crPrev=now;if(dt
   if(mob&&mob.boss&&now>bossEnd)bossFail();
   if(current==='crawl')crRender();
   if(now-crSaved>3000){crSaved=now;crSave();}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){crSave();fxStop();}else{crTick();if(current==='crawl')fxStart();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){crSave();fxStop();soundSleep();}else{crTick();if(current==='crawl')fxStart();}});
 window.addEventListener('pagehide',crSave);
 window.addEventListener('resize',()=>{gLayAt=0;});
 function crResetAsk(){const box=$('cr-resetbox');box.textContent='';
