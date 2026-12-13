@@ -119,9 +119,11 @@ ul.past li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;al
 .gbtn{flex:none;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(24,19,38,.78);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;font:inherit}
 .gbtn:active{transform:scale(.92)}
 .gbtn svg{width:22px;height:22px}
-.where{flex:1;min-width:0;text-align:center;line-height:1.1}
+.where{min-width:0;text-align:center;line-height:1.1;margin:0 auto 4px;pointer-events:none}
+.hsp{flex:1}
+.hud .hrow{margin-top:-2px}
 .where .z{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#c9b8ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.where .f{font-size:24px;font-weight:900;letter-spacing:.02em;text-shadow:0 2px 0 #000}
+.where .f{font-size:22px;font-weight:900;letter-spacing:.02em;text-shadow:0 2px 0 #000}
 .pills{display:flex;gap:6px;margin-top:8px;align-items:center;min-width:0}
 .pill{display:flex;align-items:center;gap:4px;background:rgba(24,19,38,.8);border:1px solid rgba(255,255,255,.12);border-radius:99px;padding:5px 9px 5px 7px;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:0}
 .pill i{font-style:normal;font-size:14px}
@@ -400,6 +402,7 @@ fieldset.gh legend+*{clear:both}
     <canvas id="cr-cv" aria-hidden="true"></canvas>
     <button class="hitzone" id="cr-mob" type="button" aria-label="Hit the monster"></button>
     <div class="hud">
+      <div class="where"><div class="z" id="cr-zone"></div><div class="f" id="cr-floor">Floor 1</div></div>
       <div class="mobbox" id="cr-mobbox">
         <div class="mobname" id="cr-name"></div>
         <div class="hp"><span id="cr-hplag"></span><span id="cr-hpfill"></span><b id="cr-hptext"></b></div>
@@ -408,7 +411,7 @@ fieldset.gh legend+*{clear:both}
       </div>
       <div class="hrow">
         <button class="gbtn" type="button" data-back aria-label="Back to Ad killer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <div class="where"><div class="z" id="cr-zone"></div><div class="f" id="cr-floor">Floor 1</div></div>
+        <div class="hsp"></div>
         <button class="gbtn" type="button" id="cr-mute" aria-label="Sound is on" aria-pressed="false"></button>
         <button class="gbtn" type="button" id="cr-menubtn" aria-label="Menu, stats and achievements"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
       </div>
@@ -2368,7 +2371,7 @@ Cloud.onChange(crCloudUI);crCloudUI();
 /*galebound:end*/
 renderApps();renderHist();showResult(hist[0]);route();Cloud.start();
 /* updates: the installed app checks for a newer copy whenever it comes back on screen, and reloads once to get it */
-const AK_BUILD='v25';
+const AK_BUILD='v26';
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
   let busy=false;const check=async()=>{if(busy||!navigator.onLine)return;busy=true;try{reg.update().catch(()=>{});
     const t=await fetch('index.html?b='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const AK_BUILD='([^']+)'/);
