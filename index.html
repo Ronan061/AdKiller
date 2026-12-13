@@ -884,7 +884,7 @@ const ACH=[
  ['hire',()=>HELP.some(h=>lvl(h[0])>0),'Exploitative Employer','You hired help. No dental, obviously.'],
  ['boss1',()=>cr.bosses>=1,'Management Has Been Terminated','First boss down. HR is drafting a memo.'],
  ['den4',()=>cr.dens>=4,'Pest Control','Four den bosses down. The exterminators want a word.'],
- ['quarter',()=>cr.quarters>=1,'Hostile Takeover','You beat a quarter boss. The neighbors are moving out.'],
+ ['quarter',()=>cr.quarters>=1,'Hostile Takeover','You beat a warden. The whole block is moving out.'],
  ['fail',()=>cr.failed>=1,'Embarrassing on Live TV','You lost to a boss. The clip is already trending.'],
  ['box',()=>cr.opened>=1,'Unboxing Video','You opened a loot box. It’s gambling, but with swords.'],
  ['tap1000',()=>cr.taps>=1000,'Thumb of Steel','1,000 taps. Have you considered a hobby?'],
@@ -1707,15 +1707,21 @@ function gSetting(g,set,H,hue,r){const W=gW,u=Math.max(10,Math.min(W,H*1.6)*0.02
     R(W*.42,H*.24,W*.16,u*2.4,'#450a0a');g.shadowColor='#ef4444';g.shadowBlur=u;T('ON AIR',W/2,H*.24+u*1.2,u*1.6,'#ef4444',900);g.shadowBlur=0;}
   g.restore();}
 
-/* a floor is 12 rooms of monsters, 4 den bosses, 2 quarter bosses and the floor boss, in this order */
-const STEPS=['R','R','R','D','R','R','R','D','Q','R','R','R','D','R','R','R','D','Q','F'];
-const SPF=STEPS.length,KIND={R:{hp:1,gold:1},D:{hp:6,gold:6,label:'DEN BOSS',col:'#ff9f43'},Q:{hp:11,gold:12,label:'QUARTER BOSS',col:'#ff6b6b'},F:{hp:18,gold:25,label:'FLOOR BOSS',col:'#ff3b30'}};
+/* a floor is 14 rooms of monsters with 4 den bosses, 2 wardens and the floor boss, and always 2 rooms before each boss (Dec 13: no more back-to-back bosses) */
+const STEPS=['R','R','D','R','R','D','R','R','Q','R','R','D','R','R','D','R','R','Q','R','R','F'];
+/* the floor layout before Dec 13, kept only to move older saves onto the new one */
+const OLD_STEPS=['R','R','R','D','R','R','R','D','Q','R','R','R','D','R','R','R','D','Q','F'],LAY=2;
+const SPF=STEPS.length,ROOMS=STEPS.filter(x=>x==='R').length,KIND={R:{hp:1,gold:1},D:{hp:6,gold:6,label:'DEN BOSS',col:'#ff9f43'},Q:{hp:11,gold:12,label:'WARDEN',col:'#ff6b6b'},F:{hp:18,gold:25,label:'FLOOR BOSS',col:'#ff3b30'}};
+/* monster strength climbs 19 levels per floor, the same as before the extra rooms, so floors are no harder than they were */
+const LPF=19,LV=STEPS.map((x,i)=>Math.round(i*(LPF-1)/(SPF-1)));
+const bossNo=st=>STEPS.slice(0,st).filter(x=>x!=='R').length;
+const bkey=(f,st)=>(f-1)*7+bossNo(st);
 /* balance: every step down a floor makes monsters about 22% tougher, gold is about 1/30 of a monster's health, upgrades cost 12% more each level */
 const COST_G=1.12,AWAY_RATE=0.25,BOX_GOLD=[6,15],TAP_BASE=5,STEP_G=1.22;
-const stageOf=(f,st)=>(f-1)*SPF+st;
+const stageOf=(f,st)=>(f-1)*LPF+LV[st];
 const mobHp=L=>Math.ceil(10*Math.pow(STEP_G,L));
 const goldFor=L=>Math.ceil(mobHp(L)/30);
-const hpFor=(L,k)=>Math.ceil(mobHp(L)*KIND[k].hp*(1+0.08*Math.floor(L/SPF)));
+const hpFor=(L,k)=>Math.ceil(mobHp(L)*KIND[k].hp*(1+0.08*Math.floor(L/LPF)));
 const zoneOf=f=>ZONES[(f-1)%ZONES.length];
 const season=f=>Math.floor((f-1)/ZONES.length)+1;
 const roomNo=st=>STEPS.slice(0,st+1).filter(x=>x==='R').length;
@@ -1724,20 +1730,31 @@ const prevRoom=st=>{let i=st-1;while(i>0&&STEPS[i]!=='R')i--;return Math.max(0,i
 /* the stage your helpers fight while you're away: the room you're in, or the room before a boss */
 const curL=()=>stageOf(cr.floor,STEPS[cr.step]==='R'?cr.step:prevRoom(cr.step));
 const crNum=v=>typeof v==='number'&&isFinite(v)&&v>=0?v:0;
-const crFresh=()=>({gold:0,floor:1,max:1,kills:0,step:0,retry:-1,dens:0,quarters:0,farm:false,tap:0,hl:{},boost:0,boxes:0,ach:[],taps:0,slain:0,bosses:0,failed:0,opened:0,earned:0,resetAt:0,bal:3,view:0,peak:0,bestB:-1,drop:0,gifts:0,giftsOpened:0,again:false,last:Date.now()});
+const crFresh=()=>({gold:0,floor:1,max:1,kills:0,step:0,retry:-1,dens:0,quarters:0,farm:false,tap:0,hl:{},boost:0,boxes:0,ach:[],taps:0,slain:0,bosses:0,failed:0,opened:0,earned:0,resetAt:0,bal:3,lay:LAY,view:0,peak:0,bestK:-1,drop:0,gifts:0,giftsOpened:0,again:false,last:Date.now()});
+/* move a step number from the old floor layout to the new one: a boss stays the same boss, a room goes to the matching stretch of rooms */
+function layMove(i){const ob=OLD_STEPS.slice(0,i).filter(x=>x!=='R').length,nb=STEPS.map((x,j)=>x!=='R'?j:-1).filter(j=>j>=0);
+  if(OLD_STEPS[i]!=='R')return nb[ob];const ostart=ob?OLD_STEPS.map((x,j)=>x!=='R'?j:-1).filter(j=>j>=0)[ob-1]+1:0,nstart=ob?nb[ob-1]+1:0;
+  return Math.min(nstart+(i-ostart),nb[ob]-1);}
+function oldBest(b){const f=Math.floor(b/OLD_STEPS.length)+1,st=b%OLD_STEPS.length;return (f-1)*7+OLD_STEPS.slice(0,st+1).filter(x=>x!=='R').length-1;}
 function crLoad(s){const c=crFresh();if(!s||typeof s!=='object'||Array.isArray(s))return c;
   for(const k of ['gold','boost','taps','slain','bosses','failed','opened','earned','boxes','kills','tap','resetAt','dens','quarters'])c[k]=crNum(s[k]);
   c.floor=Math.max(1,Math.floor(crNum(s.floor)));c.max=Math.max(c.floor,Math.floor(crNum(s.max)));c.farm=!!s.farm;c.last=crNum(s.last)||Date.now();
   c.bal=Math.floor(crNum(s.bal));c.tap=Math.floor(c.tap);c.boxes=Math.floor(c.boxes);c.kills=Math.min(KILLS-1,Math.floor(c.kills));c.dens=Math.floor(c.dens);c.quarters=Math.floor(c.quarters);
-  c.step=Math.min(STEPS.length-1,Math.floor(crNum(s.step)));c.retry=Number.isInteger(s.retry)&&s.retry>0&&s.retry<STEPS.length&&STEPS[s.retry]!=='R'?s.retry:-1;
+  const old=s.lay!==LAY,LS=old?OLD_STEPS:STEPS;
+  c.step=Math.min(LS.length-1,Math.floor(crNum(s.step)));c.retry=Number.isInteger(s.retry)&&s.retry>0&&s.retry<LS.length&&LS[s.retry]!=='R'?s.retry:-1;
+  if(old){c.step=layMove(c.step);if(c.retry>0){c.retry=layMove(c.retry);if(s.farm)c.step=prevRoom(c.retry);}}
   /* Dec 12: bosses wait for you to start them, so a save sitting on a boss goes back to the room before it with the boss ready */
   if(STEPS[c.step]!=='R'){c.retry=c.step;c.step=prevRoom(c.step);c.farm=true;c.kills=0;}
   if(c.retry<0)c.farm=false;if(c.farm&&STEPS[c.step]!=='R')c.farm=false;c.again=c.farm&&!!s.again;
   for(const h of HELP)c.hl[h[0]]=Math.floor(crNum(s.hl&&s.hl[h[0]]));
   c.ach=Array.isArray(s.ach)?s.ach.filter(a=>ACH.some(x=>x[0]===a)):[];
   /* viewers (Dec 12): a save from before keeps the audience it showed and counts the bosses behind it as already beaten */
-  if(typeof s.view==='number'&&isFinite(s.view)&&s.view>=0){c.view=s.view;c.bestB=Number.isInteger(s.bestB)&&s.bestB>=-1?s.bestB:stageOf(c.floor,c.step)-1;}
-  else{c.view=c.slain*37+c.max*c.max*120+c.bosses*900+c.taps*3;c.bestB=c.bosses>0||c.floor>1||c.step>0?stageOf(c.floor,c.step)-1:-1;}
+  /* bestK: the furthest boss ever beaten, counted 7 to a floor (Dec 13; older saves kept it as a step number in bestB) */
+  const here=bkey(c.floor,c.retry>0?c.retry:c.step)-1;
+  if(typeof s.view==='number'&&isFinite(s.view)&&s.view>=0){c.view=s.view;
+    c.bestK=Number.isInteger(s.bestK)&&s.bestK>=-1&&!old?s.bestK:Number.isInteger(s.bestB)&&s.bestB>=0?oldBest(s.bestB):Number.isInteger(s.bestB)?-1:here;}
+  else{c.view=c.slain*37+c.max*c.max*120+c.bosses*900+c.taps*3;c.bestK=c.bosses>0||c.floor>1||c.step>0?here:-1;}
+  c.lay=LAY;
   c.peak=Math.max(c.view,crNum(s.peak));c.drop=crNum(s.drop);c.gifts=Math.floor(crNum(s.gifts));c.giftsOpened=Math.floor(crNum(s.giftsOpened));return c;}
 const crKey=()=>Cloud.player()?CR_KEY+'.p.'+Cloud.slug():CR_KEY;
 function crRead(k){try{return JSON.parse(localStorage.getItem(k||crKey())||'null');}catch(e){return null;}}
@@ -1988,16 +2005,16 @@ function vAdd(n){cr.view=Math.max(0,cr.view+n);if(cr.view>cr.peak)cr.peak=cr.vie
 function vFlash(up){const e=$('cr-viewpill');if(!e)return;e.classList.remove('vup','vdown');void e.offsetWidth;e.classList.add(up?'vup':'vdown');}
 function vFloat(text,col){if(!gCtx)return;gTX.push({x:gL.cx,y:gL.base-gL.S*1.15,vy:-.45,life:0,max:1600,text,col,size:24});gTrim();}
 function kill(){
-  const key=stageOf(cr.floor,cr.step),vf=Math.pow(cr.floor,1.6);
-  if(mob.kind!=='R'){if(key>cr.bestB){cr.bestB=key;const n=Math.round(V_FIRST[mob.kind]*vf+cr.view*0.08);vAdd(n);vFlash(true);vFloat('+'+fmt(n)+' viewers','#ff7ad9');setTimeout(()=>{if(current==='crawl')say(pick(SAY.hype));},2600);}else vAdd(10*(1+cr.floor));}
+  const key=bkey(cr.floor,cr.step),vf=Math.pow(cr.floor,1.6);
+  if(mob.kind!=='R'){if(key>cr.bestK){cr.bestK=key;const n=Math.round(V_FIRST[mob.kind]*vf+cr.view*0.08);vAdd(n);vFlash(true);vFloat('+'+fmt(n)+' viewers','#ff7ad9');setTimeout(()=>{if(current==='crawl')say(pick(SAY.hype));},2600);}else vAdd(10*(1+cr.floor));}
   else vAdd(2*(1+cr.floor));
   const k=mob.kind,g=goldFor(mob.L)*KIND[k].gold*(1+vBuff());addGold(g);cr.slain++;fxKill(mob,g);sfx('kill',90);
   if(cr.view>=100&&Math.random()<GIFT_P){cr.gifts++;vFloat('📺 A viewer sent a gift!','#7ee8ff');sfx('loot');say(pick(SAY.gift));}
   if(k==='F'){cr.bosses++;cr.boxes++;cr.floor++;cr.step=0;cr.kills=0;cr.retry=-1;cr.farm=false;cr.again=false;cr.max=Math.max(cr.max,cr.floor);say(pick(SAY.win));sfx('win');fxBanner('STAIRS UNLOCKED','You earned a loot box','#ffd23f');fxBanner('FLOOR '+cr.floor,zoneOf(cr.floor).name,'#fff');crSave();}
   else if(k!=='R'){cr.bosses++;if(k==='D')cr.dens++;else{cr.quarters++;cr.boxes++;}const nx=cr.step+1;cr.step=nx;cr.kills=0;cr.retry=-1;cr.again=false;say(pick(SAY.win));sfx('win');
-    fxBanner(k==='D'?'DEN CLEARED':'QUARTER CLEARED',k==='Q'?'You earned a loot box':stairsLeft(),'#ffd23f');if(STEPS[nx]!=='R')goStep(nx);crSave();}
+    fxBanner(k==='D'?'DEN CLEARED':'WARDEN DOWN',k==='Q'?'You earned a loot box':stairsLeft(),'#ffd23f');if(STEPS[nx]!=='R')goStep(nx);crSave();}
   else{cr.kills++;
-    if(cr.kills>=KILLS&&!cr.farm){const nx=cr.step+1;if(STEPS[nx]==='R'){cr.step=nx;cr.kills=0;say(pick(SAY.room));sfx('floor',300);if(!gBQ.length)fxBanner('ROOM '+roomNo(cr.step)+' OF 12',zoneOf(cr.floor).name,'#fff');}else goStep(nx);crSave();}
+    if(cr.kills>=KILLS&&!cr.farm){const nx=cr.step+1;if(STEPS[nx]==='R'){cr.step=nx;cr.kills=0;say(pick(SAY.room));sfx('floor',300);if(!gBQ.length)fxBanner('ROOM '+roomNo(cr.step)+' OF '+ROOMS,zoneOf(cr.floor).name,'#fff');}else goStep(nx);crSave();}
     else{if(cr.kills>=KILLS)cr.kills=0;if(Date.now()-lastSay>6000&&Math.random()<0.35)say(pick(SAY.kill));}}
   newMob();checkAch();
 }
@@ -2005,7 +2022,7 @@ function kill(){
 function goStep(st){if(STEPS[st]==='R'){cr.step=st;cr.farm=false;cr.retry=-1;cr.again=false;cr.kills=0;return false;}
   cr.retry=st;cr.farm=true;cr.again=false;cr.step=prevRoom(st);cr.kills=0;const K=KIND[STEPS[st]];
   fxBanner(K.label+' READY','Tap Fight when you’re ready. Keep training until then.',K.col);sfx('floor',300);say(pick(SAY.ready));return true;}
-function stairsLeft(){const st=cr.step,d=4-doneOf(st,'D'),q=2-doneOf(st,'Q');const p=[];if(d)p.push(d+' den boss'+(d>1?'es':''));if(q)p.push(q+' quarter boss'+(q>1?'es':''));p.push('the floor boss');return 'Still between you and the stairs: '+p.join(', ');}
+function stairsLeft(){const st=cr.step,d=4-doneOf(st,'D'),q=2-doneOf(st,'Q');const p=[];if(d)p.push(d+' den boss'+(d>1?'es':''));if(q)p.push(q+(q>1?' wardens':' warden'));p.push('the floor boss');return 'Still between you and the stairs: '+p.join(', ');}
 function bossFail(){const lost=Math.round(cr.view*0.45);vAdd(-lost);cr.drop=Math.max(cr.drop,lost);vFlash(false);if(lost>0)vFloat('−'+fmt(lost)+' viewers','#ff5a5a');cr.failed++;cr.retry=cr.step;cr.farm=true;cr.again=true;cr.step=prevRoom(cr.step);cr.kills=0;say(pick(SAY.fail));sfx('fail');fxBanner('TIME’S UP','Train in the last room, then tap Fight when you’re ready','#ff5a5a');newMob();checkAch();crSave();}
 $('cr-boss').onclick=()=>{unlockAudio();sfx('click');if(cr.retry<=0)return;cr.step=cr.retry;cr.farm=false;cr.retry=-1;cr.again=false;cr.kills=0;newMob();crSave();crRender();};
 function tapAt(x,y){unlockAudio();const crit=Math.random()<0.06;const n=Math.max(1,tapDmg())*(crit?3:1);cr.taps++;vAdd(0.25);
@@ -2066,8 +2083,8 @@ const gPips=$('cr-pips');for(let i=0;i<KILLS;i++)gPips.append(el('i'));
 function crStairs(){const st=cr.retry>0?cr.retry:cr.step,box=$('cr-stairs');if(!box)return;
   const d=doneOf(st,'D'),q=doneOf(st,'Q'),key=cr.floor+'|'+d+'|'+q;if(box.dataset.k===key)return;box.dataset.k=key;box.textContent='';
   const part=(lab,n,of)=>{const s=el('span',n>=of?'ok':null);s.append(el('b',null,lab+' '),document.createTextNode(n+'/'+of));return s;};
-  box.append(part('Den bosses',d,4),part('Quarter bosses',q,2),el('span','lock',d>=4&&q>=2?'Floor boss next':'🔒 Stairs locked'));
-  box.setAttribute('aria-label','Stairs down: den bosses '+d+' of 4, quarter bosses '+q+' of 2, then the floor boss');}
+  box.append(part('Den bosses',d,4),part('Wardens',q,2),el('span','lock',d>=4&&q>=2?'Floor boss next':'🔒 Stairs locked'));
+  box.setAttribute('aria-label','Stairs down: den bosses '+d+' of 4, wardens '+q+' of 2, then the floor boss');}
 function crRender(){
   const f=cr.floor,z=zoneOf(f),sn=season(f),st=cr.step;
   $('cr-zone').textContent=z.name+(sn>1?' · Season '+sn:'');$('cr-floor').textContent='Floor '+f;
@@ -2075,7 +2092,7 @@ function crRender(){
   if(mob){const w=Math.max(0,mob.hp/mob.max*100)+'%';$('cr-hpfill').style.width=w;$('cr-hplag').style.width=w;$('cr-hptext').textContent=fmt(Math.max(0,Math.ceil(mob.hp)))+' / '+fmt(mob.max);}
   const boss=mob&&mob.boss;$('cr-timer').hidden=!boss;gPips.hidden=!!boss||cr.farm;
   if(boss){const left=Math.max(0,bossEnd-Date.now());$('cr-tmfill').style.width=(left/BOSS_MS*100)+'%';$('cr-prog').textContent=KIND[mob.kind].label.charAt(0)+KIND[mob.kind].label.slice(1).toLowerCase()+': beat it in '+Math.ceil(left/1000)+' seconds';}
-  else{const nx=STEPS[st+1];$('cr-prog').textContent=cr.farm&&cr.retry>0?'Training in room '+roomNo(st)+' · '+KIND[STEPS[cr.retry]].label.toLowerCase()+' ready when you are':'Room '+roomNo(st)+' of 12 · kills '+cr.kills+' of '+KILLS+(nx&&nx!=='R'?' · '+KIND[nx].label.toLowerCase()+' next':'');
+  else{const nx=STEPS[st+1];$('cr-prog').textContent=cr.farm&&cr.retry>0?'Training in room '+roomNo(st)+' · '+KIND[STEPS[cr.retry]].label.toLowerCase()+' ready when you are':'Room '+roomNo(st)+' of '+ROOMS+' · kills '+cr.kills+' of '+KILLS+(nx&&nx!=='R'?' · '+KIND[nx].label.toLowerCase()+' next':'');
     for(let i=0;i<KILLS;i++)gPips.children[i].className=i<cr.kills?'on':'';}
   $('cr-bossbox').hidden=!cr.farm;if(cr.farm&&cr.retry>0){const t='⚔️ Fight the '+KIND[STEPS[cr.retry]].label.toLowerCase()+(cr.again?' again':'');if($('cr-boss').textContent!==t)$('cr-boss').textContent=t;}
   crStairs();
@@ -2111,7 +2128,7 @@ function vBody(){const v=cr.view,b=vBuff(),t=giftTier(),f=cr.floor,box=$('cr-vbo
   if(t<7)d.append(el('p','vnote','At '+fmt(Math.pow(10,t+1))+' viewers gifts become '+GIFT_NAMES[t+1]+'s: +'+(2*(t+1))+'% damage or more gold. Gifts use your viewers at the moment you open them.'));
   else d.append(el('p','vnote','You’re at the best gift level. Gifts use your viewers at the moment you open them.'));
   d=sec('What changes your viewers');const vf=Math.pow(f,1.6),n=nextBoss();
-  if(n){const first=stageOf(f,n.st)>cr.bestB,lab={D:'den boss',Q:'quarter boss',F:'floor boss'}[n.k];
+  if(n){const first=bkey(f,n.st)>cr.bestK,lab={D:'den boss',Q:'warden',F:'floor boss'}[n.k];
     row(d,'Next '+lab+(first?', first win':', again'),'+'+fmt(first?Math.round(V_FIRST[n.k]*vf+v*0.08):10*(1+f)),'vpos');}
   row(d,'Each monster you kill','+'+fmt(2*(1+f)),'vpos');row(d,'Each tap','+0.25','vpos');
   row(d,'Losing a boss fight','−'+fmt(Math.round(v*0.45))+' (45%)','vneg');
@@ -2165,8 +2182,8 @@ function crResetAsk(){const box=$('cr-resetbox');box.textContent='';
 $('cr-reset').onclick=crResetAsk;
 buildShop();muteUI();
 /* a save from before floors had rooms (Dec 12): put it at the start of the deepest den its damage can still clear, about 8 seconds a monster */
-function crRebal(){if(cr.bal>=3)return;cr.bal=3;const rate=Math.max(5*tapDmg()+dps(),1e-9);const cap=10*Math.pow(1.6,Math.max(0,cr.floor-1));let L=0;while(L<SPF*200&&mobHp(L+1)/rate<=8&&mobHp(L+1)<=cap)L++;
-  let f=Math.floor(L/SPF)+1,st=L%SPF;st=st>=13?13:st>=9?9:st>=4?4:0;
+function crRebal(){if(cr.bal>=3)return;cr.bal=3;const rate=Math.max(5*tapDmg()+dps(),1e-9);const cap=10*Math.pow(1.6,Math.max(0,cr.floor-1));let L=0;while(L<LPF*200&&mobHp(L+1)/rate<=8&&mobHp(L+1)<=cap)L++;
+  let f=Math.floor(L/LPF)+1,rem=L%LPF,st=0;for(const j of [0,3,6,9,12,15,18])if(LV[j]<=rem)st=j;
   cr.floor=f;cr.step=st;cr.kills=0;cr.farm=false;cr.retry=-1;cr.again=false;cr.max=f;}
 function crUse(s,quiet){if(s)cr=crLoad(s);crRebal();crPrev=Date.now();crSaved=Date.now();gP.length=0;gTX.length=0;gBQ.length=0;gDying=null;
   const away=Math.min(CR_AWAY,Math.max(0,(Date.now()-cr.last)/1000));const r=cr.slain?awayGain(away):0;newMob();
