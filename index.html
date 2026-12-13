@@ -141,7 +141,8 @@ ul.past li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;al
 .rcol{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:5px;min-width:0}
 .rcol .pill{margin-left:0}
 .pills{align-items:flex-start}
-.progbox{pointer-events:none;text-align:center;margin-top:4px}
+.progbox{pointer-events:none;text-align:center;margin-top:2px}
+.progbox .pips{margin-top:4px}
 .mobname{font-weight:800;font-size:16px;text-shadow:0 2px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mobbox.isboss .mobname{color:#ff9a9a}
 .hp{position:relative;height:18px;border-radius:99px;background:#1b1426;border:2px solid #000;overflow:hidden;margin-top:4px;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
@@ -403,6 +404,7 @@ fieldset.gh legend+*{clear:both}
         <div class="mobname" id="cr-name"></div>
         <div class="hp"><span id="cr-hplag"></span><span id="cr-hpfill"></span><b id="cr-hptext"></b></div>
         <div class="tmr" id="cr-timer" hidden><span id="cr-tmfill"></span></div>
+        <div class="progbox" id="cr-progbox"><div class="gsub" id="cr-prog"></div><div class="pips" id="cr-pips" aria-hidden="true"></div></div>
       </div>
       <div class="hrow">
         <button class="gbtn" type="button" data-back aria-label="Back to Ad killer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -410,11 +412,10 @@ fieldset.gh legend+*{clear:both}
         <button class="gbtn" type="button" id="cr-mute" aria-label="Sound is on" aria-pressed="false"></button>
         <button class="gbtn" type="button" id="cr-menubtn" aria-label="Menu, stats and achievements"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
       </div>
-      <div class="pills">
+      <div class="pills" id="cr-pills">
         <span class="pill gold" id="cr-goldpill"><i aria-hidden="true">🪙</i><span id="cr-gold">0</span><span class="sr"> gold</span></span>
         <div class="rcol"><button class="pill livep" id="cr-viewpill" type="button" aria-haspopup="dialog" aria-label="Viewers: see what they do for you"><span class="dot"></span><span id="cr-view">0</span><small class="vw">&nbsp;watching</small><span class="vmore" aria-hidden="true">›</span></button><button class="pill statp" id="cr-statpill" type="button" aria-haspopup="dialog" aria-label="Character stats: damage per tap and per second"><i aria-hidden="true">👤</i>Stats<span class="vmore" aria-hidden="true">›</span></button></div>
       </div>
-      <div class="progbox" id="cr-progbox"><div class="pips" id="cr-pips" aria-hidden="true"></div><div class="gsub" id="cr-prog"></div></div>
     </div>
     <div class="ticker" id="cr-ticker"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="8" width="34" height="25" rx="6" fill="#1a1030" stroke="#fff" stroke-width="2.4"/><path d="M14 2l6 6 6-6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="15" cy="19" r="3.4" fill="#fff"/><circle cx="25" cy="19" r="3.4" fill="#fff"/><circle cx="15.6" cy="19.6" r="1.6" fill="#111"/><circle cx="25.6" cy="19.6" r="1.6" fill="#111"/><path d="M15 26q5 3.5 10 0" stroke="#ffd23f" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="32" cy="12" r="2.4" fill="#ff3b30"/></svg><p aria-live="polite"><span class="sr">Announcer: </span><span id="cr-say"></span></p></div>
     <div class="gfloat">
@@ -1864,7 +1865,7 @@ const gRaf=window.requestAnimationFrame?f=>window.requestAnimationFrame(f):f=>se
 let gW=0,gH=0,gDPR=1,gBg=null,gBgKey='',gVig=null,gLayAt=0;
 const gL={cx:150,base:300,S:90,hz:200,SB:110,top:160,gx:30,gy:60};
 function gLay(){const s=gScene.getBoundingClientRect();if(!s.width)return;gSafeRead();
-  const mb=$('cr-progbox').getBoundingClientRect(),gp=$('cr-goldpill').getBoundingClientRect();
+  const mb=$('cr-pills').getBoundingClientRect(),gp=$('cr-goldpill').getBoundingClientRect();
   gL.cx=gW/2;gL.top=Math.max(40,mb.bottom-s.top+8);gL.base=Math.max(gL.top+70,gH-50);
   gL.S=Math.max(36,Math.min(gW*0.42,(gL.base-gL.top)/1.6));gL.SB=Math.max(gL.S,Math.min(gL.S*1.25,(gL.base-gL.top)/1.48));gL.hz=Math.min(gH*0.66,gL.base-gL.S*0.42);
   gL.gx=gp.left-s.left+16;gL.gy=gp.top-s.top+gp.height/2;}
@@ -2354,7 +2355,7 @@ Cloud.onChange(crCloudUI);crCloudUI();
 /*galebound:end*/
 renderApps();renderHist();showResult(hist[0]);route();Cloud.start();
 /* updates: the installed app checks for a newer copy whenever it comes back on screen, and reloads once to get it */
-const AK_BUILD='v23';
+const AK_BUILD='v24';
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
   let busy=false;const check=async()=>{if(busy||!navigator.onLine)return;busy=true;try{reg.update().catch(()=>{});
     const t=await fetch('index.html?b='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const AK_BUILD='([^']+)'/);
