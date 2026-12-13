@@ -856,92 +856,111 @@ function pushRunner(){
     const p=proj(c);if(p)drawRunner(p[0],p[1],p[2]);
   }});
 }
-/* ---------- the runner: a chunky cartoon wind knight seen from behind ---------- */
-const RK={ink:'#121833',skin:'#f0b48a',skinS:'#c98763',hair:'#3a2418',hairS:'#24150d',coat:'#2f6bd1',coatS:'#1d4594',
-  cape:'#2350a6',capeS:'#163576',trim:'#9fefff',steel:'#d6e0f0',steelS:'#8796b4',leg:'#2e3658',legS:'#1c2240',
-  boot:'#6b4a33',bootS:'#4a301f',belt:'#5a3b26',gold:'#ffd166',wood:'#9b7651'};
-const OL=0.05;
-/* fill a shape, shade its right/lower edge in a flat darker tone, then ink a bold outline */
-function cel(path,base,shade,dx,dy){
-  path();ctx.fillStyle=base;ctx.fill();
-  if(shade){ctx.save();ctx.clip();ctx.fillStyle=shade;ctx.fillRect(-4,-4,8,8);ctx.translate(-dx,-dy);path();ctx.fillStyle=base;ctx.fill();ctx.restore()}
-  path();ctx.lineWidth=OL;ctx.strokeStyle=RK.ink;ctx.stroke();
+/* ---------- the runner: a faceted wind knight, drawn in the same flat-shaded low-poly style as the bridge ---------- */
+/* flat colour planes, no outlines, lit from the upper right like the stones and pillars, and tinted by lightning */
+const LP={coat:[54,96,170],cape:[40,68,132],steel:[172,182,206],leg:[60,66,98],boot:[112,88,68],skin:[198,150,122],
+  hair:[64,46,38],gold:[204,170,96],wood:[138,110,84],belt:[86,64,50]};
+const KL=1.06,KM=0.84,KD=0.62;   // lit, middle and shadow planes
+function lc(c,k){return shade(c,k,0)}
+function fp(pts,c,k){ctx.beginPath();ctx.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)ctx.lineTo(pts[i],pts[i+1]);ctx.closePath();ctx.fillStyle=lc(c,k);ctx.fill()}
+/* a limb as a faceted prism: a shadowed half and a lit half split along its length, with pointed ends */
+function prism(ax,ay,bx,by,wa,wb,c){
+  const dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy)||1e-4,ux=dx/l,uy=dy/l;let nx=-uy,ny=ux;if(nx<0){nx=-nx;ny=-ny}
+  const ta=[ax-ux*wa*0.55,ay-uy*wa*0.55],tb=[bx+ux*wb*0.55,by+uy*wb*0.55];
+  fp([ta[0],ta[1],ax-nx*wa,ay-ny*wa,bx-nx*wb,by-ny*wb,tb[0],tb[1],bx+nx*wb,by+ny*wb,ax+nx*wa,ay+ny*wa],c,KD);
+  fp([ta[0],ta[1],ax+nx*wa,ay+ny*wa,bx+nx*wb,by+ny*wb,tb[0],tb[1],bx+nx*wb*0.15,by+ny*wb*0.15,ax+nx*wa*0.15,ay+ny*wa*0.15],c,KL);
 }
-function capP(ax,ay,bx,by,wa,wb){return()=>{
-  const dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy)||1e-4,nx=-dy/l,ny=dx/l,an=Math.atan2(ny,nx);
-  ctx.beginPath();ctx.moveTo(ax+nx*wa,ay+ny*wa);ctx.lineTo(bx+nx*wb,by+ny*wb);
-  ctx.arc(bx,by,wb,an,an+Math.PI,true);ctx.lineTo(ax-nx*wa,ay-ny*wa);ctx.arc(ax,ay,wa,an+Math.PI,an,true);ctx.closePath()}}
-function circP(x,y,r){return()=>{ctx.beginPath();ctx.arc(x,y,r,0,7)}}
-function hl(x,y,rx,ry,a){ctx.fillStyle=`rgba(255,255,255,${a||0.35})`;ctx.beginPath();ctx.ellipse(x,y,rx,ry,-0.4,0,7);ctx.fill()}
+/* a faceted knob: a hexagon with a lit top-right and a shadowed lower-left */
+function hexK(x,y,r,c,sq){
+  const v=[];for(let i=0;i<6;i++){const a=-Math.PI/2+i*Math.PI/3;v.push(x+Math.cos(a)*r,y+Math.sin(a)*r*(sq||1))}
+  fp(v,c,KM);
+  fp([x,y,v[0],v[1],v[2],v[3],v[4],v[5]],c,KL);
+  fp([x,y,v[6],v[7],v[8],v[9],v[10],v[11]],c,KD);
+}
+function glowLine(pts,w,a){
+  ctx.globalCompositeOperation='lighter';ctx.lineJoin='miter';
+  ctx.strokeStyle=`rgba(120,220,255,${a*0.35})`;ctx.lineWidth=w*2.6;ctx.beginPath();ctx.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)ctx.lineTo(pts[i],pts[i+1]);ctx.stroke();
+  ctx.strokeStyle=`rgba(190,245,255,${a})`;ctx.lineWidth=w;ctx.stroke();
+  ctx.globalCompositeOperation='source-over';ctx.lineJoin='round';
+}
 function ckLeg(hx,hy,kx,ky,fx,fy,sole,fs){
-  cel(capP(hx,hy,kx,ky,0.15,0.13),RK.leg,RK.legS,0.06,0.02);
-  cel(capP(kx,ky,fx,fy-0.12*fs,0.13,0.11),RK.leg,RK.legS,0.05,0.02);
-  // big rounded boot
-  const bw=0.17*fs,bh=0.2*fs,top=fy-bh;
-  cel(()=>{ctx.beginPath();ctx.moveTo(fx-bw*0.85,top);ctx.lineTo(fx+bw*0.85,top);ctx.quadraticCurveTo(fx+bw*1.1,fy-bh*0.35,fx+bw,fy-bh*0.08);
-    ctx.quadraticCurveTo(fx,fy+bh*0.18,fx-bw,fy-bh*0.08);ctx.quadraticCurveTo(fx-bw*1.1,fy-bh*0.35,fx-bw*0.85,top);ctx.closePath()},RK.boot,RK.bootS,0.06,0.03);
-  if(sole>0.05)cel(()=>{ctx.beginPath();ctx.ellipse(fx,fy-bh*0.18,bw*0.82,bh*0.34*sole,0,0,7)},RK.bootS,null);
-  // knee guard
-  cel(()=>{ctx.beginPath();ctx.ellipse(kx,ky,0.12,0.1,0,0,7)},RK.steel,RK.steelS,0.05,0.03);hl(kx-0.04,ky-0.03,0.035,0.022);
+  prism(hx,hy,kx,ky,0.14,0.12,LP.leg);
+  prism(kx,ky,fx,fy-0.12*fs,0.12,0.1,LP.leg);
+  // angular boot: a cuff, a toe plane and a sole plane
+  const bw=0.16*fs,bh=0.2*fs,top=fy-bh;
+  fp([fx-bw*0.8,top,fx+bw*0.8,top,fx+bw,fy-bh*0.3,fx+bw*0.6,fy,fx-bw*0.6,fy,fx-bw,fy-bh*0.3],LP.boot,KD);
+  fp([fx-bw*0.05,top,fx+bw*0.8,top,fx+bw,fy-bh*0.3,fx+bw*0.6,fy,fx,fy-bh*0.12],LP.boot,KL);
+  if(sole>0.05)fp([fx-bw*0.75,fy-bh*0.18-bh*0.3*sole,fx+bw*0.75,fy-bh*0.18-bh*0.3*sole,fx+bw*0.6,fy,fx-bw*0.6,fy],LP.belt,KD);
+  hexK(kx,ky,0.11,LP.steel,0.85);
 }
 function ckArm(sx,sy,ex,ey,hx,hy){
-  cel(capP(sx,sy,ex,ey,0.11,0.1),RK.coat,RK.coatS,0.045,0.02);
-  cel(capP(ex,ey,hx,hy,0.11,0.1),RK.steel,RK.steelS,0.045,0.02);
-  cel(circP(hx,hy,0.105),RK.bootS==null?RK.boot:RK.boot,RK.bootS,0.04,0.03);hl(hx-0.035,hy-0.035,0.03,0.02,0.3);
+  prism(sx,sy,ex,ey,0.1,0.09,LP.coat);
+  prism(ex,ey,hx,hy,0.1,0.09,LP.steel);
+  hexK(hx,hy,0.1,LP.boot);
+}
+function torso(hipY,shY,tw){
+  const hl=[-0.26,hipY],sl=[-0.34+tw,shY+0.08],tl=[-0.19+tw,shY-0.03],tr=[0.19+tw,shY-0.03],sr=[0.34+tw,shY+0.08],hr=[0.26,hipY];
+  fp([...hl,...sl,...tl,...tr,...sr,...hr],LP.coat,KM);
+  fp([-0.03,hipY,-0.04+tw,shY-0.03,...tl,...sl,...hl],LP.coat,KD);          // shadow side
+  fp([0.05,hipY,0.06+tw,shY-0.03,...tr,...sr,...hr],LP.coat,KL);           // lit side
+  fp([-0.19+tw,shY-0.03,0.19+tw,shY-0.03,0.12+tw,shY+0.06,-0.12+tw,shY+0.06],LP.coat,KL*1.05);  // top bevel
+  fp([-0.28,hipY-0.1,0.28,hipY-0.1,0.28,hipY,-0.28,hipY],LP.belt,KM);
+  fp([0.02,hipY-0.1,0.28,hipY-0.1,0.28,hipY,0.02,hipY],LP.belt,KL);
+  fp([-0.05,hipY-0.115,0.05,hipY-0.115,0.05,hipY+0.01,-0.05,hipY+0.01],LP.gold,KL);
 }
 function ckBody(hipY,shY,tw){
-  // coat skirt over the tops of the legs
-  const fl=Math.sin(T*12)*0.025;
-  cel(()=>{ctx.beginPath();ctx.moveTo(-0.27,hipY-0.06);ctx.lineTo(0.27,hipY-0.06);ctx.lineTo(0.33+fl,hipY+0.24);ctx.quadraticCurveTo(0.17,hipY+0.29,0.02,hipY+0.2);
-    ctx.lineTo(-0.02,hipY+0.2);ctx.quadraticCurveTo(-0.17,hipY+0.29,-0.33-fl,hipY+0.24);ctx.closePath()},RK.coat,RK.coatS,0.07,0.04);
-  // chunky torso
-  cel(()=>{ctx.beginPath();ctx.moveTo(-0.26,hipY);ctx.quadraticCurveTo(-0.3,(hipY+shY)/2,-0.33+tw,shY+0.1);ctx.quadraticCurveTo(-0.33+tw,shY-0.02,-0.18+tw,shY-0.02);
-    ctx.lineTo(0.18+tw,shY-0.02);ctx.quadraticCurveTo(0.33+tw,shY-0.02,0.33+tw,shY+0.1);ctx.quadraticCurveTo(0.3,(hipY+shY)/2,0.26,hipY);ctx.closePath()},RK.coat,RK.coatS,0.09,0.03);
-  // belt and buckle
-  cel(()=>{ctx.beginPath();ctx.rect(-0.28,hipY-0.1,0.56,0.1)},RK.belt,null);
-  cel(()=>{ctx.beginPath();ctx.rect(-0.05,hipY-0.11,0.1,0.12)},RK.gold,null);
+  // coat skirt, folded into three planes with a split at the back
+  const fl=Math.sin(T*12)*0.025,y0=hipY-0.06,y1=hipY+0.24;
+  fp([-0.27,y0,-0.02,y0,-0.03,hipY+0.19,-0.17,y1+0.03,-0.33-fl,y1],LP.coat,KD);
+  fp([0.02,y0,0.27,y0,0.33+fl,y1,0.17,y1+0.03,0.03,hipY+0.19],LP.coat,KL);
+  torso(hipY,shY,tw);
 }
 function ckCape(shY,w,hem,flap,glow){
-  const tw=0.22,t=T*10,n=4,pts=[];
-  for(let i=0;i<=n;i++){const x=-w+2*w*i/n;pts.push([x+Math.sin(t+i*1.8)*0.03*flap,hem+Math.sin(t*1.2+i*2.3)*0.045*flap])}
-  const path=()=>{ctx.beginPath();ctx.moveTo(-tw,shY);ctx.quadraticCurveTo(pts[0][0]-0.04,(shY+hem)*0.5+shY*0,pts[0][0],pts[0][1]);
-    for(let i=1;i<=n;i++){const a=pts[i-1],b=pts[i];ctx.quadraticCurveTo((a[0]+b[0])/2,Math.max(a[1],b[1])+0.09,b[0],b[1])}
-    ctx.quadraticCurveTo(pts[n][0]+0.04,(shY+hem)*0.5,tw,shY);ctx.closePath()};
-  cel(path,RK.cape,RK.capeS,0.11,0.05);
-  // glowing trim just inside the hem, and the wind sign
-  ctx.save();path();ctx.clip();
-  ctx.strokeStyle=`rgba(159,239,255,${0.75+0.25*glow})`;ctx.lineWidth=0.05;
-  ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]-0.07);
-  for(let i=1;i<=n;i++){const a=pts[i-1],b=pts[i];ctx.quadraticCurveTo((a[0]+b[0])/2,Math.max(a[1],b[1])+0.02,b[0],b[1]-0.07)}
-  ctx.stroke();ctx.restore();
-  const cy=shY+(hem-shY)*0.45,r=Math.min(0.13,(hem-shY)*0.28);
-  ctx.strokeStyle=`rgba(159,239,255,${0.8+0.2*glow})`;ctx.lineWidth=0.045;
-  ctx.beginPath();ctx.arc(0,cy,r,0.5,Math.PI*1.75);ctx.moveTo(-r*1.6,cy+r*1.4);ctx.quadraticCurveTo(0,cy+r*1.9,r*1.7,cy+r*0.9);ctx.stroke();
+  const tw=0.22,n=6,t=T*10,top=[],bot=[];
+  for(let i=0;i<=n;i++){const u=i/n;
+    top.push([-tw+2*tw*u,shY]);
+    bot.push([-w+2*w*u+Math.sin(t+i*1.7)*0.03*flap,hem+(i%2?0.07:0)+Math.sin(t*1.2+i*2.3)*0.04*flap])}
+  for(let i=0;i<n;i++){const a=top[i],b=top[i+1],c=bot[i+1],d=bot[i];
+    const k=i%2?(i<n/2?KM:KL):(i<n/2?KD:KM*1.05);
+    fp([a[0],a[1],b[0],b[1],c[0],c[1],d[0],d[1]],LP.cape,k)}
+  // glowing hem line and the wind sign: a diamond with a sweep under it
+  const g=[];for(const p of bot)g.push(p[0]*0.94,p[1]-0.07);
+  glowLine(g,0.035,0.7+0.3*glow);
+  const cy=shY+(hem-shY)*0.42,r=Math.min(0.12,(hem-shY)*0.26);
+  if(r>0.03){glowLine([0,cy-r,r*0.75,cy,0,cy+r,-r*0.75,cy,0,cy-r],0.03,0.8+0.2*glow);
+    glowLine([-r*1.7,cy+r*1.6,0,cy+r*1.95,r*1.7,cy+r*1.2],0.03,0.7)}
 }
 function ckPauldron(sd,x,y){
-  cel(()=>{ctx.beginPath();ctx.ellipse(x,y,0.19,0.15,sd*0.2,Math.PI*0.95,Math.PI*2.05);ctx.quadraticCurveTo(x,y+0.09,x-0.19*Math.cos(sd*0.2),y+0.02);ctx.closePath()},RK.steel,RK.steelS,0.06,0.05);
-  hl(x-0.06,y-0.07,0.06,0.03,0.45);
+  const p=(ax,ay)=>[x+sd*ax,y+ay];
+  const a=p(-0.19,0.04),b=p(-0.13,-0.12),c=p(0.12,-0.14),d=p(0.21,0.0),e=p(0.08,0.1),f=p(-0.09,0.1);
+  fp([...a,...b,...c,...d,...e,...f],LP.steel,KM);
+  fp([...b,...c,...d,...p(0.02,-0.02)],LP.steel,sd>0?KL:KM*1.08);
+  fp([...a,...b,...p(0.02,-0.02),...f],LP.steel,sd>0?KM:KD);
 }
 function ckHead(hy,flow){
   const t=T*8;
-  ctx.fillStyle=RK.skinS;ctx.fillRect(-0.08,hy+0.17,0.16,0.1);
-  for(const sd of[-1,1])cel(circP(sd*0.262,hy+0.04,0.065),RK.skin,RK.skinS,0.025,0.02);
-  // big round head of hair with a few tufts on top
-  cel(()=>{ctx.beginPath();ctx.moveTo(-0.27,hy+0.05);ctx.quadraticCurveTo(-0.3,hy-0.2,-0.17,hy-0.27);ctx.lineTo(-0.14,hy-0.38);ctx.lineTo(-0.06,hy-0.29);
-    ctx.lineTo(0.02,hy-0.41);ctx.lineTo(0.08,hy-0.29);ctx.lineTo(0.17,hy-0.35);ctx.lineTo(0.18,hy-0.25);ctx.quadraticCurveTo(0.3,hy-0.17,0.27,hy+0.05);
-    ctx.quadraticCurveTo(0.26,hy+0.26,0,hy+0.27);ctx.quadraticCurveTo(-0.26,hy+0.26,-0.27,hy+0.05);ctx.closePath()},RK.hair,RK.hairS,0.08,0.05);
-  hl(-0.1,hy-0.13,0.08,0.04,0.18);
-  // glowing headband and its two ribbon ends streaming in the wind
-  cel(()=>{ctx.beginPath();ctx.moveTo(-0.275,hy-0.02);ctx.quadraticCurveTo(0,hy+0.04,0.275,hy-0.02);ctx.lineTo(0.27,hy+0.05);ctx.quadraticCurveTo(0,hy+0.11,-0.27,hy+0.05);ctx.closePath()},RK.trim,null);
+  fp([-0.08,hy+0.17,0.08,hy+0.17,0.08,hy+0.27,-0.08,hy+0.27],LP.skin,KD);
+  for(const sd of[-1,1])fp([sd*0.24,hy-0.02,sd*0.32,hy+0.03,sd*0.25,hy+0.11],LP.skin,sd>0?KL:KD);
+  // faceted hair: a crown of spikes over three planes
+  const v=[-0.26,hy+0.12,-0.29,hy-0.08,-0.2,hy-0.25,-0.15,hy-0.37,-0.07,hy-0.29,0.02,hy-0.42,0.08,hy-0.29,0.17,hy-0.36,0.19,hy-0.24,0.29,hy-0.1,0.26,hy+0.12,0.12,hy+0.26,-0.12,hy+0.26];
+  fp(v,LP.hair,KM);
+  fp([0,hy-0.22,0.02,hy-0.42,0.08,hy-0.29,0.17,hy-0.36,0.19,hy-0.24,0.29,hy-0.1,0.26,hy+0.12,0.08,hy+0.05],LP.hair,KL);
+  fp([0,hy-0.22,-0.08,hy+0.05,-0.26,hy+0.12,-0.29,hy-0.08,-0.2,hy-0.25],LP.hair,KD);
+  fp([-0.12,hy+0.26,0.12,hy+0.26,0.08,hy+0.05,-0.08,hy+0.05],LP.hair,KD*0.9);
+  // glowing headband with two angular ribbon tails in the wind
+  fp([-0.275,hy-0.02,0.275,hy-0.02,0.27,hy+0.06,-0.27,hy+0.06],[110,190,215],KL);
+  glowLine([-0.27,hy+0.02,0.27,hy+0.02],0.03,0.85);
   for(let i=0;i<2;i++){const w1=Math.sin(t*1.3+i*1.7)*0.05*flow,w2=Math.sin(t*1.3+i*1.7+1.2)*0.07*flow;
-    const ex=0.36+i*0.06+w2,ey=hy+0.12+i*0.1+0.03*flow;
-    cel(()=>{ctx.beginPath();ctx.moveTo(0.04,hy+0.04);ctx.quadraticCurveTo(0.22+w1,hy+0.08+i*0.06,ex,ey);ctx.lineTo(ex-0.03,ey+0.07);ctx.quadraticCurveTo(0.2+w1,hy+0.16+i*0.06,0.03,hy+0.1);ctx.closePath()},RK.trim,'#62c8e8',0.02,0.03)}
-  cel(circP(0.03,hy+0.07,0.045),RK.trim,null);
+    const ex=0.38+i*0.06+w2,ey=hy+0.18+i*0.13+0.04*flow;
+    fp([0.04,hy+0.03,0.22+w1,hy+0.08+i*0.06,ex,ey,ex-0.04,ey+0.06,0.2+w1,hy+0.15+i*0.06,0.03,hy+0.09],[110,190,215],i?KM:KL);
+    glowLine([0.06,hy+0.06,0.21+w1,hy+0.11+i*0.06,ex-0.02,ey+0.03],0.018,0.55)}
 }
 function ckSpear(shY){
-  cel(capP(-0.42,shY+0.95,0.38,shY-0.4,0.035,0.035),RK.wood,'#76563a',0.02,0.01);
-  cel(()=>{ctx.beginPath();ctx.moveTo(0.33,shY-0.35);ctx.quadraticCurveTo(0.5,shY-0.45,0.6,shY-0.88);ctx.quadraticCurveTo(0.36,shY-0.62,0.3,shY-0.42);ctx.closePath()},RK.steel,RK.steelS,0.04,0);hl(0.44,shY-0.6,0.025,0.06,0.5);
-  cel(()=>{ctx.beginPath();ctx.rect(0.31,shY-0.37,0.09,0.07)},RK.gold,null);
+  prism(-0.42,shY+0.95,0.38,shY-0.4,0.032,0.032,LP.wood);
+  const a=[0.33,shY-0.33],b=[0.44,shY-0.47],c=[0.56,shY-0.8],d=[0.36,shY-0.5];
+  fp([...a,...b,...c,...d],LP.steel,KD);
+  fp([...b,...c,0.4,shY-0.48],LP.steel,KL);
+  fp([0.31,shY-0.37,0.4,shY-0.37,0.4,shY-0.3,0.31,shY-0.3],LP.gold,KM);
 }
 function drawRunner(x,y,k){
   const ph=P.phase,sw=Math.sin(ph);
@@ -1011,54 +1030,53 @@ function ckSlide(){
   ckCape(shY+0.04,0.58,0.0,0.8,0);
   ckArm(0.3,shY+0.08,0.48,shY+0.38,0.6,-0.06);
   ctx.globalCompositeOperation='lighter';
-  for(let i=0;i<5;i++){const u=(T*3+i/5)%1;ctx.fillStyle=`rgba(255,220,150,${0.8*(1-u)})`;
-    ctx.beginPath();ctx.arc(0.64+u*0.35+Math.sin(i*7)*0.05,-0.04-u*0.18*Math.abs(Math.sin(i*3.3)),0.03*(1-u)+0.01,0,7);ctx.fill()}
+  for(let i=0;i<5;i++){const u=(T*3+i/5)%1,s=0.035*(1-u)+0.012,x=0.64+u*0.35+Math.sin(i*7)*0.05,y=-0.04-u*0.18*Math.abs(Math.sin(i*3.3));
+    ctx.fillStyle=`rgba(255,220,150,${0.8*(1-u)})`;ctx.fillRect(x-s,y-s,s*2,s*2)}
   ctx.globalCompositeOperation='source-over';
-  cel(()=>{ctx.beginPath();ctx.moveTo(-0.27,hipY);ctx.quadraticCurveTo(-0.31,(hipY+shY)/2,-0.33,shY+0.1);ctx.quadraticCurveTo(-0.33,shY-0.02,-0.18,shY-0.02);
-    ctx.lineTo(0.18,shY-0.02);ctx.quadraticCurveTo(0.33,shY-0.02,0.33,shY+0.1);ctx.quadraticCurveTo(0.31,(hipY+shY)/2,0.27,hipY);ctx.closePath()},RK.coat,RK.coatS,0.09,0.03);
-  cel(()=>{ctx.beginPath();ctx.rect(-0.29,hipY-0.1,0.58,0.1)},RK.belt,null);cel(()=>{ctx.beginPath();ctx.rect(-0.05,hipY-0.11,0.1,0.12)},RK.gold,null);
+  torso(hipY,shY,0);
   ckSpear(shY);
   const t=T*6;
-  ckArm(-0.3,shY+0.08,-0.52,shY-0.0+Math.sin(t)*0.03,-0.7,shY-0.14+Math.sin(t+0.5)*0.04);
+  ckArm(-0.3,shY+0.08,-0.52,shY+Math.sin(t)*0.03,-0.7,shY-0.14+Math.sin(t+0.5)*0.04);
   for(const sd of[-1,1])ckPauldron(sd,sd*0.29,shY+0.05);
   ckHead(shY-0.26,1.3);
 }
-/* ---------- storm spirits ---------- */
+/* ---------- storm spirits: faceted wraiths of pale storm-glass, lit from inside ---------- */
+const SPC=[176,168,236];
 function drawSpirit(c,o,sp){
   const p=proj(c);if(!p)return;
-  const k=p[2],f=1-fogAt(c[2]);
+  const k=p[2],z=c[2],f=1-fogAt(z);
   const a=f*(o.hit?Math.max(0,1-(T-o.hitT)*3):1)*(0.85+0.15*Math.sin(T*17+o.seed));if(a<=0.02)return;
   ctx.save();ctx.translate(p[0],p[1]);ctx.scale(k*1.25,k*1.25);
   const moving=o.leap>0&&o.leap<1,ts=moving?o.side:o.side*0.4;  // its tail streams back toward the side it came from
   ctx.rotate(moving?-o.side*0.35:Math.sin(T*2+o.seed)*0.1);
   if(o.hit)ctx.scale(1+(T-o.hitT)*2,1+(T-o.hitT)*2);
   ctx.globalCompositeOperation='lighter';
-  const g=ctx.createRadialGradient(0,0,0.05,0,0,1.2);g.addColorStop(0,`rgba(170,150,255,${0.45*a})`);g.addColorStop(1,'rgba(120,90,255,0)');
+  const g=ctx.createRadialGradient(0,-0.1,0.05,0,-0.1,1.1);g.addColorStop(0,`rgba(150,130,255,${0.4*a})`);g.addColorStop(1,'rgba(110,90,255,0)');
   ctx.fillStyle=g;ctx.fillRect(-1.2,-1.2,2.4,2.4);
   ctx.globalCompositeOperation='source-over';
-  ctx.globalAlpha=Math.min(1,a);
-  const w=Math.sin(T*9+o.seed);
-  const body=()=>{ctx.beginPath();ctx.moveTo(-0.32,-0.25);ctx.bezierCurveTo(-0.34,-0.72,0.34,-0.72,0.32,-0.25);
-    ctx.bezierCurveTo(0.3,0.05,0.24+ts*0.2,0.3,0.12+ts*0.45+w*0.06,0.62);
-    ctx.quadraticCurveTo(0.02+ts*0.3,0.38,-0.05+ts*0.25,0.5+w*0.04);ctx.quadraticCurveTo(-0.14+ts*0.2,0.3,-0.24+ts*0.15,0.38);
-    ctx.bezierCurveTo(-0.3,0.15,-0.31,0,-0.32,-0.25);ctx.closePath()};
-  // reaching claws
+  ctx.globalAlpha=Math.min(1,a)*0.92;
+  const w=Math.sin(T*9+o.seed)*0.06;
+  const sc=(cc,kk)=>shade(cc,kk,z);
+  const P2=(pts,col)=>{ctx.beginPath();ctx.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)ctx.lineTo(pts[i],pts[i+1]);ctx.closePath();ctx.fillStyle=col;ctx.fill()};
+  // claws: two jagged blades reaching forward
   for(const sd of[-1,1]){const r=Math.sin(T*7+sd+o.seed)*0.05;
-    cel(()=>{ctx.beginPath();ctx.moveTo(sd*0.24,-0.18);ctx.quadraticCurveTo(sd*0.52,-0.12+r,sd*0.62,0.08+r);ctx.lineTo(sd*0.5,0.04+r);ctx.lineTo(sd*0.54,0.15+r);
-      ctx.lineTo(sd*0.42,0.06+r);ctx.quadraticCurveTo(sd*0.36,0.02,sd*0.26,-0.02);ctx.closePath()},'#d9e6ff','#9a8cf0',0.04,0.03)}
-  const bg=ctx.createLinearGradient(0,-0.7,0,0.6);bg.addColorStop(0,'#f4fbff');bg.addColorStop(0.6,'#c9d8ff');bg.addColorStop(1,'rgba(160,140,255,0.6)');
-  body();ctx.fillStyle=bg;ctx.fill();
-  ctx.save();body();ctx.clip();ctx.fillStyle='rgba(130,110,230,0.45)';ctx.translate(0.1,0.04);ctx.fillRect(-0.0,-1,1,2);ctx.restore();
-  body();ctx.lineWidth=OL;ctx.strokeStyle='#3a2a7a';ctx.stroke();
-  // angry glowing eyes and an open mouth
-  for(const sd of[-1,1]){ctx.fillStyle='#1a1240';ctx.beginPath();ctx.moveTo(sd*0.03,-0.37);ctx.lineTo(sd*0.22,-0.46);ctx.quadraticCurveTo(sd*0.21,-0.31,sd*0.1,-0.31);ctx.closePath();ctx.fill();
-    ctx.globalCompositeOperation='lighter';ctx.fillStyle='#7ff0ff';ctx.beginPath();ctx.arc(sd*0.13,-0.36,0.03,0,7);ctx.fill();ctx.globalCompositeOperation='source-over'}
-  const mo=0.04+0.025*Math.abs(w);
-  ctx.fillStyle='#1a1240';ctx.beginPath();ctx.moveTo(-0.11,-0.22);ctx.lineTo(-0.06,-0.2);ctx.lineTo(-0.02,-0.23);ctx.lineTo(0.02,-0.2);ctx.lineTo(0.06,-0.23);ctx.lineTo(0.11,-0.21);
-  ctx.quadraticCurveTo(0.05,-0.21+mo*3,0,-0.21+mo*3);ctx.quadraticCurveTo(-0.05,-0.21+mo*3,-0.11,-0.22);ctx.closePath();ctx.fill();
+    P2([sd*0.24,-0.2,sd*0.5,-0.12+r,sd*0.64,0.1+r,sd*0.5,0.04+r,sd*0.54,0.16+r,sd*0.4,0.06+r,sd*0.26,0.0],sc(SPC,sd>0?1.12:0.8))}
+  // body: a hooded shard with a ragged tail, cut into planes
+  const hd=[0,-0.72],L=[-0.33,-0.3],R=[0.33,-0.3],tl=[-0.24+ts*0.15,0.36],tc=[-0.04+ts*0.25,0.5+w],tr=[0.14+ts*0.45+w,0.64],m=[0.03+ts*0.3,0.36];
+  P2([...hd,...R,0.3,0.0,...tr,...m,...tc,...tl,-0.3,0.0,...L],sc(SPC,0.9));
+  P2([...hd,...R,0.3,0.0,0.04,-0.12],sc(SPC,1.22));                       // lit side of the hood
+  P2([...hd,...L,-0.3,0.0,-0.04,-0.12],sc(SPC,0.74));                     // shadow side
+  P2([0.04,-0.12,0.3,0.0,...tr,...m],sc(SPC,1.0));
+  P2([-0.04,-0.12,-0.3,0.0,...tl,...tc,...m],sc(SPC,0.66));
+  ctx.globalAlpha=Math.min(1,a);
+  // dark face hollow with slanted glowing eyes and a jagged mouth
+  P2([-0.2,-0.5,0.2,-0.5,0.16,-0.18,0,-0.12,-0.16,-0.18],'rgba(22,16,58,0.92)');
+  ctx.globalCompositeOperation='lighter';
+  for(const sd of[-1,1])P2([sd*0.04,-0.4,sd*0.17,-0.45,sd*0.15,-0.36],'#8ff4ff');
+  ctx.globalCompositeOperation='source-over';
+  P2([-0.08,-0.26,-0.04,-0.21,0,-0.26+Math.abs(w)*0.4,0.04,-0.21,0.08,-0.26,0.05,-0.18,-0.05,-0.18],'#0d0a2a');
   ctx.globalAlpha=1;ctx.restore();
 }
-/* the warning: a violet glow rising from the edge of the bridge where a spirit is about to leap out */
 function spiritMark(m,o){
   const p=proj(m);if(!p)return;
   const k=p[2],f=1-fogAt(m[2]),pulse=0.55+0.45*Math.sin(T*12);
