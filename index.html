@@ -136,7 +136,7 @@ ul.past li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;al
 .livep{transition:color .2s}.livep.vup{animation:vup 1.4s ease-out}.livep.vdown{animation:vdown 1.4s ease-out}
 @keyframes vup{0%{transform:scale(1)}15%{transform:scale(1.25);background:rgba(255,122,217,.55);color:#fff}100%{transform:scale(1)}}
 @keyframes vdown{0%,30%,60%{transform:translateX(0)}10%,40%{transform:translateX(-4px)}20%,50%{transform:translateX(4px)}15%{background:rgba(255,59,48,.6)}100%{transform:none}}
-.mobbox{position:relative;margin:0 auto 8px;width:min(100%,460px);pointer-events:none;text-align:center}
+.mobbox{position:relative;margin:0 auto 8px;width:min(86%,400px);pointer-events:none;text-align:center}
 .mobbox .mobname{font-size:14px}
 .rcol{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:5px;min-width:0}
 .rcol .pill{margin-left:0}
@@ -1285,6 +1285,7 @@ function gEliteCrown(t,fly){const y=-mS*((fly?1.45:1.2)+Math.sin(t*.004)*.03),w=
   gCtx.fillStyle=K('#ffd23f');gCtx.strokeStyle='#7a5200';gCtx.lineWidth=Math.max(1.5,mS*.02);gCtx.beginPath();gCtx.moveTo(-w/2,0);gCtx.lineTo(-w/2,-w*.42);gCtx.lineTo(-w/4,-w*.18);gCtx.lineTo(0,-w*.52);gCtx.lineTo(w/4,-w*.18);gCtx.lineTo(w/2,-w*.42);gCtx.lineTo(w/2,0);gCtx.closePath();gCtx.fill();gCtx.stroke();
   gCtx.fillStyle=K('#ff3b30');for(const x of [-w/4,0,w/4]){gCtx.beginPath();gCtx.arc(x,-w*.1,w*.06,0,6.2832);gCtx.fill();}gCtx.restore();}
 function gDrawArt(sp,x,y,S,o){const A=sp.art,t=o.t,sx=o.ex!==undefined?o.ex:o.sx,sy=o.ex!==undefined?o.ex:o.sy;
+  x-=gArtCx(sp)*S*(sx||1);
   gCtx.save();gCtx.globalAlpha=o.a*.4;gCtx.fillStyle='#000';gCtx.beginPath();gCtx.ellipse(x,y,S*(A.fly?.3:.48)*Math.abs(sx)+.01,S*(A.fly?.05:.08),0,0,6.2832);gCtx.fill();gCtx.restore();
   mS=S;mF=Math.max(0,o.flash||0)*.85;const ey=y-S*.6,lk=t-gHitT<2500?gLook:{x,y:ey};
   mLX=Math.max(-1,Math.min(1,(lk.x-x)/(S*2)));mLY=Math.max(-1,Math.min(1,(lk.y-ey)/(S*2)));mBl=(t%sp.blink)<110;
@@ -1860,6 +1861,18 @@ function specFor(name,z,boss){const r=gRng(gHash(name));
 
 /* gScene */
 const gScene=$('cr-scene'),gCv=$('cr-cv');let gCtx=null;try{gCtx=gCv.getContext('2d');}catch(e){}
+/* some drawings sit off to one side of their spot; measure each once and shift it so the monster stands in the middle */
+function gArtCx(sp){const A=sp.art;if(!A)return 0;if(A.cx!==undefined)return A.cx;A.cx=0;if(!gCtx)return 0;
+  const W=640,H=520,S=200,ox=W/2,oy=H-90,old=gCtx;let mn=1e9,mx=-1e9;
+  try{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});if(!g||!g.getImageData)return 0;
+    gCtx=g;for(const tt of [0,900,1800]){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.clearRect(0,0,W,H);mS=S;mF=0;mLX=0;mLY=0;mBl=false;mDep=0;
+      g.save();g.translate(ox,oy);g.lineWidth=Math.max(1.5,S*.028);g.strokeStyle='#1b1022';g.lineJoin='round';g.lineCap='round';
+      try{A.d(tt+(sp.ph||0)*1000,0);}finally{while(mDep>0){mDep--;g.restore();}g.restore();}
+      const d=g.getImageData(0,0,W,H).data;
+      for(let xx=0;xx<W;xx++){let on=false;for(let yy=0;yy<H;yy+=2){if(d[(yy*W+xx)*4+3]>60){on=true;break;}}if(on){if(xx<mn)mn=xx;if(xx>mx)mx=xx;}}}
+  }catch(e){}finally{gCtx=old;mF=0;}
+  if(mx>mn)A.cx=Math.max(-.45,Math.min(.45,((mn+mx)/2-ox)/S));
+  return A.cx;}
 const gRM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const gRaf=window.requestAnimationFrame?f=>window.requestAnimationFrame(f):f=>setTimeout(()=>f(performance.now()),16);
 let gW=0,gH=0,gDPR=1,gBg=null,gBgKey='',gVig=null,gLayAt=0;
@@ -2022,7 +2035,7 @@ function say(t){$('cr-say').textContent=t;lastSay=Date.now();const k=$('cr-ticke
 function hpLagReset(){const g=$('cr-hplag');g.style.transition='none';g.style.width='100%';void g.offsetWidth;g.style.transition='';}
 function newMob(){
   const f=cr.floor,z=zoneOf(f),k=STEPS[cr.step],L=stageOf(f,cr.step);let m,base=null;
-  if(k==='R'){m=pick(z.mobs);}
+  if(k==='R'){const last=mob&&mob.kind==='R'?mob.name:null,opts=z.mobs.filter(x=>x[0]!==last);m=pick(opts.length?opts:z.mobs);}
   else if(k==='D'){const d=doneOf(cr.step,'D'),b=z.mobs[(d*2+f)%z.mobs.length];base=b[0];m=[DEN_TITLES[(f*4+d)%DEN_TITLES.length]+' '+b[0],b[1]];}
   else m=k==='Q'?z.quarter:z.boss;
   mob={name:m[0],emo:m[1],base,kind:k,L,max:hpFor(L,k),boss:k!=='R'};
@@ -2355,7 +2368,7 @@ Cloud.onChange(crCloudUI);crCloudUI();
 /*galebound:end*/
 renderApps();renderHist();showResult(hist[0]);route();Cloud.start();
 /* updates: the installed app checks for a newer copy whenever it comes back on screen, and reloads once to get it */
-const AK_BUILD='v24';
+const AK_BUILD='v25';
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
   let busy=false;const check=async()=>{if(busy||!navigator.onLine)return;busy=true;try{reg.update().catch(()=>{});
     const t=await fetch('index.html?b='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const AK_BUILD='([^']+)'/);
