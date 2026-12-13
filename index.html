@@ -245,6 +245,20 @@ ul.cmore li{display:flex;justify-content:space-between;gap:10px;font-size:13px;c
 ul.cmore li b{color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
 ul.cmore li.sec{border:0;padding:12px 2px 2px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#c9b8ff}
 ul.cmore li.sec:first-child{padding-top:2px}
+
+/* Dec 13: back button in the corner, gold where it was, weapon shop tab */
+.cornerbtn{position:absolute;left:calc(10px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));z-index:3}
+.hud .where{padding:0 50px}
+.hrow .pill.gold{flex:none}
+.ttabs{display:flex;gap:4px;min-width:0}
+.ttabs button{border:0;background:none;color:#a99fc8;font:800 14px/1 var(--font);padding:7px 9px;border-radius:9px;cursor:pointer;min-height:32px;white-space:nowrap}
+.ttabs button[aria-selected=true]{background:#2a2240;color:#fff}
+.trayhead .gseg[hidden]{display:none}
+#v-crawl .up.wown .uc{background:#1f3a2a;color:#7ee8a0;box-shadow:0 3px 0 #10241a}
+#v-crawl .up.wlock .uc{background:#2a2438;color:#7d7499;box-shadow:0 3px 0 #17121f}
+#v-crawl .up.wown,#v-crawl .up.wlock{cursor:default}
+.wtop{font-size:12px;color:#c9b8ff;font-weight:700;padding:0 4px 6px;text-align:center}
+@media (max-width:360px){.ttabs button{font-size:13px;padding:7px 6px}}
 .tophead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .who{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--card);color:var(--ink);border-radius:99px;padding:5px 12px 5px 5px;font:600 15px/1.2 var(--font);cursor:pointer;margin-top:4px;max-width:46vw;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .who span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -402,6 +416,7 @@ fieldset.gh legend+*{clear:both}
     <canvas id="cr-cv" aria-hidden="true"></canvas>
     <button class="hitzone" id="cr-mob" type="button" aria-label="Hit the monster"></button>
     <div class="hud">
+      <button class="gbtn cornerbtn" type="button" data-back aria-label="Back to Ad killer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
       <div class="where"><div class="z" id="cr-zone"></div><div class="f" id="cr-floor">Floor 1</div></div>
       <div class="mobbox" id="cr-mobbox">
         <div class="mobname" id="cr-name"></div>
@@ -410,13 +425,12 @@ fieldset.gh legend+*{clear:both}
         <div class="progbox" id="cr-progbox"><div class="gsub" id="cr-prog"></div><div class="pips" id="cr-pips" aria-hidden="true"></div></div>
       </div>
       <div class="hrow">
-        <button class="gbtn" type="button" data-back aria-label="Back to Ad killer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <span class="pill gold" id="cr-goldpill"><i aria-hidden="true">🪙</i><span id="cr-gold">0</span><span class="sr"> gold</span></span>
         <div class="hsp"></div>
         <button class="gbtn" type="button" id="cr-mute" aria-label="Sound is on" aria-pressed="false"></button>
         <button class="gbtn" type="button" id="cr-menubtn" aria-label="Menu, stats and achievements"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
       </div>
       <div class="pills" id="cr-pills">
-        <span class="pill gold" id="cr-goldpill"><i aria-hidden="true">🪙</i><span id="cr-gold">0</span><span class="sr"> gold</span></span>
         <div class="rcol"><button class="pill livep" id="cr-viewpill" type="button" aria-haspopup="dialog" aria-label="Viewers: see what they do for you"><span class="dot"></span><span id="cr-view">0</span><small class="vw">&nbsp;watching</small><span class="vmore" aria-hidden="true">›</span></button><button class="pill statp" id="cr-statpill" type="button" aria-haspopup="dialog" aria-label="Character stats: damage per tap and per second"><i aria-hidden="true">👤</i>Stats<span class="vmore" aria-hidden="true">›</span></button></div>
       </div>
     </div>
@@ -429,8 +443,9 @@ fieldset.gh legend+*{clear:both}
     <div class="gtoast" id="cr-toast" role="status" hidden></div>
   </div>
   <div class="tray">
-    <div class="trayhead"><h3>Hire and upgrade</h3><div class="gseg" id="cr-amt" role="group" aria-label="How many to buy"><button type="button" data-n="1" aria-pressed="true">×1</button><button type="button" data-n="10" aria-pressed="false">×10</button><button type="button" data-n="max" aria-pressed="false">Max</button></div></div>
+    <div class="trayhead"><div class="ttabs" role="tablist" aria-label="Upgrades or weapon shop"><button type="button" role="tab" id="cr-tab-up" aria-selected="true" aria-controls="cr-shop">Hire and upgrade</button><button type="button" role="tab" id="cr-tab-wp" aria-selected="false" aria-controls="cr-weap">🗡️ Shop</button></div><div class="gseg" id="cr-amt" role="group" aria-label="How many to buy"><button type="button" data-n="1" aria-pressed="true">×1</button><button type="button" data-n="10" aria-pressed="false">×10</button><button type="button" data-n="max" aria-pressed="false">Max</button></div></div>
     <ul class="ups" id="cr-shop"></ul>
+    <ul class="ups" id="cr-weap" role="tabpanel" aria-label="Weapon shop" hidden></ul>
   </div>
 </div>
 <div class="gmenu" id="cr-menu" role="dialog" aria-modal="true" aria-labelledby="cr-menut" hidden>
@@ -932,6 +947,17 @@ const ACH=[
  ['v10m',()=>cr.peak>=1e7,'Nobody Is Doing Anything Else','Ten million viewers. Traffic lights have stopped to watch.']];
 const BOOSTS=['Sponsor’s Cursed Ring','Slightly Radioactive Gauntlet','Emotional Support Brick','Spiked Sandals of Confidence','Pre-Owned Lucky Tooth'];
 const JUNK=['A single wet sock','A participation trophy','A coupon for another coupon','Half a sandwich, cursed','A signed photo of the announcer'];
+
+/* Dec 13: weapons, bought once each from the Shop tab. Each one multiplies your fist damage and adds a share of your helpers' damage to every tap, so tapping keeps up with the helpers. [id, name, emoji, floor it unlocks on, tap multiplier, share of helper damage per tap, line] */
+const WEAP=[
+ ['stick','Pointy Stick','🪵',1,1.5,0.01,'It was free. It’s still pointy.'],
+ ['pick','Rusty Pickaxe','⛏️',2,1.5,0.015,'Tetanus is a status effect.'],
+ ['chair','Folding Chair','🪑',3,1.5,0.02,'A classic. The crowd goes wild.'],
+ ['swat','Electric Fly Swatter','⚡',4,1.5,0.025,'Zaps bugs. Also everything else.'],
+ ['pan','Cast-Iron Frying Pan','🍳',6,1.5,0.03,'Seasoned with victory.'],
+ ['tromb','Haunted Trombone','🎺',8,1.5,0.03,'Wah wah. You lose. (They do.)'],
+ ['mop','Mop of Many Sorrows','🧹',10,1.5,0.035,'Cleans up after itself.'],
+ ['spork','The Golden Spork','✨',12,1.5,0.035,'Half spoon. Half fork. All legend.']];
 
 /* ---------- hand-drawn monsters: each one has its own look, idle move and hit reaction ---------- */
 let mF=0,mLX=0,mLY=0,mS=100,mBl=false;
@@ -1761,7 +1787,7 @@ const prevRoom=st=>{let i=st-1;while(i>0&&STEPS[i]!=='R')i--;return Math.max(0,i
 /* the stage your helpers fight while you're away: the room you're in, or the room before a boss */
 const curL=()=>stageOf(cr.floor,STEPS[cr.step]==='R'?cr.step:prevRoom(cr.step));
 const crNum=v=>typeof v==='number'&&isFinite(v)&&v>=0?v:0;
-const crFresh=()=>({gold:0,floor:1,max:1,kills:0,step:0,retry:-1,dens:0,quarters:0,farm:false,tap:0,hl:{},boost:0,boxes:0,ach:[],taps:0,slain:0,bosses:0,failed:0,opened:0,earned:0,resetAt:0,bal:3,lay:LAY,view:0,peak:0,bestK:-1,drop:0,gifts:0,giftsOpened:0,again:false,last:Date.now()});
+const crFresh=()=>({gold:0,floor:1,max:1,kills:0,step:0,retry:-1,dens:0,quarters:0,farm:false,tap:0,hl:{},boost:0,boxes:0,ach:[],taps:0,slain:0,bosses:0,failed:0,opened:0,earned:0,resetAt:0,bal:3,lay:LAY,view:0,peak:0,bestK:-1,drop:0,gifts:0,giftsOpened:0,again:false,wp:[],last:Date.now()});
 /* move a step number from the old floor layout to the new one: a boss stays the same boss, a room goes to the matching stretch of rooms */
 function layMove(i){const ob=OLD_STEPS.slice(0,i).filter(x=>x!=='R').length,nb=STEPS.map((x,j)=>x!=='R'?j:-1).filter(j=>j>=0);
   if(OLD_STEPS[i]!=='R')return nb[ob];const ostart=ob?OLD_STEPS.map((x,j)=>x!=='R'?j:-1).filter(j=>j>=0)[ob-1]+1:0,nstart=ob?nb[ob-1]+1:0;
@@ -1786,7 +1812,7 @@ function crLoad(s){const c=crFresh();if(!s||typeof s!=='object'||Array.isArray(s
     c.bestK=Number.isInteger(s.bestK)&&s.bestK>=-1&&!old?s.bestK:Number.isInteger(s.bestB)&&s.bestB>=0?oldBest(s.bestB):Number.isInteger(s.bestB)?-1:here;}
   else{c.view=c.slain*37+c.max*c.max*120+c.bosses*900+c.taps*3;c.bestK=c.bosses>0||c.floor>1||c.step>0?here:-1;}
   c.lay=LAY;
-  c.peak=Math.max(c.view,crNum(s.peak));c.drop=crNum(s.drop);c.gifts=Math.floor(crNum(s.gifts));c.giftsOpened=Math.floor(crNum(s.giftsOpened));return c;}
+  c.wp=Array.isArray(s.wp)?WEAP.map(w=>w[0]).filter(id=>s.wp.includes(id)):[];c.peak=Math.max(c.view,crNum(s.peak));c.drop=crNum(s.drop);c.gifts=Math.floor(crNum(s.gifts));c.giftsOpened=Math.floor(crNum(s.giftsOpened));return c;}
 const crKey=()=>Cloud.player()?CR_KEY+'.p.'+Cloud.slug():CR_KEY;
 function crRead(k){try{return JSON.parse(localStorage.getItem(k||crKey())||'null');}catch(e){return null;}}
 const crStore=()=>{try{localStorage.setItem(crKey(),JSON.stringify(cr));}catch(e){}};
@@ -1801,7 +1827,11 @@ const rawDps=()=>HELP.reduce((s,h)=>s+h[4]*lvl(h[0])*mult(lvl(h[0])),0);
 const vBuff=()=>Math.log10(1+Math.max(0,crNum(cr.view)))/100;
 const dmgMul=()=>(1+cr.boost)*(1+vBuff());
 const dps=()=>rawDps()*dmgMul();
-const tapDmg=()=>((1+cr.tap)*mult(cr.tap)+rawDps()*0.01)*dmgMul();
+const wOwn=id=>cr.wp.includes(id);
+const wMul=()=>WEAP.reduce((m,w)=>wOwn(w[0])?m*w[4]:m,1);
+const wPct=()=>WEAP.reduce((p,w)=>wOwn(w[0])?p+w[5]:p,0);
+const wCost=w=>goldFor(stageOf(w[3],0))*60;
+const tapDmg=()=>((1+cr.tap)*mult(cr.tap)*wMul()+rawDps()*(0.01+wPct()))*dmgMul();
 function fmt(n){n=Math.floor(n);if(n<1e4)return n.toLocaleString();const U=['K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];let i=-1;while(n>=1000&&i<U.length-1){n/=1000;i++;}
   return (n<10?n.toFixed(2):n<100?n.toFixed(1):Math.floor(n).toString()).replace(/\.0+$|(\.\d*?)0+$/,'$1')+U[i];}
 const costN=(base,gL,n)=>Math.ceil(base*Math.pow(COST_G,gL)*(Math.pow(COST_G,n)-1)/(COST_G-1)-1e-6);
@@ -2120,13 +2150,34 @@ function renderShop(){
     if(s.li.hidden)continue;
     const n=amtFor(h[3],L0),k=costN(h[3],L0,n);
     s.n.textContent=h[1];if(L0)s.n.append(el('em',null,'Lv '+L0));
-    s.d.textContent=isTap?fmt(((1+L0)*mult(L0))*dmgMul())+' per tap':L0?fmt(h[4]*L0*mult(L0)*dmgMul())+' damage a second':h[2];
+    s.d.textContent=isTap?fmt(((1+L0)*mult(L0))*wMul()*dmgMul())+' per tap from fists':L0?fmt(h[4]*L0*mult(L0)*dmgMul())+' damage a second':h[2];
     s.c.textContent='';s.c.append(el('small',null,(L0?'Level up':isTap?'Train':'Hire')+(n>1?' ×'+n:'')),document.createTextNode(fmt(k)));
     const ok=cr.gold>=k;if(s.b.disabled===ok)s.b.disabled=!ok;
     s.b.title=h[2];
     s.b.setAttribute('aria-label',(L0?'Level up ':'Hire ')+h[1]+(n>1?' '+n+' times':'')+' for '+fmt(k)+' gold');}
 }
 for(const b of document.querySelectorAll('#cr-amt button'))b.onclick=()=>{buyAmt=b.dataset.n==='max'?'max':+b.dataset.n;for(const x of document.querySelectorAll('#cr-amt button'))x.setAttribute('aria-pressed',x===b?'true':'false');crRender();};
+/* weapon shop (Dec 13) */
+const gWpEls={};let trayTab='up';
+function buildWeap(){const ul=$('cr-weap');ul.textContent='';const top=el('li','wtop');top.id='cr-wtop';ul.append(top);
+  for(const w of WEAP){const li=el('li');const b=el('button','up');b.type='button';
+    const av=el('span','av',w[2]),n=el('span','un',w[1]),d=el('span','ud'),c=el('span','uc');av.setAttribute('aria-hidden','true');b.append(av,n,d,c);li.append(b);ul.append(li);
+    b.onclick=()=>buyWeap(w);gWpEls[w[0]]={b,d,c,w};}}
+function buyWeap(w){unlockAudio();if(wOwn(w[0])||cr.max<w[3])return;const k=wCost(w);if(cr.gold<k)return;
+  cr.gold-=k;cr.wp.push(w[0]);sfx('buy');toast(w[2]+' '+w[1],'Taps hit harder now. '+w[6]);say('New weapon: the '+w[1]+'. The audience is concerned. Delighted, but concerned.');
+  checkAch();crSave();crRender();}
+function renderWeap(){if(trayTab!=='wp')return;
+  $('cr-wtop').textContent='Your taps: '+fmt(Math.max(1,tapDmg()))+' each · helpers add '+(Math.round((0.01+wPct())*1000)/10)+'% of their damage to every tap';
+  for(const id in gWpEls){const e=gWpEls[id],w=e.w,own=wOwn(id),lock=cr.max<w[3],k=wCost(w);
+    e.d.textContent='Taps ×'+w[4]+' · +'+(w[5]*100)+'% of helper damage per tap';
+    e.c.textContent='';e.c.append(el('small',null,own?'Owned':lock?'Locked':'Buy'),document.createTextNode(own?'✓':lock?'Floor '+w[3]:fmt(k)));
+    e.b.classList.toggle('wown',own);e.b.classList.toggle('wlock',!own&&lock);
+    const off=own||lock||cr.gold<k;if(e.b.disabled!==off)e.b.disabled=off;
+    e.b.title=w[6];e.b.setAttribute('aria-label',w[1]+(own?', owned':lock?', unlocks on floor '+w[3]:', buy for '+fmt(k)+' gold')+'. Taps times '+w[4]+', plus '+(w[5]*100)+' percent of helper damage per tap');}}
+function setTrayTab(t){trayTab=t;const wp=t==='wp';$('cr-tab-up').setAttribute('aria-selected',wp?'false':'true');$('cr-tab-wp').setAttribute('aria-selected',wp?'true':'false');
+  $('cr-shop').hidden=wp;$('cr-weap').hidden=!wp;$('cr-amt').hidden=wp;crRender();}
+$('cr-tab-up').onclick=()=>setTrayTab('up');$('cr-tab-wp').onclick=()=>setTrayTab('wp');
+buildWeap();
 /* loot boxes */
 $('cr-open').onclick=()=>{unlockAudio();if(cr.boxes<1)return;cr.boxes--;cr.opened++;const r=Math.random(),f=curL();let msg,head;
   if(r<0.45){const g=goldFor(f)*Math.round(BOX_GOLD[0]+Math.random()*(BOX_GOLD[1]-BOX_GOLD[0]));addGold(g);head='+'+fmt(g)+' gold';msg='Loot box: a bag of suspicious gold. +'+fmt(g)+' gold. Don’t ask where it’s been.';}
@@ -2163,7 +2214,7 @@ function crRender(){
   $('cr-gold').textContent=fmt(cr.gold);$('cr-tapd').textContent=fmt(Math.max(1,tapDmg()));$('cr-dps').textContent=fmt(dps());if(!$('cr-smenu').hidden)sMore();
   $('cr-giftbox').hidden=cr.gifts<1;$('cr-giftn').textContent=cr.gifts;$('cr-gift').setAttribute('aria-label','Open a viewer gift ('+GIFT_NAMES[giftTier()]+'). You have '+cr.gifts+'.');
   $('cr-loot').hidden=cr.boxes<1;$('cr-lootn').textContent=cr.boxes;$('cr-open').setAttribute('aria-label','Open a loot box. You have '+cr.boxes+'.');
-  renderShop();
+  renderShop();renderWeap();
   $('cr-stats').textContent='Deepest floor '+cr.max+' · '+fmt(cr.slain)+' kills · '+fmt(cr.taps)+' taps · '+cr.bosses+(cr.bosses===1?' boss':' bosses')+' beaten · '+fmt(Math.floor(cr.peak))+' viewers at the peak'+(cr.boost?' · +'+Math.round(cr.boost*100)+'% damage from loot':'')+' · +'+(vBuff()*100).toFixed(1)+'% damage and gold from viewers';
   const ab=$('cr-achs');if(ab.dataset.n!==String(cr.ach.length)){ab.dataset.n=cr.ach.length;ab.textContent='';
     for(const a of ACH){const got=cr.ach.includes(a[0]);const li=el('li',got?null:'lock');li.append(el('span',null,got?'🏆':'🔒'));const d=el('div');d.append(el('b',null,got?a[2]:'Locked'),document.createTextNode(got?a[3]:'Keep playing to find out.'));li.append(d);ab.append(li);}
@@ -2210,7 +2261,7 @@ function sMore(){const li=(k,v)=>'<li><span>'+k+'</span><b>'+v+'</b></li>',sec=t
   const st=cr.retry>0?cr.retry:cr.step,d=doneOf(st,'D'),q=doneOf(st,'Q'),floors=Math.max(0,cr.bosses-cr.dens-cr.quarters);
   $('cr-smore').innerHTML=sec('Floor '+cr.floor)+li('Den bosses',d+' of 4')+li('Wardens',q+' of 2')+li('Stairs',d>=4&&q>=2?'Floor boss next':'🔒 Locked')
     +sec('All time')+li('Den bosses beaten',fmt(cr.dens))+li('Wardens beaten',fmt(cr.quarters))+li('Stairs unlocked',fmt(floors))+li('Kills',fmt(cr.slain))+li('Taps',fmt(cr.taps))
-    +sec('Bonuses')+li('Critical hits','6% of taps, 3× damage')+li('Damage from loot','+'+Math.round((cr.boost||0)*100)+'%')
+    +sec('Bonuses')+li('Weapons',cr.wp.length+' of '+WEAP.length+' · taps ×'+(Math.round(wMul()*100)/100))+li('Helper damage added to each tap',(Math.round((0.01+wPct())*1000)/10)+'%')+li('Critical hits','6% of taps, 3× damage')+li('Damage from loot','+'+Math.round((cr.boost||0)*100)+'%')
     +li('Damage and gold from viewers','+'+(vBuff()*100).toFixed(1)+'%');}
 function openStats(){unlockAudio();sfx('click');crRender();sMore();$('cr-smenu').hidden=false;$('cr-smenux').focus({preventScroll:true});}
 function closeStats(){$('cr-smenu').hidden=true;$('cr-statpill').focus({preventScroll:true});}
@@ -2371,7 +2422,7 @@ Cloud.onChange(crCloudUI);crCloudUI();
 /*galebound:end*/
 renderApps();renderHist();showResult(hist[0]);route();Cloud.start();
 /* updates: the installed app checks for a newer copy whenever it comes back on screen, and reloads once to get it */
-const AK_BUILD='v26';
+const AK_BUILD='v27';
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
   let busy=false;const check=async()=>{if(busy||!navigator.onLine)return;busy=true;try{reg.update().catch(()=>{});
     const t=await fetch('index.html?b='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const AK_BUILD='([^']+)'/);
