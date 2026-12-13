@@ -235,6 +235,8 @@ button.livep{font:inherit;font-weight:800;font-size:11px;color:#fff;cursor:point
 #v-crawl ul.cmore{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
 ul.cmore li{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#c9c0e6;padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.06)}
 ul.cmore li b{color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+ul.cmore li.sec{border:0;padding:12px 2px 2px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#c9b8ff}
+ul.cmore li.sec:first-child{padding-top:2px}
 .tophead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .who{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--card);color:var(--ink);border-radius:99px;padding:5px 12px 5px 5px;font:600 15px/1.2 var(--font);cursor:pointer;margin-top:4px;max-width:46vw;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .who span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2185,9 +2187,12 @@ function openViewers(){unlockAudio();sfx('click');vBody();$('cr-vmenu').hidden=f
 function closeViewers(){$('cr-vmenu').hidden=true;$('cr-viewpill').focus({preventScroll:true});}
 $('cr-viewpill').onclick=openViewers;$('cr-vmenux').onclick=closeViewers;$('cr-vok').onclick=closeViewers;
 /* character stats: damage per tap and per second, in one tab */
-function sMore(){const li=(k,v)=>'<li><span>'+k+'</span><b>'+v+'</b></li>';
-  $('cr-smore').innerHTML=li('Critical hits','6% of taps, 3× damage')+li('Damage from loot','+'+Math.round((cr.boost||0)*100)+'%')
-    +li('Damage and gold from viewers','+'+(vBuff()*100).toFixed(1)+'%')+li('Taps so far',fmt(cr.taps))+li('Kills so far',fmt(cr.slain));}
+function sMore(){const li=(k,v)=>'<li><span>'+k+'</span><b>'+v+'</b></li>',sec=t=>'<li class="sec">'+t+'</li>';
+  const st=cr.retry>0?cr.retry:cr.step,d=doneOf(st,'D'),q=doneOf(st,'Q'),floors=Math.max(0,cr.bosses-cr.dens-cr.quarters);
+  $('cr-smore').innerHTML=sec('Floor '+cr.floor)+li('Den bosses',d+' of 4')+li('Wardens',q+' of 2')+li('Stairs',d>=4&&q>=2?'Floor boss next':'🔒 Locked')
+    +sec('All time')+li('Den bosses beaten',fmt(cr.dens))+li('Wardens beaten',fmt(cr.quarters))+li('Stairs unlocked',fmt(floors))+li('Kills',fmt(cr.slain))+li('Taps',fmt(cr.taps))
+    +sec('Bonuses')+li('Critical hits','6% of taps, 3× damage')+li('Damage from loot','+'+Math.round((cr.boost||0)*100)+'%')
+    +li('Damage and gold from viewers','+'+(vBuff()*100).toFixed(1)+'%');}
 function openStats(){unlockAudio();sfx('click');crRender();sMore();$('cr-smenu').hidden=false;$('cr-smenux').focus({preventScroll:true});}
 function closeStats(){$('cr-smenu').hidden=true;$('cr-statpill').focus({preventScroll:true});}
 $('cr-statpill').onclick=openStats;$('cr-smenux').onclick=closeStats;$('cr-sok').onclick=closeStats;
