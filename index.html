@@ -1782,21 +1782,15 @@ const amtFor=(base,gL)=>buyAmt==='max'?Math.max(1,maxN(base,gL)):buyAmt;
 const MUTE_KEY='adkiller.crawl.mute';
 let muted=false;try{muted=localStorage.getItem(MUTE_KEY)==='1';}catch(e){}
 let gAC=null,gMaster=null,gNoiseBuf=null;
-/* iPhones (Dec 13): Safari treats game sound like a ringtone, so the silent switch muted it, and it only wakes on the end of a tap.
-   Ask for normal playback (sound plays even on silent, like a video), wake the sound on every tap end, and play a silent sound to unlock it. */
-let gSilentEl=null;
-function iosPlayback(on){try{if(navigator.audioSession){navigator.audioSession.type=on?'playback':'auto';return;}}catch(e){}
-  /* older iPhones: a silent looping audio element does the same job while the game is open */
-  try{if(on){if(!gSilentEl){const n=800,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i);};
-        w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);
-        let bin='';for(const x of b)bin+=String.fromCharCode(x);gSilentEl=new Audio('data:audio/wav;base64,'+btoa(bin));gSilentEl.loop=true;gSilentEl.setAttribute('playsinline','');gSilentEl.setAttribute('x-webkit-airplay','deny');}
-      const p=gSilentEl.play();if(p&&p.catch)p.catch(()=>{});}
-    else if(gSilentEl)gSilentEl.pause();}catch(e){}}
-function unlockAudio(){if(muted)return;try{if(!gAC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;gAC=new C();gMaster=gAC.createGain();gMaster.gain.value=.5;const comp=gAC.createDynamicsCompressor();gMaster.connect(comp);comp.connect(gAC.destination);}
-  iosPlayback(true);
-  if(gAC.state!=='running'){const p=gAC.resume();if(p&&p.catch)p.catch(()=>{});
+/* iPhones (Dec 13): sound follows the silent switch, like other games, and mixes with your music ('ambient').
+   Safari only lets a page start sound at the end of a tap (touchend or click), so the sound is created and woken there,
+   woken again whenever iOS pauses it (calls, switching apps), and a silent blip is played to unlock it. */
+function iosAmbient(){try{if(navigator.audioSession&&navigator.audioSession.type!=='ambient')navigator.audioSession.type='ambient';}catch(e){}}
+function unlockAudio(gesture){if(muted)return;try{
+  if(!gAC){if(!gesture)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;iosAmbient();gAC=new C();gMaster=gAC.createGain();gMaster.gain.value=.8;const comp=gAC.createDynamicsCompressor();gMaster.connect(comp);comp.connect(gAC.destination);}
+  if(gAC.state!=='running'&&gesture){iosAmbient();const p=gAC.resume();if(p&&p.catch)p.catch(()=>{});
     const s=gAC.createBufferSource();s.buffer=gAC.createBuffer(1,1,22050);s.connect(gAC.destination);s.start(0);}}catch(e){}}
-function soundSleep(){iosPlayback(false);if(gAC&&gAC.state==='running')gAC.suspend().catch(()=>{});}
+function soundSleep(){if(gAC&&gAC.state==='running')gAC.suspend().catch(()=>{});}
 function gTone(a,o){const t0=a.currentTime+(o.t||0),d=o.d||.12,v=o.v||.15;const os=a.createOscillator(),g=a.createGain();os.type=o.type||'square';os.frequency.setValueAtTime(o.f,t0);
   if(o.f2)os.frequency.exponentialRampToValueAtTime(o.f2,t0+d);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.006);g.gain.exponentialRampToValueAtTime(.0001,t0+d);
   os.connect(g);g.connect(gMaster);os.start(t0);os.stop(t0+d+.03);}
@@ -1804,7 +1798,7 @@ function gNoise(a,o){if(!gNoiseBuf){gNoiseBuf=a.createBuffer(1,Math.floor(a.samp
   const t0=a.currentTime+(o.t||0),d=o.d||.08;const s=a.createBufferSource();s.buffer=gNoiseBuf;const fl=a.createBiquadFilter();fl.type=o.type||'bandpass';fl.frequency.value=o.f||1200;fl.Q.value=o.q||1;
   const g=a.createGain();g.gain.setValueAtTime(o.v||.25,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);s.connect(fl);fl.connect(g);g.connect(gMaster);s.start(t0);s.stop(t0+d+.03);}
 const SFX={
- hit:a=>{gNoise(a,{d:.06,v:.32,f:800+Math.random()*600,q:.8});gTone(a,{f:170+Math.random()*30,f2:60,d:.09,type:'sine',v:.4});},
+ hit:a=>{gNoise(a,{d:.06,v:.32,f:800+Math.random()*600,q:.8});gTone(a,{f:170+Math.random()*30,f2:60,d:.09,type:'sine',v:.4});gTone(a,{f:620+Math.random()*80,f2:240,d:.05,type:'triangle',v:.16});},
  crit:a=>{gNoise(a,{d:.14,v:.4,f:2600,q:.6});gTone(a,{f:520,f2:1300,d:.12,type:'square',v:.1});gTone(a,{f:130,f2:45,d:.18,type:'sine',v:.5});},
  kill:a=>{gTone(a,{f:440,f2:80,d:.24,type:'sawtooth',v:.13});gNoise(a,{t:.02,d:.2,v:.28,f:600,q:.5,type:'lowpass'});},
  coin:a=>{gTone(a,{f:988,d:.06,type:'square',v:.05});gTone(a,{f:1319,t:.055,d:.13,type:'square',v:.05});},
@@ -1823,7 +1817,7 @@ const SPK_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 function muteUI(){const m=muted;const b=$('cr-mute');b.innerHTML=m?SPK_OFF:SPK_ON;b.setAttribute('aria-label',m?'Sound is off':'Sound is on');b.setAttribute('aria-pressed',m?'true':'false');
   $('cr-mute2').textContent=m?'🔇 Sound: off':'🔊 Sound: on';}
 function setMute(m){muted=m;try{localStorage.setItem(MUTE_KEY,m?'1':'0');}catch(e){}muteUI();
-  if(m)soundSleep();else{unlockAudio();setTimeout(()=>sfx('click'),60);}}
+  if(m)soundSleep();else{unlockAudio(true);setTimeout(()=>sfx('click'),60);}}
 
 /* monster looks, drawn from each name */
 function gHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
@@ -2044,7 +2038,7 @@ const gHz=$('cr-mob');
 gHz.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();const r=gScene.getBoundingClientRect();tapAt(e.clientX-r.left,e.clientY-r.top);});
 gHz.addEventListener('click',e=>{if(e.detail!==0)return;tapAt(gL.cx,gL.base-gL.S*.6);});
 gHz.addEventListener('contextmenu',e=>e.preventDefault());
-for(const ev of ['touchend','pointerup','click','keydown'])document.addEventListener(ev,()=>{if(current==='crawl')unlockAudio();},{passive:true,capture:true});
+for(const ev of ['touchend','click','keydown'])document.addEventListener(ev,()=>{if(current==='crawl')unlockAudio(true);},{passive:true,capture:true});
 /* toasts */
 const gToastQ=[];let gToastOn=false;
 function toast(title,text){gToastQ.push([title,text]);if(!gToastOn)nextToast();}
