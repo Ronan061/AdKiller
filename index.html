@@ -163,20 +163,20 @@ ul.past li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;al
 .gtoast{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 96px);transform:translateX(-50%);z-index:5;width:min(92%,400px);background:rgba(21,17,34,.97);color:#fff;border-radius:16px;padding:10px 14px;border:1px solid rgba(255,210,63,.45);box-shadow:0 12px 34px rgba(0,0,0,.5);animation:drop .3s ease-out;pointer-events:none}
 .gtoast b{display:block;font-size:15px;color:#ffd23f}.gtoast span{font-size:13px;color:#ddd5f5}
 @keyframes drop{from{opacity:0;transform:translate(-50%,-14px)}}
-.tray{position:relative;z-index:3;background:#120f1c;border-top:1px solid rgba(255,255,255,.1);border-radius:18px 18px 0 0;display:flex;flex-direction:column;max-height:42vh;max-height:42dvh;min-height:0;box-shadow:0 -10px 30px rgba(0,0,0,.5);padding-bottom:env(safe-area-inset-bottom)}
-.trayhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px calc(14px + env(safe-area-inset-right)) 8px calc(14px + env(safe-area-inset-left))}
-.trayhead h3{margin:0;font-size:16px;font-weight:800}
+.tray{position:relative;z-index:3;background:#120f1c;border-top:1px solid rgba(255,255,255,.1);border-radius:18px 18px 0 0;display:flex;flex-direction:column;max-height:33vh;max-height:33dvh;min-height:0;box-shadow:0 -10px 30px rgba(0,0,0,.5);padding-bottom:env(safe-area-inset-bottom)}
+.trayhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px calc(14px + env(safe-area-inset-right)) 6px calc(14px + env(safe-area-inset-left))}
+.trayhead h3{margin:0;font-size:15px;font-weight:800}
 .gseg{display:flex;background:#1f1a2e;border-radius:10px;padding:2px}
-.gseg button{border:0;background:none;color:#a99fc8;font:700 13px/1 var(--font);padding:8px 11px;border-radius:8px;cursor:pointer;min-height:32px}
+.gseg button{border:0;background:none;color:#a99fc8;font:700 13px/1 var(--font);padding:6px 10px;border-radius:8px;cursor:pointer;min-height:30px}
 .gseg button[aria-pressed=true]{background:#3a2f5c;color:#fff}
 #v-crawl ul.ups{list-style:none;margin:0;padding:0 calc(10px + env(safe-area-inset-right)) 10px calc(10px + env(safe-area-inset-left));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;min-height:0}
-#v-crawl ul.ups li+li{margin-top:6px}
-#v-crawl .up{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:0 10px;align-items:center;text-align:left;border:1px solid rgba(255,255,255,.07);background:#1a1527;color:#f4f1ff;font:inherit;padding:7px 8px;border-radius:14px;cursor:pointer}
-.up .av{grid-row:1/3;width:44px;height:44px;border-radius:12px;background:#2a2240;display:grid;place-items:center;font-size:24px}
-.up .un{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v-crawl ul.ups li+li{margin-top:5px}
+#v-crawl .up{width:100%;display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:0 9px;align-items:center;text-align:left;border:1px solid rgba(255,255,255,.07);background:#1a1527;color:#f4f1ff;font:inherit;padding:5px 7px;border-radius:14px;cursor:pointer}
+.up .av{grid-row:1/3;width:38px;height:38px;border-radius:11px;background:#2a2240;display:grid;place-items:center;font-size:21px}
+.up .un{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .up .un em{font-style:normal;color:#ffd23f;font-size:12px;margin-left:6px}
 .up .ud{color:#a99fc8;font-size:12px;grid-column:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.up .uc{grid-row:1/3;grid-column:3;min-width:84px;border-radius:12px;background:linear-gradient(#ffd23f,#f5a300);color:#3a2300;font-weight:900;font-size:15px;padding:6px 10px;text-align:center;line-height:1.15;font-variant-numeric:tabular-nums;box-shadow:0 3px 0 #a86a00}
+.up .uc{grid-row:1/3;grid-column:3;min-width:78px;border-radius:11px;background:linear-gradient(#ffd23f,#f5a300);color:#3a2300;font-weight:900;font-size:14px;padding:4px 9px;text-align:center;line-height:1.15;font-variant-numeric:tabular-nums;box-shadow:0 3px 0 #a86a00}
 .up .uc small{display:block;font-size:10px;font-weight:800;opacity:.75;text-transform:uppercase;letter-spacing:.04em}
 #v-crawl .up:disabled{cursor:default}
 .up:disabled .uc{background:#2a2438;color:#7d7499;box-shadow:0 3px 0 #17121f}
@@ -223,6 +223,18 @@ button.livep{font:inherit;font-weight:800;font-size:11px;color:#fff;cursor:point
 .vrow span{min-width:0;flex:1 1 auto}
 .vnote{font-size:12px;color:#a99fc8;margin:4px 0 0}
 .vbar{height:8px;border-radius:99px;background:#2a2142;overflow:hidden;margin:6px 0 2px}.vbar i{display:block;height:100%;background:linear-gradient(90deg,#ff7ad9,#ffd23f);border-radius:99px}
+
+/* character stats */
+.statp{color:#fff;font-size:13px;cursor:pointer;font-family:inherit}
+.statp .vmore{margin-left:3px;font-size:14px;line-height:1;color:#c9b8ff}
+.cstats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.cst{background:#1c1630;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.cst i{font-style:normal;font-size:20px}
+.cst b{font-size:24px;font-weight:900;color:#ffd23f;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cst span{font-size:12px;color:#a99fc8;line-height:1.25}
+#v-crawl ul.cmore{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
+ul.cmore li{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#c9c0e6;padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.06)}
+ul.cmore li b{color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tophead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .who{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--card);color:var(--ink);border-radius:99px;padding:5px 12px 5px 5px;font:600 15px/1.2 var(--font);cursor:pointer;margin-top:4px;max-width:46vw;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .who span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -388,8 +400,7 @@ fieldset.gh legend+*{clear:both}
       </div>
       <div class="pills">
         <span class="pill gold" id="cr-goldpill"><i aria-hidden="true">🪙</i><span id="cr-gold">0</span><span class="sr"> gold</span></span>
-        <span class="pill"><i aria-hidden="true">👊</i><span id="cr-tapd">1</span><small>/tap</small></span>
-        <span class="pill"><i aria-hidden="true">⚔️</i><span id="cr-dps">0</span><small>/s</small></span>
+        <button class="pill statp" id="cr-statpill" type="button" aria-haspopup="dialog" aria-label="Character stats: damage per tap and per second"><i aria-hidden="true">👤</i>Stats<span class="vmore" aria-hidden="true">›</span></button>
         <button class="pill livep" id="cr-viewpill" type="button" aria-haspopup="dialog" aria-label="Viewers: see what they do for you"><span class="dot"></span><span id="cr-view">0</span><small class="vw">&nbsp;watching</small><span class="vmore" aria-hidden="true">›</span></button>
       </div>
     </div>
@@ -437,6 +448,17 @@ fieldset.gh legend+*{clear:both}
     <div class="hrow"><h2 id="cr-vmenut" style="flex:1">📺 Your viewers</h2><button class="gbtn" id="cr-vmenux" type="button" aria-label="Close viewers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div id="cr-vbody"></div>
     <button class="gact" type="button" id="cr-vok" style="width:100%;margin-top:12px">▶ Keep playing</button>
+  </div>
+</div>
+<div class="gmenu" id="cr-smenu" role="dialog" aria-modal="true" aria-labelledby="cr-smenut" hidden>
+  <div class="gpanel">
+    <div class="hrow"><h2 id="cr-smenut" style="flex:1">👤 Your crawler</h2><button class="gbtn" id="cr-smenux" type="button" aria-label="Close stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="cstats">
+      <div class="cst"><i aria-hidden="true">👊</i><b id="cr-tapd">1</b><span>damage per tap</span></div>
+      <div class="cst"><i aria-hidden="true">⚔️</i><b id="cr-dps">0</b><span>damage per second from your helpers</span></div>
+    </div>
+    <ul class="cmore" id="cr-smore"></ul>
+    <button class="gact" type="button" id="cr-sok" style="width:100%;margin-top:12px">▶ Keep playing</button>
   </div>
 </div>
 </section>
@@ -2117,7 +2139,7 @@ function crRender(){
     for(let i=0;i<KILLS;i++)gPips.children[i].className=i<cr.kills?'on':'';}
   $('cr-bossbox').hidden=!cr.farm;if(cr.farm&&cr.retry>0){const t='⚔️ Fight the '+KIND[STEPS[cr.retry]].label.toLowerCase()+(cr.again?' again':'');if($('cr-boss').textContent!==t)$('cr-boss').textContent=t;}
   crStairs();
-  $('cr-gold').textContent=fmt(cr.gold);$('cr-tapd').textContent=fmt(Math.max(1,tapDmg()));$('cr-dps').textContent=fmt(dps());
+  $('cr-gold').textContent=fmt(cr.gold);$('cr-tapd').textContent=fmt(Math.max(1,tapDmg()));$('cr-dps').textContent=fmt(dps());if(!$('cr-smenu').hidden)sMore();
   $('cr-giftbox').hidden=cr.gifts<1;$('cr-giftn').textContent=cr.gifts;$('cr-gift').setAttribute('aria-label','Open a viewer gift ('+GIFT_NAMES[giftTier()]+'). You have '+cr.gifts+'.');
   $('cr-loot').hidden=cr.boxes<1;$('cr-lootn').textContent=cr.boxes;$('cr-open').setAttribute('aria-label','Open a loot box. You have '+cr.boxes+'.');
   renderShop();
@@ -2162,6 +2184,15 @@ function vBody(){const v=cr.view,b=vBuff(),t=giftTier(),f=cr.floor,box=$('cr-vbo
 function openViewers(){unlockAudio();sfx('click');vBody();$('cr-vmenu').hidden=false;$('cr-vmenux').focus({preventScroll:true});}
 function closeViewers(){$('cr-vmenu').hidden=true;$('cr-viewpill').focus({preventScroll:true});}
 $('cr-viewpill').onclick=openViewers;$('cr-vmenux').onclick=closeViewers;$('cr-vok').onclick=closeViewers;
+/* character stats: damage per tap and per second, in one tab */
+function sMore(){const li=(k,v)=>'<li><span>'+k+'</span><b>'+v+'</b></li>';
+  $('cr-smore').innerHTML=li('Critical hits','6% of taps, 3× damage')+li('Damage from loot','+'+Math.round((cr.boost||0)*100)+'%')
+    +li('Damage and gold from viewers','+'+(vBuff()*100).toFixed(1)+'%')+li('Taps so far',fmt(cr.taps))+li('Kills so far',fmt(cr.slain));}
+function openStats(){unlockAudio();sfx('click');crRender();sMore();$('cr-smenu').hidden=false;$('cr-smenux').focus({preventScroll:true});}
+function closeStats(){$('cr-smenu').hidden=true;$('cr-statpill').focus({preventScroll:true});}
+$('cr-statpill').onclick=openStats;$('cr-smenux').onclick=closeStats;$('cr-sok').onclick=closeStats;
+$('cr-smenu').addEventListener('click',e=>{if(e.target===e.currentTarget)closeStats();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&current==='crawl'&&!$('cr-smenu').hidden){e.stopImmediatePropagation();closeStats();}},true);
 $('cr-vmenu').addEventListener('click',e=>{if(e.target===e.currentTarget)closeViewers();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&current==='crawl'&&!$('cr-vmenu').hidden){e.stopImmediatePropagation();closeViewers();}},true);
 function closeMenu(){$('cr-menu').hidden=true;$('cr-menubtn').focus({preventScroll:true});}
@@ -2181,7 +2212,7 @@ document.addEventListener('touchmove',e=>{if(document.documentElement.classList.
 document.addEventListener('dblclick',e=>{if(current==='crawl')e.preventDefault();},{passive:false});
 for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 function crShown(id){const on=id==='crawl';crLock(on);for(const m of gMetas)m.content=on?'#07060c':m.dataset.c;
-  if(on){$('cr-menu').hidden=true;$('cr-vmenu').hidden=true;gP.length=0;gTX.length=0;gBQ.length=0;gDying=null;gResize();gLay();fxStart();crRender();}else{fxStop();soundSleep();crSave();}}
+  if(on){$('cr-menu').hidden=true;$('cr-vmenu').hidden=true;$('cr-smenu').hidden=true;gP.length=0;gTX.length=0;gBQ.length=0;gDying=null;gResize();gLay();fxStart();crRender();}else{fxStop();soundSleep();crSave();}}
 /* time */
 function awayGain(sec){const d=dps();if(d<=0||sec<1)return 0;const L=curL();
   const kills=Math.floor(Math.min(sec*d*AWAY_RATE/mobHp(L),sec));const g=kills*goldFor(L)*(1+vBuff());addGold(g);cr.slain+=kills;return [kills,g];}
