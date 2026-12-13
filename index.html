@@ -136,7 +136,12 @@ ul.past li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;al
 .livep{transition:color .2s}.livep.vup{animation:vup 1.4s ease-out}.livep.vdown{animation:vdown 1.4s ease-out}
 @keyframes vup{0%{transform:scale(1)}15%{transform:scale(1.25);background:rgba(255,122,217,.55);color:#fff}100%{transform:scale(1)}}
 @keyframes vdown{0%,30%,60%{transform:translateX(0)}10%,40%{transform:translateX(-4px)}20%,50%{transform:translateX(4px)}15%{background:rgba(255,59,48,.6)}100%{transform:none}}
-.mobbox{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 100px);width:min(80%,360px);z-index:2;pointer-events:none;text-align:center}
+.mobbox{position:relative;margin:0 auto 8px;width:min(100%,460px);pointer-events:none;text-align:center}
+.mobbox .mobname{font-size:14px}
+.rcol{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:5px;min-width:0}
+.rcol .pill{margin-left:0}
+.pills{align-items:flex-start}
+.progbox{pointer-events:none;text-align:center;margin-top:4px}
 .mobname{font-weight:800;font-size:16px;text-shadow:0 2px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mobbox.isboss .mobname{color:#ff9a9a}
 .hp{position:relative;height:18px;border-radius:99px;background:#1b1426;border:2px solid #000;overflow:hidden;margin-top:4px;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
@@ -184,7 +189,7 @@ ul.past li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;al
 @media (min-aspect-ratio:1/1){.gm{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) min(360px,44vw)}
  .tray{max-height:none;border-radius:0;border-top:0;border-left:1px solid rgba(255,255,255,.1);padding-top:env(safe-area-inset-top)}
  .hud{padding-right:10px}.ticker{right:84px}.gfloat{right:12px}.trayhead{padding-left:14px}#v-crawl ul.ups{padding-left:10px}}
-@media (min-aspect-ratio:1/1) and (max-height:430px){.mobbox{top:calc(env(safe-area-inset-top) + 92px)}.where .f{font-size:20px}.gbtn{width:38px;height:38px}}
+@media (min-aspect-ratio:1/1) and (max-height:430px){.mobbox{margin-bottom:4px}.where .f{font-size:20px}.gbtn{width:38px;height:38px}}
 .gmenu{position:absolute;inset:0;z-index:6;background:rgba(5,4,10,.72);display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
 .gpanel{width:min(440px,100%);max-height:100%;overflow-y:auto;background:#151122;border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
 .gpanel h2{margin:0;font-size:20px;font-weight:800}
@@ -394,6 +399,11 @@ fieldset.gh legend+*{clear:both}
     <canvas id="cr-cv" aria-hidden="true"></canvas>
     <button class="hitzone" id="cr-mob" type="button" aria-label="Hit the monster"></button>
     <div class="hud">
+      <div class="mobbox" id="cr-mobbox">
+        <div class="mobname" id="cr-name"></div>
+        <div class="hp"><span id="cr-hplag"></span><span id="cr-hpfill"></span><b id="cr-hptext"></b></div>
+        <div class="tmr" id="cr-timer" hidden><span id="cr-tmfill"></span></div>
+      </div>
       <div class="hrow">
         <button class="gbtn" type="button" data-back aria-label="Back to Ad killer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
         <div class="where"><div class="z" id="cr-zone"></div><div class="f" id="cr-floor">Floor 1</div></div>
@@ -402,16 +412,9 @@ fieldset.gh legend+*{clear:both}
       </div>
       <div class="pills">
         <span class="pill gold" id="cr-goldpill"><i aria-hidden="true">🪙</i><span id="cr-gold">0</span><span class="sr"> gold</span></span>
-        <button class="pill statp" id="cr-statpill" type="button" aria-haspopup="dialog" aria-label="Character stats: damage per tap and per second"><i aria-hidden="true">👤</i>Stats<span class="vmore" aria-hidden="true">›</span></button>
-        <button class="pill livep" id="cr-viewpill" type="button" aria-haspopup="dialog" aria-label="Viewers: see what they do for you"><span class="dot"></span><span id="cr-view">0</span><small class="vw">&nbsp;watching</small><span class="vmore" aria-hidden="true">›</span></button>
+        <div class="rcol"><button class="pill livep" id="cr-viewpill" type="button" aria-haspopup="dialog" aria-label="Viewers: see what they do for you"><span class="dot"></span><span id="cr-view">0</span><small class="vw">&nbsp;watching</small><span class="vmore" aria-hidden="true">›</span></button><button class="pill statp" id="cr-statpill" type="button" aria-haspopup="dialog" aria-label="Character stats: damage per tap and per second"><i aria-hidden="true">👤</i>Stats<span class="vmore" aria-hidden="true">›</span></button></div>
       </div>
-    </div>
-    <div class="mobbox" id="cr-mobbox">
-      <div class="mobname" id="cr-name"></div>
-      <div class="hp"><span id="cr-hplag"></span><span id="cr-hpfill"></span><b id="cr-hptext"></b></div>
-      <div class="tmr" id="cr-timer" hidden><span id="cr-tmfill"></span></div>
-      <div class="pips" id="cr-pips" aria-hidden="true"></div>
-      <div class="gsub" id="cr-prog"></div>
+      <div class="progbox" id="cr-progbox"><div class="pips" id="cr-pips" aria-hidden="true"></div><div class="gsub" id="cr-prog"></div></div>
     </div>
     <div class="ticker" id="cr-ticker"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="8" width="34" height="25" rx="6" fill="#1a1030" stroke="#fff" stroke-width="2.4"/><path d="M14 2l6 6 6-6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="15" cy="19" r="3.4" fill="#fff"/><circle cx="25" cy="19" r="3.4" fill="#fff"/><circle cx="15.6" cy="19.6" r="1.6" fill="#111"/><circle cx="25.6" cy="19.6" r="1.6" fill="#111"/><path d="M15 26q5 3.5 10 0" stroke="#ffd23f" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="32" cy="12" r="2.4" fill="#ff3b30"/></svg><p aria-live="polite"><span class="sr">Announcer: </span><span id="cr-say"></span></p></div>
     <div class="gfloat">
@@ -1861,7 +1864,7 @@ const gRaf=window.requestAnimationFrame?f=>window.requestAnimationFrame(f):f=>se
 let gW=0,gH=0,gDPR=1,gBg=null,gBgKey='',gVig=null,gLayAt=0;
 const gL={cx:150,base:300,S:90,hz:200,SB:110,top:160,gx:30,gy:60};
 function gLay(){const s=gScene.getBoundingClientRect();if(!s.width)return;gSafeRead();
-  const mb=$('cr-mobbox').getBoundingClientRect(),gp=$('cr-goldpill').getBoundingClientRect();
+  const mb=$('cr-progbox').getBoundingClientRect(),gp=$('cr-goldpill').getBoundingClientRect();
   gL.cx=gW/2;gL.top=Math.max(40,mb.bottom-s.top+8);gL.base=Math.max(gL.top+70,gH-50);
   gL.S=Math.max(36,Math.min(gW*0.42,(gL.base-gL.top)/1.6));gL.SB=Math.max(gL.S,Math.min(gL.S*1.25,(gL.base-gL.top)/1.48));gL.hz=Math.min(gH*0.66,gL.base-gL.S*0.42);
   gL.gx=gp.left-s.left+16;gL.gy=gp.top-s.top+gp.height/2;}
@@ -2351,7 +2354,7 @@ Cloud.onChange(crCloudUI);crCloudUI();
 /*galebound:end*/
 renderApps();renderHist();showResult(hist[0]);route();Cloud.start();
 /* updates: the installed app checks for a newer copy whenever it comes back on screen, and reloads once to get it */
-const AK_BUILD='v22';
+const AK_BUILD='v23';
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
   let busy=false;const check=async()=>{if(busy||!navigator.onLine)return;busy=true;try{reg.update().catch(()=>{});
     const t=await fetch('index.html?b='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const AK_BUILD='([^']+)'/);

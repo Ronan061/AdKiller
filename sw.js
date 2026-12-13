@@ -1,5 +1,5 @@
 // Keeps the page working offline. Change the version to push an update.
-const CACHE = 'ad-killer-v22';
+const CACHE = 'ad-killer-v23';
 const FILES = ['./', 'index.html', 'zxing.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 self.addEventListener('install', e => {
   // 'reload' skips the browser's own short-term cache, so a new version never saves an old copy
