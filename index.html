@@ -499,6 +499,7 @@ fieldset.gh legend+*{clear:both}
     <ul class="cmore" id="cr-smore"></ul>
     <button class="gact" type="button" id="cr-sok" style="width:100%;margin-top:12px">▶ Keep playing</button>
   </div>
+</div>
 <div class="tut" id="cr-tut" role="dialog" aria-modal="true" aria-labelledby="cr-tt" aria-describedby="cr-tp" hidden>
   <div class="tring" id="cr-tring" aria-hidden="true"></div>
   <div class="tcard" id="cr-tcard">
@@ -507,7 +508,6 @@ fieldset.gh legend+*{clear:both}
     <p id="cr-tp"></p>
     <div class="tbtns"><button class="tskip" type="button" id="cr-tskip">Skip</button><span class="tsp"></span><button class="tback" type="button" id="cr-tback">Back</button><button class="tnext" type="button" id="cr-tnext">Next</button></div>
   </div>
-</div>
 </div>
 </section>
 
@@ -2491,7 +2491,7 @@ Cloud.onChange(crCloudUI);crCloudUI();
 /*galebound:end*/
 renderApps();renderHist();showResult(hist[0]);route();Cloud.start();
 /* updates: the installed app checks for a newer copy whenever it comes back on screen, and reloads once to get it */
-const AK_BUILD='v28';
+const AK_BUILD='v29';
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
   let busy=false;const check=async()=>{if(busy||!navigator.onLine)return;busy=true;try{reg.update().catch(()=>{});
     const t=await fetch('index.html?b='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const AK_BUILD='([^']+)'/);
