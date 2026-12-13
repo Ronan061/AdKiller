@@ -274,6 +274,12 @@ ul.cmore li.sec:first-child{padding-top:2px}
 .tback{border:1px solid rgba(255,255,255,.14);background:#221b36;color:#fff}
 .tnext{border:0;background:linear-gradient(#ffd23f,#f0a400);color:#3a2300}
 .tbtns button:focus-visible{outline:3px solid #7ee8ff;outline-offset:2px}
+
+/* tap power tab and hot streak (Dec 13) */
+.pill.streak{color:#ffb347;font-size:15px;margin-left:6px;padding:0 10px}
+.up .uc.max{background:#2a2240;color:#7dff8a;box-shadow:none}
+@media (max-width:380px){.ttabs button{font-size:13px;padding:7px 7px}.gseg button{padding:6px 8px}}
+.pill.streak[hidden]{display:none}
 .tophead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .who{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--card);color:var(--ink);border-radius:99px;padding:5px 12px 5px 5px;font:600 15px/1.2 var(--font);cursor:pointer;margin-top:4px;max-width:46vw;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .who span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -440,7 +446,7 @@ fieldset.gh legend+*{clear:both}
         <div class="progbox" id="cr-progbox"><div class="gsub" id="cr-prog"></div><div class="pips" id="cr-pips" aria-hidden="true"></div></div>
       </div>
       <div class="hrow">
-        <span class="pill gold" id="cr-goldpill"><i aria-hidden="true">🪙</i><span id="cr-gold">0</span><span class="sr"> gold</span></span>
+        <span class="pill gold" id="cr-goldpill"><i aria-hidden="true">🪙</i><span id="cr-gold">0</span><span class="sr"> gold</span></span><span class="pill streak" id="cr-streak" aria-live="off" hidden></span>
         <div class="hsp"></div>
         <button class="gbtn" type="button" id="cr-mute" aria-label="Sound is on" aria-pressed="false"></button>
         <button class="gbtn" type="button" id="cr-menubtn" aria-label="Menu, stats and achievements"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
@@ -458,8 +464,9 @@ fieldset.gh legend+*{clear:both}
     <div class="gtoast" id="cr-toast" role="status" hidden></div>
   </div>
   <div class="tray">
-    <div class="trayhead"><div class="ttabs" role="tablist" aria-label="Upgrades or weapon shop"><button type="button" role="tab" id="cr-tab-up" aria-selected="true" aria-controls="cr-shop">Hire and upgrade</button><button type="button" role="tab" id="cr-tab-wp" aria-selected="false" aria-controls="cr-weap">🗡️ Shop</button></div><div class="gseg" id="cr-amt" role="group" aria-label="How many to buy"><button type="button" data-n="1" aria-pressed="true">×1</button><button type="button" data-n="10" aria-pressed="false">×10</button><button type="button" data-n="max" aria-pressed="false">Max</button></div></div>
-    <ul class="ups" id="cr-shop"></ul>
+    <div class="trayhead"><div class="ttabs" role="tablist" aria-label="Tap power, helpers or weapon shop"><button type="button" role="tab" id="cr-tab-tp" aria-selected="true" aria-controls="cr-taps">👊 Taps</button><button type="button" role="tab" id="cr-tab-up" aria-selected="false" aria-controls="cr-shop">Helpers</button><button type="button" role="tab" id="cr-tab-wp" aria-selected="false" aria-controls="cr-weap">🗡️ Shop</button></div><div class="gseg" id="cr-amt" role="group" aria-label="How many to buy"><button type="button" data-n="1" aria-pressed="true">×1</button><button type="button" data-n="10" aria-pressed="false">×10</button><button type="button" data-n="max" aria-pressed="false">Max</button></div></div>
+    <ul class="ups" id="cr-taps" role="tabpanel" aria-label="Tap power"></ul>
+    <ul class="ups" id="cr-shop" role="tabpanel" aria-label="Helpers" hidden></ul>
     <ul class="ups" id="cr-weap" role="tabpanel" aria-label="Weapon shop" hidden></ul>
   </div>
 </div>
@@ -983,6 +990,15 @@ const WEAP=[
  ['tromb','Haunted Trombone','🎺',8,1.5,0.03,'Wah wah. You lose. (They do.)'],
  ['mop','Mop of Many Sorrows','🧹',10,1.5,0.035,'Cleans up after itself.'],
  ['spork','The Golden Spork','✨',12,1.5,0.035,'Half spoon. Half fork. All legend.']];
+
+/* more ways to grow tap power (Dec 13): bought with gold like Fists, ×1, ×10 or Max. [id, name, icon, first cost, most levels (0 = no limit)] */
+const TAPUP=[
+ ['crit','Lucky Shots','🎯',40,60],
+ ['critx','Big Finish','💥',60,0],
+ ['streak','Hot Streak','🔥',80,50],
+ ['tip','Tip Jar','🫙',30,25],
+ ['copy','Copycat Moves','🪞',150,100],
+ ['whet','Whetstone','🪨',100,0]];
 
 /* ---------- hand-drawn monsters: each one has its own look, idle move and hit reaction ---------- */
 let mF=0,mLX=0,mLY=0,mS=100,mBl=false;
@@ -1812,7 +1828,7 @@ const prevRoom=st=>{let i=st-1;while(i>0&&STEPS[i]!=='R')i--;return Math.max(0,i
 /* the stage your helpers fight while you're away: the room you're in, or the room before a boss */
 const curL=()=>stageOf(cr.floor,STEPS[cr.step]==='R'?cr.step:prevRoom(cr.step));
 const crNum=v=>typeof v==='number'&&isFinite(v)&&v>=0?v:0;
-const crFresh=()=>({gold:0,floor:1,max:1,kills:0,step:0,retry:-1,dens:0,quarters:0,farm:false,tap:0,hl:{},boost:0,boxes:0,ach:[],taps:0,slain:0,bosses:0,failed:0,opened:0,earned:0,resetAt:0,bal:3,lay:LAY,view:0,peak:0,bestK:-1,drop:0,gifts:0,giftsOpened:0,again:false,wp:[],last:Date.now()});
+const crFresh=()=>({gold:0,floor:1,max:1,kills:0,step:0,retry:-1,dens:0,quarters:0,farm:false,tap:0,hl:{},boost:0,boxes:0,ach:[],taps:0,slain:0,bosses:0,failed:0,opened:0,earned:0,resetAt:0,bal:3,lay:LAY,view:0,peak:0,bestK:-1,drop:0,gifts:0,giftsOpened:0,again:false,wp:[],tu:{},last:Date.now()});
 /* move a step number from the old floor layout to the new one: a boss stays the same boss, a room goes to the matching stretch of rooms */
 function layMove(i){const ob=OLD_STEPS.slice(0,i).filter(x=>x!=='R').length,nb=STEPS.map((x,j)=>x!=='R'?j:-1).filter(j=>j>=0);
   if(OLD_STEPS[i]!=='R')return nb[ob];const ostart=ob?OLD_STEPS.map((x,j)=>x!=='R'?j:-1).filter(j=>j>=0)[ob-1]+1:0,nstart=ob?nb[ob-1]+1:0;
@@ -1837,6 +1853,7 @@ function crLoad(s){const c=crFresh();if(!s||typeof s!=='object'||Array.isArray(s
     c.bestK=Number.isInteger(s.bestK)&&s.bestK>=-1&&!old?s.bestK:Number.isInteger(s.bestB)&&s.bestB>=0?oldBest(s.bestB):Number.isInteger(s.bestB)?-1:here;}
   else{c.view=c.slain*37+c.max*c.max*120+c.bosses*900+c.taps*3;c.bestK=c.bosses>0||c.floor>1||c.step>0?here:-1;}
   c.lay=LAY;
+  c.tu={};if(s.tu&&typeof s.tu==='object'&&!Array.isArray(s.tu))for(const u of TAPUP){const v=Math.floor(crNum(s.tu[u[0]]));if(v>0)c.tu[u[0]]=u[4]?Math.min(u[4],v):v;}
   c.wp=Array.isArray(s.wp)?WEAP.map(w=>w[0]).filter(id=>s.wp.includes(id)):[];c.peak=Math.max(c.view,crNum(s.peak));c.drop=crNum(s.drop);c.gifts=Math.floor(crNum(s.gifts));c.giftsOpened=Math.floor(crNum(s.giftsOpened));return c;}
 const crKey=()=>Cloud.player()?CR_KEY+'.p.'+Cloud.slug():CR_KEY;
 function crRead(k){try{return JSON.parse(localStorage.getItem(k||crKey())||'null');}catch(e){return null;}}
@@ -1856,7 +1873,10 @@ const wOwn=id=>cr.wp.includes(id);
 const wMul=()=>WEAP.reduce((m,w)=>wOwn(w[0])?m*w[4]:m,1);
 const wPct=()=>WEAP.reduce((p,w)=>wOwn(w[0])?p+w[5]:p,0);
 const wCost=w=>goldFor(stageOf(w[3],0))*60;
-const tapDmg=()=>((1+cr.tap)*mult(cr.tap)*wMul()+rawDps()*(0.01+wPct()))*dmgMul();
+const tuL=id=>(cr.tu&&cr.tu[id])||0;
+const critP=()=>0.06+0.005*tuL('crit'),critX=()=>3+0.1*tuL('critx'),copyP=()=>0.0025*tuL('copy'),whetM=()=>cr.wp.length?1+0.1*tuL('whet'):1;
+const streakMax=()=>0.03*tuL('streak'),tipFor=()=>goldFor(curL())*0.02*tuL('tip')*(1+vBuff());
+const tapDmg=()=>((1+cr.tap)*mult(cr.tap)*wMul()*whetM()+rawDps()*(0.01+wPct()+copyP()))*dmgMul();
 function fmt(n){n=Math.floor(n);if(n<1e4)return n.toLocaleString();const U=['K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];let i=-1;while(n>=1000&&i<U.length-1){n/=1000;i++;}
   return (n<10?n.toFixed(2):n<100?n.toFixed(1):Math.floor(n).toString()).replace(/\.0+$|(\.\d*?)0+$/,'$1')+U[i];}
 const costN=(base,gL,n)=>Math.ceil(base*Math.pow(COST_G,gL)*(Math.pow(COST_G,n)-1)/(COST_G-1)-1e-6);
@@ -2140,7 +2160,11 @@ function goStep(st){if(STEPS[st]==='R'){cr.step=st;cr.farm=false;cr.retry=-1;cr.
 function stairsLeft(){const st=cr.step,d=4-doneOf(st,'D'),q=2-doneOf(st,'Q');const p=[];if(d)p.push(d+' den boss'+(d>1?'es':''));if(q)p.push(q+(q>1?' wardens':' warden'));p.push('the floor boss');return 'Still between you and the stairs: '+p.join(', ');}
 function bossFail(){const lost=Math.round(cr.view*0.45);vAdd(-lost);cr.drop=Math.max(cr.drop,lost);vFlash(false);if(lost>0)vFloat('−'+fmt(lost)+' viewers','#ff5a5a');cr.failed++;cr.retry=cr.step;cr.farm=true;cr.again=true;cr.step=prevRoom(cr.step);cr.kills=0;say(pick(SAY.fail));sfx('fail');fxBanner('TIME’S UP','Train in the last room, then tap Fight when you’re ready','#ff5a5a');newMob();checkAch();crSave();}
 $('cr-boss').onclick=()=>{unlockAudio();sfx('click');if(cr.retry<=0)return;cr.step=cr.retry;cr.farm=false;cr.retry=-1;cr.again=false;cr.kills=0;newMob();crSave();crRender();};
-function tapAt(x,y){unlockAudio();const crit=Math.random()<0.06;const n=Math.max(1,tapDmg())*(crit?3:1);cr.taps++;vAdd(0.25);
+let gStreak=0,gStreakT=0;const STREAK_N=25,STREAK_GAP=700;
+function streakUI(){const b=$('cr-streak');const on=tuL('streak')>0&&gStreak>=3;if(b.hidden===on)b.hidden=!on;if(on){const t='🔥 '+Math.round(gStreak/STREAK_N*streakMax()*100)+'%';if(b.textContent!==t)b.textContent=t;}}
+function tapAt(x,y){unlockAudio();const now=performance.now();gStreak=now-gStreakT<STREAK_GAP?Math.min(STREAK_N,gStreak+1):1;gStreakT=now;
+  const crit=Math.random()<critP();const n=Math.max(1,tapDmg())*(1+streakMax()*gStreak/STREAK_N)*(crit?critX():1);cr.taps++;vAdd(0.25);
+  if(tuL('tip')){addGold(tipFor());}streakUI();
   fxHit(x,y,n,crit);sfx(tapSound(),35);if(crit)sfx('crit');hit(n);if(cr.taps%25===0)checkAch();crRender();}
 const gHz=$('cr-mob');
 gHz.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();const r=gScene.getBoundingClientRect();tapAt(e.clientX-r.left,e.clientY-r.top);});
@@ -2173,7 +2197,29 @@ function buildShop(){const ul=$('cr-shop');ul.textContent='';
   const rows=[['tap','Your Fists','More damage per tap.',5,0,'👊']].concat(HELP);
   rows.forEach((h,i)=>{const li=el('li');const b=el('button','up');b.type='button';
     const av=el('span','av',h[5]),n=el('span','un'),d=el('span','ud'),c=el('span','uc');av.setAttribute('aria-hidden','true');b.append(av,n,d,c);li.append(b);ul.append(li);
-    b.onclick=()=>buy(h);gShopEls[h[0]]={li,b,n,d,c,h,i};});}
+    b.onclick=()=>buy(h);gShopEls[h[0]]={li,b,n,d,c,h,i};});
+  $('cr-taps').prepend(gShopEls.tap.li);buildTaps();}
+/* tap power lines (Dec 13) */
+const gTuEls={};
+const TU_TXT={crit:L=>(Math.round((0.06+0.005*L)*1000)/10)+'% of taps are critical hits',critx:L=>'Critical hits do ×'+(Math.round((3+0.1*L)*100)/100)+' damage',
+ streak:L=>'Fast tapping builds up to +'+(3*L)+'% damage',tip:L=>'Each tap drops '+fmt(goldFor(curL())*0.02*L*(1+vBuff()))+' gold',
+ copy:L=>'Taps add '+(Math.round(0.25*L*100)/100)+'% more of your helpers’ damage',whet:L=>'Weapons hit '+(10*L)+'% harder'};
+const TU_NEW={crit:'More critical hits. Starts at 6%.',critx:'Critical hits do more than ×3.',streak:'Tap fast to build a damage bonus.',tip:'Viewers tip gold on every tap.',copy:'Taps copy more of your helpers’ damage.',whet:'Sharpen your weapons for harder taps.'};
+function buildTaps(){const ul=$('cr-taps');for(const u of TAPUP){const li=el('li');const b=el('button','up');b.type='button';
+  const av=el('span','av',u[2]),n=el('span','un'),d=el('span','ud'),c=el('span','uc');av.setAttribute('aria-hidden','true');b.append(av,n,d,c);li.append(b);ul.append(li);
+  b.onclick=()=>buyTu(u);gTuEls[u[0]]={b,n,d,c,u};}}
+const tuAmt=u=>{const L0=tuL(u[0]);let n=amtFor(u[3],L0);if(u[4])n=Math.min(n,u[4]-L0);return Math.max(0,n);};
+function buyTu(u){unlockAudio();if(u[0]==='whet'&&!cr.wp.length)return;const L0=tuL(u[0]),n=tuAmt(u);if(n<1)return;const k=costN(u[3],L0,n);if(cr.gold<k)return;
+  cr.gold-=k;cr.tu[u[0]]=L0+n;sfx('buy');if(L0===0)say('New training: '+u[1]+'. The audience is taking notes.');checkAch();crSave();crRender();}
+function renderTaps(){if(trayTab!=='tp')return;
+  for(const id in gTuEls){const e=gTuEls[id],u=e.u,L0=tuL(id),max=u[4]&&L0>=u[4],need=id==='whet'&&!cr.wp.length;
+    e.n.textContent=u[1];if(L0)e.n.append(el('em',null,max?'Max':'Lv '+L0));
+    e.d.textContent=need?'Buy a weapon in the Shop first':L0?TU_TXT[id](L0):TU_NEW[id];e.b.title=TU_NEW[id];
+    e.c.textContent='';e.c.classList.toggle('max',!!max);
+    if(max){e.c.append(el('small',null,'Done'),document.createTextNode('Max'));if(!e.b.disabled)e.b.disabled=true;e.b.setAttribute('aria-label',u[1]+' is at its highest level');continue;}
+    const n=tuAmt(u),k=costN(u[3],L0,n);e.c.append(el('small',null,need?'Locked':(L0?'Level up':'Train')+(n>1?' ×'+n:'')),document.createTextNode(fmt(k)));
+    const ok=!need&&cr.gold>=k;if(e.b.disabled===ok)e.b.disabled=!ok;
+    e.b.setAttribute('aria-label',(L0?'Level up ':'Train ')+u[1]+(n>1?' '+n+' times':'')+' for '+fmt(k)+' gold');}}
 function buy(h){unlockAudio();const isTap=h[0]==='tap';const L0=isTap?cr.tap:lvl(h[0]);const n=amtFor(h[3],L0),k=costN(h[3],L0,n);if(cr.gold<k)return;
   cr.gold-=k;if(isTap)cr.tap+=n;else cr.hl[h[0]]=L0+n;sfx('buy');
   if(isTap){if(Math.random()<0.4)say(pick(SAY.tapup));}else if(L0===0)say(pick(SAY.hire));
@@ -2193,7 +2239,7 @@ function renderShop(){
 }
 for(const b of document.querySelectorAll('#cr-amt button'))b.onclick=()=>{buyAmt=b.dataset.n==='max'?'max':+b.dataset.n;for(const x of document.querySelectorAll('#cr-amt button'))x.setAttribute('aria-pressed',x===b?'true':'false');crRender();};
 /* weapon shop (Dec 13) */
-const gWpEls={};let trayTab='up';
+const gWpEls={};let trayTab='tp';
 function buildWeap(){const ul=$('cr-weap');ul.textContent='';const top=el('li','wtop');top.id='cr-wtop';ul.append(top);
   for(const w of WEAP){const li=el('li');const b=el('button','up');b.type='button';
     const av=el('span','av',w[2]),n=el('span','un',w[1]),d=el('span','ud'),c=el('span','uc');av.setAttribute('aria-hidden','true');b.append(av,n,d,c);li.append(b);ul.append(li);
@@ -2209,9 +2255,9 @@ function renderWeap(){if(trayTab!=='wp')return;
     e.b.classList.toggle('wown',own);e.b.classList.toggle('wlock',!own&&lock);
     const off=own||lock||cr.gold<k;if(e.b.disabled!==off)e.b.disabled=off;
     e.b.title=w[6];e.b.setAttribute('aria-label',w[1]+(own?', owned':lock?', unlocks on floor '+w[3]:', buy for '+fmt(k)+' gold')+'. Taps times '+w[4]+', plus '+(w[5]*100)+' percent of helper damage per tap');}}
-function setTrayTab(t){trayTab=t;const wp=t==='wp';$('cr-tab-up').setAttribute('aria-selected',wp?'false':'true');$('cr-tab-wp').setAttribute('aria-selected',wp?'true':'false');
-  $('cr-shop').hidden=wp;$('cr-weap').hidden=!wp;$('cr-amt').hidden=wp;crRender();}
-$('cr-tab-up').onclick=()=>setTrayTab('up');$('cr-tab-wp').onclick=()=>setTrayTab('wp');
+function setTrayTab(t){if(t!=='up'&&t!=='wp')t='tp';trayTab=t;const wp=t==='wp';for(const [id,k] of [['cr-tab-tp','tp'],['cr-tab-up','up'],['cr-tab-wp','wp']])$(id).setAttribute('aria-selected',t===k?'true':'false');
+  $('cr-taps').hidden=t!=='tp';$('cr-shop').hidden=t!=='up';$('cr-weap').hidden=!wp;$('cr-amt').hidden=wp;crRender();}
+$('cr-tab-tp').onclick=()=>setTrayTab('tp');$('cr-tab-up').onclick=()=>setTrayTab('up');$('cr-tab-wp').onclick=()=>setTrayTab('wp');
 buildWeap();
 /* loot boxes */
 $('cr-open').onclick=()=>{unlockAudio();if(cr.boxes<1)return;cr.boxes--;cr.opened++;const r=Math.random(),f=curL();let msg,head;
@@ -2249,7 +2295,7 @@ function crRender(){
   $('cr-gold').textContent=fmt(cr.gold);$('cr-tapd').textContent=fmt(Math.max(1,tapDmg()));$('cr-dps').textContent=fmt(dps());if(!$('cr-smenu').hidden)sMore();
   $('cr-giftbox').hidden=cr.gifts<1;$('cr-giftn').textContent=cr.gifts;$('cr-gift').setAttribute('aria-label','Open a viewer gift ('+GIFT_NAMES[giftTier()]+'). You have '+cr.gifts+'.');
   $('cr-loot').hidden=cr.boxes<1;$('cr-lootn').textContent=cr.boxes;$('cr-open').setAttribute('aria-label','Open a loot box. You have '+cr.boxes+'.');
-  renderShop();renderWeap();
+  renderShop();renderTaps();renderWeap();
   $('cr-stats').textContent='Deepest floor '+cr.max+' · '+fmt(cr.slain)+' kills · '+fmt(cr.taps)+' taps · '+cr.bosses+(cr.bosses===1?' boss':' bosses')+' beaten · '+fmt(Math.floor(cr.peak))+' viewers at the peak'+(cr.boost?' · +'+Math.round(cr.boost*100)+'% damage from loot':'')+' · +'+(vBuff()*100).toFixed(1)+'% damage and gold from viewers';
   const ab=$('cr-achs');if(ab.dataset.n!==String(cr.ach.length)){ab.dataset.n=cr.ach.length;ab.textContent='';
     for(const a of ACH){const got=cr.ach.includes(a[0]);const li=el('li',got?null:'lock');li.append(el('span',null,got?'🏆':'🔒'));const d=el('div');d.append(el('b',null,got?a[2]:'Locked'),document.createTextNode(got?a[3]:'Keep playing to find out.'));li.append(d);ab.append(li);}
@@ -2296,7 +2342,7 @@ function sMore(){const li=(k,v)=>'<li><span>'+k+'</span><b>'+v+'</b></li>',sec=t
   const st=cr.retry>0?cr.retry:cr.step,d=doneOf(st,'D'),q=doneOf(st,'Q'),floors=Math.max(0,cr.bosses-cr.dens-cr.quarters);
   $('cr-smore').innerHTML=sec('Floor '+cr.floor)+li('Den bosses',d+' of 4')+li('Wardens',q+' of 2')+li('Stairs',d>=4&&q>=2?'Floor boss next':'🔒 Locked')
     +sec('All time')+li('Den bosses beaten',fmt(cr.dens))+li('Wardens beaten',fmt(cr.quarters))+li('Stairs unlocked',fmt(floors))+li('Kills',fmt(cr.slain))+li('Taps',fmt(cr.taps))
-    +sec('Bonuses')+li('Weapons',cr.wp.length+' of '+WEAP.length+' · taps ×'+(Math.round(wMul()*100)/100))+li('Helper damage added to each tap',(Math.round((0.01+wPct())*1000)/10)+'%')+li('Critical hits','6% of taps, 3× damage')+li('Damage from loot','+'+Math.round((cr.boost||0)*100)+'%')
+    +sec('Bonuses')+li('Weapons',cr.wp.length+' of '+WEAP.length+' · taps ×'+(Math.round(wMul()*100)/100))+li('Helper damage added to each tap',(Math.round((0.01+wPct()+copyP())*1000)/10)+'%')+li('Critical hits',(Math.round(critP()*1000)/10)+'% of taps, ×'+(Math.round(critX()*100)/100)+' damage')+li('Hot streak',tuL('streak')?'up to +'+Math.round(streakMax()*100)+'%':'Not trained')+li('Gold per tap',tuL('tip')?fmt(tipFor()):'Not trained')+li('Damage from loot','+'+Math.round((cr.boost||0)*100)+'%')
     +li('Damage and gold from viewers','+'+(vBuff()*100).toFixed(1)+'%');}
 function openStats(){unlockAudio();sfx('click');crRender();sMore();$('cr-smenu').hidden=false;$('cr-smenux').focus({preventScroll:true});}
 function closeStats(){$('cr-smenu').hidden=true;$('cr-statpill').focus({preventScroll:true});}
@@ -2317,7 +2363,8 @@ const tutSeen=()=>{try{return localStorage.getItem(TUT_KEY)==='1';}catch(e){retu
 const TUT=[
  {t:[()=>{const r=gScene.getBoundingClientRect(),S=(mob&&mob.boss?gL.SB:gL.S)||80;return {left:r.left+gL.cx-S*.62,top:r.top+gL.base-S*1.3,right:r.left+gL.cx+S*.62,bottom:r.top+gL.base+6,width:S,height:S};}],h:'Tap the monster',p:()=>'Welcome to Crawl Live, the dungeon show where you are the star. Tap the monster to hit it. Kill '+KILLS+' monsters to clear a room.'},
  {t:['#cr-goldpill'],h:'Gold',p:()=>'Every monster drops gold. Spend it to get stronger. Bosses drop a lot more.'},
- {t:['#v-crawl .tray'],tab:'up',h:'Hire and upgrade',p:()=>'Your Fists make every tap stronger. Helpers fight for you on their own, even while you are away, for up to 8 hours.'},
+ {t:['#v-crawl .tray'],tab:'tp',h:'Tap power',p:()=>'The Taps tab grows your tap power: Fists for raw damage, plus training for critical hits, a hot streak for fast tapping, gold on every tap and more.'},
+ {t:['#v-crawl .tray'],tab:'up',h:'Helpers',p:()=>'Helpers fight for you on their own, even while you are away, for up to 8 hours. Some training makes your taps copy part of their damage.'},
  {t:['#cr-tab-wp','#cr-weap'],tab:'wp',h:'Weapon shop',p:()=>'Weapons make each tap hit much harder and add some of your helpers’ damage to every tap. Each one unlocks on a deeper floor and has its own hit sound.'},
  {t:['#v-crawl .where','#cr-mobbox'],h:'Rooms and bosses',p:()=>'Each floor has '+ROOMS+' rooms, with den bosses, two wardens and a floor boss along the way. Beat a boss in '+Math.round(BOSS_MS/1000)+' seconds. If time runs out, train a bit and tap Fight when you are ready. Beat the floor boss to unlock the stairs.'},
  {t:['#cr-pills'],h:'Viewers and stats',p:()=>'More viewers means more gold, and some send gifts. Tap the viewer count to see what they do. Stats, just below, shows your damage and the bosses you have beaten.'},
@@ -2336,7 +2383,7 @@ function tutShow(i){tutI=i;const S=TUT[i];if(S.tab)setTrayTab(S.tab);$('cr-tstep
   $('cr-tback').hidden=i===0;$('cr-tnext').textContent=i===TUT.length-1?'Start playing':'Next';$('cr-tskip').hidden=i===TUT.length-1;
   requestAnimationFrame(()=>{tutPlace();requestAnimationFrame(tutPlace);});$('cr-tnext').focus({preventScroll:true});}
 function tutOpen(){if(current!=='crawl')return;$('cr-menu').hidden=true;$('cr-vmenu').hidden=true;$('cr-smenu').hidden=true;tutPrevTab=trayTab;$('cr-tut').hidden=false;tutShow(0);}
-function tutClose(){if(tutI<0)return;tutI=-1;$('cr-tut').hidden=true;try{localStorage.setItem(TUT_KEY,'1');}catch(e){}setTrayTab(tutPrevTab==='wp'?'wp':'up');$('cr-mob').focus({preventScroll:true});}
+function tutClose(){if(tutI<0)return;tutI=-1;$('cr-tut').hidden=true;try{localStorage.setItem(TUT_KEY,'1');}catch(e){}setTrayTab(tutPrevTab);$('cr-mob').focus({preventScroll:true});}
 $('cr-tnext').onclick=()=>{unlockAudio(true);sfx('click');if(tutI>=TUT.length-1)tutClose();else tutShow(tutI+1);};
 $('cr-tback').onclick=()=>{sfx('click');if(tutI>0)tutShow(tutI-1);};
 $('cr-tskip').onclick=()=>{sfx('click');tutClose();};
@@ -2362,7 +2409,7 @@ function awayGain(sec){const d=dps();if(d<=0||sec<1)return 0;const L=curL();
   const kills=Math.floor(Math.min(sec*d*AWAY_RATE/mobHp(L),sec));const g=kills*goldFor(L)*(1+vBuff());addGold(g);cr.slain+=kills;return [kills,g];}
 function awayMsg(r){if(r&&r[0]>0)say('While you were away, your helpers killed '+fmt(r[0])+' monsters and looted '+fmt(r[1])+' gold. Unpaid. Like heroes.');}
 let crPrev=Date.now(),crSaved=Date.now(),dpsAcc=0,dpsShow=Date.now();
-function crTick(){const now=Date.now();let dt=(now-crPrev)/1000;crPrev=now;if(dt<0)dt=0;
+function crTick(){if(gStreak&&performance.now()-gStreakT>STREAK_GAP){gStreak=0;streakUI();}const now=Date.now();let dt=(now-crPrev)/1000;crPrev=now;if(dt<0)dt=0;
   if(dt>5){awayMsg(awayGain(Math.min(dt,CR_AWAY)));checkAch();}
   else if(mob){const d=dps();if(d>0){dpsAcc+=d*dt;hit(d*dt);if(now-dpsShow>800){dpsShow=now;if(current==='crawl')fxDps(dpsAcc);dpsAcc=0;}}}
   if(mob&&mob.boss&&now>bossEnd)bossFail();
@@ -2491,7 +2538,7 @@ Cloud.onChange(crCloudUI);crCloudUI();
 /*galebound:end*/
 renderApps();renderHist();showResult(hist[0]);route();Cloud.start();
 /* updates: the installed app checks for a newer copy whenever it comes back on screen, and reloads once to get it */
-const AK_BUILD='v29';
+const AK_BUILD='v30';
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
   let busy=false;const check=async()=>{if(busy||!navigator.onLine)return;busy=true;try{reg.update().catch(()=>{});
     const t=await fetch('index.html?b='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const AK_BUILD='([^']+)'/);
