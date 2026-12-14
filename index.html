@@ -940,7 +940,18 @@ const HELP=[
  ['grandma','Somebody’s Angry Grandma','Has a purse. There’s a brick in it.',4e5,10859,'👵'],
  ['lawyer','Lawyer With a Crossbow','Objection. Sustained. Shot.',2.5e6,47143,'⚖️'],
  ['tutu','Tank in a Tutu','Graceful, unstoppable, sparkly.',1.5e7,186000,'🩰'],
- ['dragon','Dragon on Parole','Has to check in every Tuesday.',1e8,782000,'🐉']];
+ ['dragon','Dragon on Parole','Has to check in every Tuesday.',1e8,782000,'🐉'],
+ /* Dec 14: ten more helpers for deeper floors, each costing about 6.5 times the last for about 4.2 times the damage */
+ ['lich','Lich on a Payment Plan','Still paying off the soul jar.',6.5e8,3.3e6,'💀'],
+ ['gymgolem','Gym Golem','Never skips leg day. Has no legs.',4.2e9,1.4e7,'🏋️'],
+ ['knight','Knight With a Day Job','Slays on weekends. Does taxes on weekdays.',2.7e10,5.8e7,'🛡️'],
+ ['wizard','Wizard Who Peaked in College','Still talks about the fireball of senior year.',1.8e11,2.4e8,'🪄'],
+ ['kraken','Kraken in Swim Floaties','Eight arms, eight floaties, zero fear.',1.2e12,1e9,'🐙'],
+ ['robot','Robot With Anger Issues','The factory reset did not help.',7.5e12,4.3e9,'🦾'],
+ ['titan','Titan on Jury Duty','Finds every monster guilty.',5e13,1.8e10,'🗻'],
+ ['host','Ghost of a Game Show Host','Comes back every season. It’s in the contract.',3.2e14,7.6e10,'🕯️'],
+ ['alien','Alien on a Gap Year','Abducts monsters for school credit.',2.1e15,3.2e11,'👽'],
+ ['monday','Minor God of Mondays','Smites with mild disappointment.',1.4e16,1.34e12,'☄️']];
 const SAY={
  ready:['The boss is warming up backstage. Take your time. The audience loves a slow build.','Boss ready. You can keep grinding first. Nobody here judges. Okay, chat judges a little.','The boss door is open. Walk in when you feel lucky.'],
  room:['Room cleared. The next one smells worse.','Next room. Mind the stains.','Room done. The audience demands more rooms.'],
@@ -2541,7 +2552,7 @@ Cloud.onChange(crCloudUI);crCloudUI();
 /*galebound:end*/
 renderApps();renderHist();showResult(hist[0]);route();Cloud.start();
 /* updates: the installed app checks for a newer copy whenever it comes back on screen, and reloads once to get it */
-const AK_BUILD='v31';
+const AK_BUILD='v32';
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
   let busy=false;const check=async()=>{if(busy||!navigator.onLine)return;busy=true;try{reg.update().catch(()=>{});
     const t=await fetch('index.html?b='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const AK_BUILD='([^']+)'/);
