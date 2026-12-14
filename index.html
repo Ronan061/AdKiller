@@ -1005,12 +1005,12 @@ const WEAP=[
 /* more ways to grow tap power (Dec 13): bought with gold like Fists, ×1, ×10 or Max. [id, name, icon, first cost, most levels ever (0 = no limit), levels allowed per floor reached]
    Dec 14: each line can only go as high as its per-floor amount times the deepest floor you've reached, so taps grow as you climb. */
 const TAPUP=[
- ['crit','Lucky Shots','🎯',40,60,3],
- ['critx','Big Finish','💥',60,0,4],
- ['streak','Hot Streak','🔥',80,50,3],
- ['tip','Tip Jar','🫙',30,25,1],
- ['copy','Copycat Moves','🪞',150,100,4],
- ['whet','Whetstone','🪨',100,0,2]];
+ ['crit','Lucky Shots','🎯',40,60,4],
+ ['critx','Big Finish','💥',60,0,5],
+ ['streak','Hot Streak','🔥',80,50,4],
+ ['tip','Tip Jar','🫙',30,25,2],
+ ['copy','Copycat Moves','🪞',150,100,5],
+ ['whet','Whetstone','🪨',100,0,3]];
 
 /* ---------- hand-drawn monsters: each one has its own look, idle move and hit reaction ---------- */
 let mF=0,mLX=0,mLY=0,mS=100,mBl=false;
@@ -2552,7 +2552,7 @@ Cloud.onChange(crCloudUI);crCloudUI();
 /*galebound:end*/
 renderApps();renderHist();showResult(hist[0]);route();Cloud.start();
 /* updates: the installed app checks for a newer copy whenever it comes back on screen, and reloads once to get it */
-const AK_BUILD='v32';
+const AK_BUILD='v33';
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
   let busy=false;const check=async()=>{if(busy||!navigator.onLine)return;busy=true;try{reg.update().catch(()=>{});
     const t=await fetch('index.html?b='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const AK_BUILD='([^']+)'/);
