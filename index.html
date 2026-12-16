@@ -2550,6 +2550,100 @@ Cloud.onChange(crCloudUI);crCloudUI();
   }).observe(sec,{attributes:true,attributeFilter:['class']});
 }
 /*galebound:end*/
+/*lanternreach:start (added by the Lanternreach task; re-apply with lanternreach/patch_adkiller.py after any rebuild)*/
+{
+  const ID='lantern',FILE='lanternreach.html?embed=1',LK='adkiller.lantern.v1',NAME='Lanternreach';
+  ICONS[ID]='<svg viewBox="0 0 64 64"><defs><linearGradient id="lrbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c3a52"/><stop offset=".55" stop-color="#3f6b3a"/><stop offset="1" stop-color="#1d3519"/></linearGradient><radialGradient id="lrgl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".45" stop-color="#ffc552" stop-opacity=".7"/><stop offset="1" stop-color="#ffb02e" stop-opacity="0"/></radialGradient></defs><rect width="64" height="64" fill="url(#lrbg)"/><path d="M0 46 14 34l10 7 12-12 14 11 14-8v32H0z" fill="#2a4a24"/><path d="M0 54l16-7 14 5 16-6 18 6v12H0z" fill="#1b3317"/><circle cx="34" cy="30" r="17" fill="url(#lrgl)"/><path d="M29 18h10l-1-4h-8z" fill="#6b4422"/><rect x="27" y="20" width="14" height="18" rx="3" fill="#ffd36a" stroke="#6b4422" stroke-width="2"/><path d="M34 24v10" stroke="#fff6d6" stroke-width="3" stroke-linecap="round"/><path d="M27 38h14l-2 4H29z" fill="#6b4422"/><path d="M34 10v4" stroke="#6b4422" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  if(!APPS.some(a=>a.id===ID))APPS.unshift({id:ID,name:NAME,sub:'Quest, fight and level up in a 3D fantasy valley',tags:'game rpg 3d adventure quest quests fantasy open world hero level loot sword monsters boss play'});
+
+  const sec=document.createElement('section');
+  sec.className='view';sec.id='v-'+ID;sec.setAttribute('aria-label',NAME);sec.setAttribute('aria-hidden','true');
+  sec.innerHTML='<button type="button" class="lr-back" data-back aria-label="Back to Ad killer">Back to Ad killer</button><iframe class="lr-frame" title="Lanternreach" allow="autoplay; fullscreen"></iframe>';
+  document.body.appendChild(sec);
+  const frame=sec.querySelector('iframe'),back=sec.querySelector('[data-back]');
+  const goBack=()=>{show(null);if(!location.hash)return;if(fromHome){fromHome=false;history.back();}else location.hash='';};
+  back.onclick=goBack;
+
+  /* the newest game goes first in the list and on the featured card; done after the rest of the page's
+     start-up code, so it holds whichever game's block runs later */
+  queueMicrotask(()=>{
+    const i=APPS.findIndex(a=>a.id===ID);if(i>0)APPS.unshift(APPS.splice(i,1)[0]);
+    const feat=document.querySelector('.feature');
+    if(feat){
+      feat.classList.remove('fgame','fgale');feat.classList.add('flant');
+      feat.setAttribute('href','#'+ID);feat.dataset.open=ID;feat.setAttribute('aria-label','Open '+NAME);
+      const art=feat.querySelector('.art');
+      if(art)art.innerHTML='<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="lfg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff2c0"/><stop offset=".4" stop-color="#ffc552" stop-opacity=".6"/><stop offset="1" stop-color="#ffb02e" stop-opacity="0"/></radialGradient></defs>'
+        +'<circle cx="340" cy="30" r="90" fill="#fff" opacity=".07"/>'
+        +'<path d="M0 140 60 92l50 28 70-58 70 46 60-30 90 44v78H0z" fill="#1d3a18" opacity=".85"/><path d="M0 170 90 140l80 18 90-26 140 30v38H0z" fill="#132a10"/>'
+        +'<g fill="#2f5a26"><path d="M40 150 56 110 72 150z"/><path d="M70 158 86 122 102 158z"/><path d="M330 150 346 112 362 150z"/><path d="M300 160 314 128 328 160z"/></g>'
+        +'<path d="M150 200c10-30 40-40 50-60s40-20 60-10" stroke="#c9a46a" stroke-width="10" fill="none" opacity=".5"/>'
+        +'<circle cx="228" cy="92" r="46" fill="url(#lfg)"/><path d="M228 52v10" stroke="#5a3a1c" stroke-width="3"/><path d="M219 64h18l-2-5h-14z" fill="#5a3a1c"/><rect x="215" y="66" width="26" height="32" rx="5" fill="#ffd36a" stroke="#5a3a1c" stroke-width="3"/><path d="M228 72v20" stroke="#fff6d6" stroke-width="4" stroke-linecap="round"/><path d="M215 98h26l-3 6h-20z" fill="#5a3a1c"/>'
+        +'<g transform="translate(176 150)"><path d="M-6-26h12l3 20h-18z" fill="#7a2f2f"/><circle cx="0" cy="-32" r="7" fill="#d9a77e"/><path d="M-7-36q7-8 14 0z" fill="#9aa3ac"/><path d="M-5-6-8 10M5-6 8 10" stroke="#3a2a1c" stroke-width="5" stroke-linecap="round"/><path d="M8-22 24-44" stroke="#e8eef4" stroke-width="3.5" stroke-linecap="round"/><circle cx="-9" cy="-16" r="7" fill="#6b4422" stroke="#c9902f" stroke-width="2"/></g></svg>';
+      const t=feat.querySelector('.txt');
+      if(t){const k=t.querySelector('.k'),tt=t.querySelector('.t'),s=t.querySelector('.s');
+        if(k)k.textContent='New game';if(tt)tt.textContent=NAME;if(s)s.textContent='Explore a 3D valley, take on quests, fight its creatures and bring back the light.';}
+    }
+    renderApps();
+  });
+
+  /* the hero's save, kept per player and synced with the player's saves */
+  const slug=()=>Cloud.player()?Cloud.slug():'';
+  const key=()=>slug()?LK+'.p.'+slug():LK;
+  const num=v=>{v=+v;return isFinite(v)?v:0;};
+  const valid=d=>d&&typeof d==='object'&&!Array.isArray(d);
+  const has=d=>valid(d)&&(num(d.t)>0||(d.q&&typeof d.q==='object'&&Object.keys(d.q).length>0));
+  const newer=(a,b)=>{if(!valid(a))return false;if(!valid(b))return true;const ra=num(a.reset),rb=num(b.reset);if(ra!==rb)return ra>rb;const ta=num(a.t),tb=num(b.t);if(ta!==tb)return ta>tb;return num(a.at)>num(b.at);};
+  const load=k=>{try{const d=JSON.parse(localStorage.getItem(k||key())||'null');return valid(d)?d:null;}catch(e){return null;}};
+  const saveLocal=()=>{try{if(lrData)localStorage.setItem(key(),JSON.stringify(lrData));}catch(e){}};
+  let lrData=load();
+  const claimGuest=()=>{
+    if(!slug()||has(lrData))return;
+    try{if(localStorage.getItem(LK+'.claimed'))return;const g=load(LK);if(has(g)){lrData=g;saveLocal();localStorage.setItem(LK+'.claimed',slug());}}catch(e){}
+  };
+  claimGuest();
+  const send=force=>{try{if(frame.contentWindow&&frame.getAttribute('src'))frame.contentWindow.postMessage({type:'lr-load',save:lrData,player:Cloud.player()||'',force:!!force},'*');}catch(e){}};
+  Cloud.register(ID,{
+    take(r){if(valid(r)&&newer(r,lrData)){lrData=JSON.parse(JSON.stringify(r));saveLocal();send(false);}},
+    ahead(r){return valid(r)?newer(lrData,r):has(lrData);},
+    get(){return JSON.parse(JSON.stringify(lrData||{}));},
+    after(){lrData=load();claimGuest();send(true);}
+  });
+  window.addEventListener('message',e=>{
+    if(!frame.contentWindow||e.source!==frame.contentWindow)return;
+    const m=e.data;if(!m||typeof m!=='object')return;
+    if(m.type==='lr-ready')send(false);
+    else if(m.type==='lr-back')goBack();
+    else if(m.type==='lr-save'&&valid(m.save)){
+      let txt='';try{txt=JSON.stringify(m.save);}catch(er){return;}
+      if(txt.length>60000)return;
+      lrData=JSON.parse(txt);saveLocal();if(Cloud.on())Cloud.dirty(60000);
+    }
+  });
+
+  /* while the game is open, hold the page behind it still, so dragging in the game moves the hero
+     and doesn't scroll or bounce the store underneath */
+  let lockY=0;
+  function lockPage(on){
+    const de=document.documentElement,b=document.body;
+    if(on===de.classList.contains('lr-lock'))return;
+    if(on){lockY=window.scrollY||0;b.style.top=(-lockY)+'px';de.classList.add('lr-lock')}
+    else{de.classList.remove('lr-lock');b.style.top='';try{window.scrollTo(0,lockY)}catch(e){}}
+  }
+  document.addEventListener('touchmove',e=>{if(document.documentElement.classList.contains('lr-lock'))e.preventDefault()},{passive:false});
+  /* load the game the first time it opens; pause it when it closes */
+  let wasOn=false;
+  new MutationObserver(()=>{
+    const on=sec.classList.contains('on');if(on===wasOn)return;wasOn=on;
+    lockPage(on);
+    if(on){
+      if(!frame.getAttribute('src'))frame.setAttribute('src',FILE);
+      else try{frame.contentWindow.postMessage({type:'lr-show'},'*');}catch(e){}
+      setTimeout(()=>{try{frame.focus();}catch(e){}},420);
+    }else{try{frame.contentWindow&&frame.contentWindow.postMessage({type:'lr-hide'},'*');}catch(e){}}
+  }).observe(sec,{attributes:true,attributeFilter:['class']});
+}
+/*lanternreach:end*/
 renderApps();renderHist();showResult(hist[0]);route();Cloud.start();
 /* updates: the installed app checks for a newer copy whenever it comes back on screen, and reloads once to get it */
 const AK_BUILD='v33';
@@ -2574,5 +2668,16 @@ html.gb-lock body{position:fixed;left:0;right:0;width:100%}
 .feature.fgale .open{color:#1e3a8a}
 </style>
 <!--galebound:end-->
+<!--lanternreach:start (added by the Lanternreach task; re-apply with lanternreach/patch_adkiller.py after any rebuild)-->
+<style>
+#v-lantern.view{background:#0d140c;overflow:hidden;overscroll-behavior:none;touch-action:none}
+#v-lantern .lr-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#0d140c;touch-action:none}
+html.lr-lock,html.lr-lock body{overflow:hidden;overscroll-behavior:none;touch-action:none}
+html.lr-lock body{position:fixed;left:0;right:0;width:100%}
+#v-lantern .lr-back{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.feature.flant{background:linear-gradient(165deg,#13260f,#2f5a26 55%,#c9902f);box-shadow:0 10px 30px rgba(47,90,38,.35)}
+.feature.flant .open{color:#2f5a26}
+</style>
+<!--lanternreach:end-->
 </body>
 </html>
