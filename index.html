@@ -2679,5 +2679,16 @@ html.lr-lock body{position:fixed;left:0;right:0;width:100%}
 .feature.flant .open{color:#2f5a26}
 </style>
 <!--lanternreach:end-->
+<!--resume-fix:start (added by the Lanternreach task)-->
+<script>/*iPhone can bring Ad killer back from the background with a stale screen size or a scroll offset, which leaves a dark strip across the top of an open game; settle the page a few times as it comes back*/
+(function(){var de=document.documentElement;
+function locked(){return de.classList.contains('lr-lock')||de.classList.contains('gb-lock')}
+function settle(){try{if(locked()&&(window.scrollX||window.scrollY))window.scrollTo(0,0)}catch(e){}
+de.style.minHeight=(window.innerHeight+1)+'px';requestAnimationFrame(function(){de.style.minHeight=''});
+window.dispatchEvent(new Event('resize'))}
+function soon(){[0,80,300,700,1500].forEach(function(t){setTimeout(settle,t)})}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)soon()});window.addEventListener('pageshow',soon);window.addEventListener('focus',soon);window.addEventListener('orientationchange',soon);
+if(window.visualViewport)window.visualViewport.addEventListener('resize',function(){setTimeout(settle,50)})})();</script>
+<!--resume-fix:end-->
 </body>
 </html>

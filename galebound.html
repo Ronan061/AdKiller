@@ -1377,5 +1377,10 @@ setInterval(()=>{
 },30);
 }
 </script>
+<script>/*resume-fix: iPhone can bring the game back from the background with a stale screen size or a scroll offset, leaving a dark strip across the top; settle the page a few times as it comes back*/
+(function(){function settle(){try{if(window.scrollX||window.scrollY)window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}catch(e){}window.dispatchEvent(new Event('resize'))}
+function soon(){[0,80,300,700,1500].forEach(function(t){setTimeout(settle,t)})}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)soon()});window.addEventListener('pageshow',soon);window.addEventListener('focus',soon);window.addEventListener('orientationchange',soon);
+if(window.visualViewport)window.visualViewport.addEventListener('resize',function(){setTimeout(settle,50)})})();</script>
 </body>
 </html>
