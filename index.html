@@ -2686,51 +2686,27 @@ html::after{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-
 </style>
 <!--lanternreach:end-->
 <!--resume-fix:start (added by the Lanternreach task)-->
-<script>/*iPhone can bring Ad killer back from the background with a stale screen size or a scroll offset, which leaves a dark strip across the top of an open game; settle the page a few times as it comes back*/
+<script>/*iPhone can bring Ad killer back from the background, or turn it, with a stale screen size or a scroll offset, which left a dark bar across an open game.
+Dec 23: the open game's height follows the real window height. After a turn, if the home-screen app is still shorter than its window,
+viewport-fit is switched to auto for a moment and back, which makes iPhone redo the size (this removed the bottom bar on Ethan's phone).
+Dec 23 (later): the page now resizes only when the height really changes, and the switch runs at most twice per turn, so a turn no longer stutters.*/
 (function(){var de=document.documentElement;
 function locked(){return de.classList.contains('lr-lock')||de.classList.contains('gb-lock')}
-/*Dec 23: turning the phone could leave a dark bar at the top too: the open game's height now follows the real window height, and the viewport is re-read as the phone turns*/
-var vpm=document.querySelector('meta[name=viewport]'),vp0=vpm?vpm.content:'',vfT=0;
-/*Dec 23 (2): after re-adding the icon, iPhone can report a window height that is short of the screen after a turn, which left a dark bar at the bottom; size the open game by the tallest of the screen measures*/
-var lvp=null;function lvh(){try{if(!lvp){lvp=document.createElement('div');lvp.setAttribute('aria-hidden','true');lvp.style.cssText='position:fixed;left:0;top:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none';document.body.appendChild(lvp)}return lvp.getBoundingClientRect().height}catch(e){return 0}}
-function H(){var w=window,h=w.innerHeight,vv=w.visualViewport,c=de.clientHeight,l=lvh();if(vv&&vv.height>h)h=vv.height;if(c>h)h=c;/*the 100lvh and app-window heights were tried on Dec 23: iPhone clips the page at the window height anyway, which cut off the bottom controls, so they are only shown in the readout*/void l;return Math.round(h)}
-function settle(hard){try{if(locked()&&(window.scrollX||window.scrollY))window.scrollTo(0,0)}catch(e){}
-de.style.setProperty('--apph',H()+'px');
-/*a brief switch of viewport-fit makes iPhone redo the safe areas and the page size, then it goes straight back*/if(hard&&vpm){clearTimeout(vfT);vpm.content=vp0.replace('viewport-fit=cover','viewport-fit=auto');vfT=setTimeout(function(){vpm.content=vp0;settle()},80)}
-de.style.minHeight=(window.innerHeight+1)+'px';requestAnimationFrame(function(){de.style.minHeight=''});
-window.dispatchEvent(new Event('resize'))}
-function soon(){[0,80,300,700,1500].forEach(function(t){setTimeout(settle,t)})}
-function turn(){[0,100,250,500,800,1200,1800,2600].forEach(function(t,i){setTimeout(function(){settle(i===0||i===2||i===5)},t)})}
+var vpm=document.querySelector('meta[name=viewport]'),vp0=vpm?vpm.content:'',lastH=-1,tm=[];
+function H(){var w=window,h=w.innerHeight,vv=w.visualViewport,c=de.clientHeight;if(vv&&vv.height>h)h=vv.height;if(c>h)h=c;return Math.round(h)}
+function apply(){var h=H();if(h===lastH)return;lastH=h;de.style.setProperty('--apph',h+'px');window.dispatchEvent(new Event('resize'))}
+function settle(){try{if(locked()&&(window.scrollX||window.scrollY))window.scrollTo(0,0)}catch(e){}apply()}
+function short(){var w=window;return !!w.navigator.standalone&&w.innerWidth>w.innerHeight&&w.outerHeight-w.innerHeight>20}
+function nudge(){if(!vpm||!short())return;vpm.content=vp0.replace('viewport-fit=cover','viewport-fit=auto');setTimeout(function(){vpm.content=vp0;setTimeout(settle,60)},80)}
+function plan(times,nudges){tm.forEach(clearTimeout);tm=times.map(function(t){return setTimeout(settle,t)}).concat(nudges.map(function(t){return setTimeout(nudge,t)}))}
+function soon(){plan([0,300,1000],[])}
+function turn(){plan([0,200,600,1300],[250,1000])}
 settle();
-var lastL=window.innerWidth>window.innerHeight;window.addEventListener('resize',function(){var l=window.innerWidth>window.innerHeight;if(l!==lastL){lastL=l;turn()}else de.style.setProperty('--apph',H()+'px')});
+var lastL=window.innerWidth>window.innerHeight;window.addEventListener('resize',function(e){if(!e.isTrusted)return;var l=window.innerWidth>window.innerHeight;if(l!==lastL){lastL=l;turn()}else apply()});
 if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',turn);
-document.addEventListener('visibilitychange',function(){if(!document.hidden)soon()});window.addEventListener('pageshow',soon);window.addEventListener('focus',soon);window.addEventListener('orientationchange',turn);
-if(window.visualViewport)window.visualViewport.addEventListener('resize',function(){setTimeout(settle,50)})})();</script>
+window.addEventListener('orientationchange',turn);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)soon()});window.addEventListener('pageshow',soon);window.addEventListener('focus',soon);
+if(window.visualViewport)window.visualViewport.addEventListener('resize',function(){setTimeout(apply,50)})})();</script>
 <!--resume-fix:end-->
-<!--screen-readout:start (temporary, Lanternreach task, Dec 23: helps find the black bar after turning the phone; remove once fixed)-->
-<script>(function(){var box=null,line=null,tmr=0,until=0;
-function ins(){var e=document.getElementById('sr-probe');if(!e){e=document.createElement('div');e.id='sr-probe';e.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';document.body.appendChild(e)}var c=getComputedStyle(e);return [c.paddingTop,c.paddingRight,c.paddingBottom,c.paddingLeft].map(function(v){return parseInt(v)||0}).join('/')}
-function r(el){if(!el)return '-';var b=el.getBoundingClientRect();return Math.round(b.top)+'..'+Math.round(b.bottom)}
-function who(d,x,y){try{var e=d.elementFromPoint(x,y);if(!e)return 'none';return e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(e.className&&typeof e.className=='string'?'.'+e.className.split(' ')[0]:'')}catch(err){return '?'}}
-function txt(){var w=window,vv=w.visualViewport,v=document.querySelector('.view.on'),f=v&&v.querySelector('iframe'),L=[];
-var ios=(navigator.userAgent.match(/OS (\d+)_(\d+)/)||[]).slice(1).join('.');
-L.push('Screen info (screenshot this)');
-L.push('app: '+(navigator.standalone?'home screen':'browser')+'  iOS '+(ios||'?'));
-L.push('screen '+screen.width+'x'+screen.height+'  '+((screen.orientation&&screen.orientation.type)||w.orientation));
-L.push('window '+w.innerWidth+'x'+w.innerHeight+'  outer '+w.outerWidth+'x'+w.outerHeight);
-if(vv)L.push('visual '+Math.round(vv.width)+'x'+Math.round(vv.height)+'  top '+Math.round(vv.offsetTop)+'  zoom '+vv.scale.toFixed(2));
-L.push('used h '+getComputedStyle(document.documentElement).getPropertyValue('--apph')+'  tall h '+(function(){var e=document.createElement('div');e.style.cssText='position:fixed;top:0;height:100vh;height:100lvh;width:0;visibility:hidden';document.body.appendChild(e);var v=Math.round(e.getBoundingClientRect().height);e.remove();return v})());L.push('page h '+document.documentElement.clientHeight+'  scroll '+Math.round(w.scrollX)+','+Math.round(w.scrollY)+'  safe '+ins());
-L.push('top edge: '+who(document,w.innerWidth/2,2));
-if(v)L.push('view '+v.id+' '+r(v)+'  frame '+r(f));
-try{if(f&&f.contentWindow){var fw=f.contentWindow,fd=fw.document,c=fd.getElementById('gl');L.push('game '+fw.innerWidth+'x'+fw.innerHeight+'  canvas '+r(c)+'  top edge: '+who(fd,fw.innerWidth/2,2))}}catch(err){L.push('game ?')}
-return L.join('\n')}
-function tick(){if(Date.now()>until){if(box)box.remove(),line.remove();box=line=null;clearInterval(tmr);tmr=0;return}
-if(!box){box=document.createElement('pre');box.setAttribute('aria-hidden','true');box.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483647;margin:0;padding:10px 12px;background:rgba(0,0,0,.82);color:#fff;font:11px/1.35 ui-monospace,Menlo,monospace;border-radius:10px;pointer-events:none;white-space:pre;max-width:94vw;overflow:hidden';
-line=document.createElement('div');line.setAttribute('aria-hidden','true');line.style.cssText='position:fixed;left:0;right:0;top:0;height:4px;background:#ff2d55;z-index:2147483647;pointer-events:none';document.body.appendChild(box);document.body.appendChild(line)}
-box.textContent=txt()}
-function show(){until=Date.now()+15000;if(!tmr)tmr=setInterval(tick,400);setTimeout(tick,600)}
-var lastL=innerWidth>innerHeight;addEventListener('resize',function(){var l=innerWidth>innerHeight;if(l!==lastL){lastL=l;show()}});
-addEventListener('orientationchange',show);window.adkScreenInfo=show})();</script>
-<!--screen-readout:end-->
 </body>
 </html>
