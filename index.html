@@ -2671,7 +2671,7 @@ html.gb-lock body{position:fixed;left:0;right:0;width:100%}
 <!--lanternreach:start (added by the Lanternreach task; re-apply with lanternreach/patch_adkiller.py after any rebuild)-->
 <style>
 #v-lantern.view{background:#0d140c;overflow:hidden;overscroll-behavior:none;touch-action:none}
-#v-lantern.view{bottom:auto;height:var(--apph,100%)}
+#v-lantern.view,#v-storm.view{bottom:auto;height:var(--apph,100%)}
 #v-lantern .lr-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#0d140c;touch-action:none}
 html.lr-lock,html.lr-lock body{overflow:hidden;overscroll-behavior:none;touch-action:none}
 html.lr-lock body{position:fixed;left:0;right:0;width:100%}
@@ -2691,15 +2691,18 @@ html::after{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-
 function locked(){return de.classList.contains('lr-lock')||de.classList.contains('gb-lock')}
 /*Dec 23: turning the phone could leave a dark bar at the top too: the open game's height now follows the real window height, and the viewport is re-read as the phone turns*/
 var vpm=document.querySelector('meta[name=viewport]'),vp0=vpm?vpm.content:'',flip=false;
+/*Dec 23 (2): after re-adding the icon, iPhone can report a window height that is short of the screen after a turn, which left a dark bar at the bottom; size the open game by the tallest of the screen measures*/
+var lvp=null;function lvh(){try{if(!lvp){lvp=document.createElement('div');lvp.setAttribute('aria-hidden','true');lvp.style.cssText='position:fixed;left:0;top:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none';document.body.appendChild(lvp)}return lvp.getBoundingClientRect().height}catch(e){return 0}}
+function H(){var w=window,h=w.innerHeight,vv=w.visualViewport,c=de.clientHeight,l=lvh();if(vv&&vv.height>h)h=vv.height;if(c>h)h=c;if(l>h&&l-h<220)h=l;if(w.navigator.standalone&&w.outerHeight>h&&w.outerHeight-h<220)h=w.outerHeight;return Math.round(h)}
 function settle(hard){try{if(locked()&&(window.scrollX||window.scrollY))window.scrollTo(0,0)}catch(e){}
-de.style.setProperty('--apph',window.innerHeight+'px');
+de.style.setProperty('--apph',H()+'px');
 if(hard&&vpm){flip=!flip;vpm.content=flip?vp0.replace('initial-scale=1','initial-scale=1.0'):vp0}
 de.style.minHeight=(window.innerHeight+1)+'px';requestAnimationFrame(function(){de.style.minHeight=''});
 window.dispatchEvent(new Event('resize'))}
 function soon(){[0,80,300,700,1500].forEach(function(t){setTimeout(settle,t)})}
 function turn(){[0,100,250,500,800,1200,1800,2600].forEach(function(t,i){setTimeout(function(){settle(i<3)},t)})}
 settle();
-var lastL=window.innerWidth>window.innerHeight;window.addEventListener('resize',function(){var l=window.innerWidth>window.innerHeight;if(l!==lastL){lastL=l;turn()}else de.style.setProperty('--apph',window.innerHeight+'px')});
+var lastL=window.innerWidth>window.innerHeight;window.addEventListener('resize',function(){var l=window.innerWidth>window.innerHeight;if(l!==lastL){lastL=l;turn()}else de.style.setProperty('--apph',H()+'px')});
 if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',turn);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)soon()});window.addEventListener('pageshow',soon);window.addEventListener('focus',soon);window.addEventListener('orientationchange',turn);
 if(window.visualViewport)window.visualViewport.addEventListener('resize',function(){setTimeout(settle,50)})})();</script>
@@ -2716,7 +2719,7 @@ L.push('app: '+(navigator.standalone?'home screen':'browser')+'  iOS '+(ios||'?'
 L.push('screen '+screen.width+'x'+screen.height+'  '+((screen.orientation&&screen.orientation.type)||w.orientation));
 L.push('window '+w.innerWidth+'x'+w.innerHeight+'  outer '+w.outerWidth+'x'+w.outerHeight);
 if(vv)L.push('visual '+Math.round(vv.width)+'x'+Math.round(vv.height)+'  top '+Math.round(vv.offsetTop)+'  zoom '+vv.scale.toFixed(2));
-L.push('page h '+document.documentElement.clientHeight+'  scroll '+Math.round(w.scrollX)+','+Math.round(w.scrollY)+'  safe '+ins());
+L.push('used h '+getComputedStyle(document.documentElement).getPropertyValue('--apph')+'  tall h '+(function(){var e=document.createElement('div');e.style.cssText='position:fixed;top:0;height:100vh;height:100lvh;width:0;visibility:hidden';document.body.appendChild(e);var v=Math.round(e.getBoundingClientRect().height);e.remove();return v})());L.push('page h '+document.documentElement.clientHeight+'  scroll '+Math.round(w.scrollX)+','+Math.round(w.scrollY)+'  safe '+ins());
 L.push('top edge: '+who(document,w.innerWidth/2,2));
 if(v)L.push('view '+v.id+' '+r(v)+'  frame '+r(f));
 try{if(f&&f.contentWindow){var fw=f.contentWindow,fd=fw.document,c=fd.getElementById('gl');L.push('game '+fw.innerWidth+'x'+fw.innerHeight+'  canvas '+r(c)+'  top edge: '+who(fd,fw.innerWidth/2,2))}}catch(err){L.push('game ?')}
