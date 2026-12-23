@@ -2690,17 +2690,17 @@ html::after{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-
 (function(){var de=document.documentElement;
 function locked(){return de.classList.contains('lr-lock')||de.classList.contains('gb-lock')}
 /*Dec 23: turning the phone could leave a dark bar at the top too: the open game's height now follows the real window height, and the viewport is re-read as the phone turns*/
-var vpm=document.querySelector('meta[name=viewport]'),vp0=vpm?vpm.content:'',flip=false;
+var vpm=document.querySelector('meta[name=viewport]'),vp0=vpm?vpm.content:'',vfT=0;
 /*Dec 23 (2): after re-adding the icon, iPhone can report a window height that is short of the screen after a turn, which left a dark bar at the bottom; size the open game by the tallest of the screen measures*/
 var lvp=null;function lvh(){try{if(!lvp){lvp=document.createElement('div');lvp.setAttribute('aria-hidden','true');lvp.style.cssText='position:fixed;left:0;top:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none';document.body.appendChild(lvp)}return lvp.getBoundingClientRect().height}catch(e){return 0}}
-function H(){var w=window,h=w.innerHeight,vv=w.visualViewport,c=de.clientHeight,l=lvh();if(vv&&vv.height>h)h=vv.height;if(c>h)h=c;if(l>h&&l-h<220)h=l;if(w.navigator.standalone&&w.outerHeight>h&&w.outerHeight-h<220)h=w.outerHeight;return Math.round(h)}
+function H(){var w=window,h=w.innerHeight,vv=w.visualViewport,c=de.clientHeight,l=lvh();if(vv&&vv.height>h)h=vv.height;if(c>h)h=c;/*the 100lvh and app-window heights were tried on Dec 23: iPhone clips the page at the window height anyway, which cut off the bottom controls, so they are only shown in the readout*/void l;return Math.round(h)}
 function settle(hard){try{if(locked()&&(window.scrollX||window.scrollY))window.scrollTo(0,0)}catch(e){}
 de.style.setProperty('--apph',H()+'px');
-if(hard&&vpm){flip=!flip;vpm.content=flip?vp0.replace('initial-scale=1','initial-scale=1.0'):vp0}
+/*a brief switch of viewport-fit makes iPhone redo the safe areas and the page size, then it goes straight back*/if(hard&&vpm){clearTimeout(vfT);vpm.content=vp0.replace('viewport-fit=cover','viewport-fit=auto');vfT=setTimeout(function(){vpm.content=vp0;settle()},80)}
 de.style.minHeight=(window.innerHeight+1)+'px';requestAnimationFrame(function(){de.style.minHeight=''});
 window.dispatchEvent(new Event('resize'))}
 function soon(){[0,80,300,700,1500].forEach(function(t){setTimeout(settle,t)})}
-function turn(){[0,100,250,500,800,1200,1800,2600].forEach(function(t,i){setTimeout(function(){settle(i<3)},t)})}
+function turn(){[0,100,250,500,800,1200,1800,2600].forEach(function(t,i){setTimeout(function(){settle(i===0||i===2||i===5)},t)})}
 settle();
 var lastL=window.innerWidth>window.innerHeight;window.addEventListener('resize',function(){var l=window.innerWidth>window.innerHeight;if(l!==lastL){lastL=l;turn()}else de.style.setProperty('--apph',H()+'px')});
 if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',turn);
