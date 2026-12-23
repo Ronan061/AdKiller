@@ -2704,5 +2704,30 @@ if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.ad
 document.addEventListener('visibilitychange',function(){if(!document.hidden)soon()});window.addEventListener('pageshow',soon);window.addEventListener('focus',soon);window.addEventListener('orientationchange',turn);
 if(window.visualViewport)window.visualViewport.addEventListener('resize',function(){setTimeout(settle,50)})})();</script>
 <!--resume-fix:end-->
+<!--screen-readout:start (temporary, Lanternreach task, Dec 23: helps find the black bar after turning the phone; remove once fixed)-->
+<script>(function(){var box=null,line=null,tmr=0,until=0;
+function ins(){var e=document.getElementById('sr-probe');if(!e){e=document.createElement('div');e.id='sr-probe';e.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';document.body.appendChild(e)}var c=getComputedStyle(e);return [c.paddingTop,c.paddingRight,c.paddingBottom,c.paddingLeft].map(function(v){return parseInt(v)||0}).join('/')}
+function r(el){if(!el)return '-';var b=el.getBoundingClientRect();return Math.round(b.top)+'..'+Math.round(b.bottom)}
+function who(d,x,y){try{var e=d.elementFromPoint(x,y);if(!e)return 'none';return e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(e.className&&typeof e.className=='string'?'.'+e.className.split(' ')[0]:'')}catch(err){return '?'}}
+function txt(){var w=window,vv=w.visualViewport,v=document.querySelector('.view.on'),f=v&&v.querySelector('iframe'),L=[];
+var ios=(navigator.userAgent.match(/OS (\d+)_(\d+)/)||[]).slice(1).join('.');
+L.push('Screen info (screenshot this)');
+L.push('app: '+(navigator.standalone?'home screen':'browser')+'  iOS '+(ios||'?'));
+L.push('screen '+screen.width+'x'+screen.height+'  '+((screen.orientation&&screen.orientation.type)||w.orientation));
+L.push('window '+w.innerWidth+'x'+w.innerHeight+'  outer '+w.outerWidth+'x'+w.outerHeight);
+if(vv)L.push('visual '+Math.round(vv.width)+'x'+Math.round(vv.height)+'  top '+Math.round(vv.offsetTop)+'  zoom '+vv.scale.toFixed(2));
+L.push('page h '+document.documentElement.clientHeight+'  scroll '+Math.round(w.scrollX)+','+Math.round(w.scrollY)+'  safe '+ins());
+L.push('top edge: '+who(document,w.innerWidth/2,2));
+if(v)L.push('view '+v.id+' '+r(v)+'  frame '+r(f));
+try{if(f&&f.contentWindow){var fw=f.contentWindow,fd=fw.document,c=fd.getElementById('gl');L.push('game '+fw.innerWidth+'x'+fw.innerHeight+'  canvas '+r(c)+'  top edge: '+who(fd,fw.innerWidth/2,2))}}catch(err){L.push('game ?')}
+return L.join('\n')}
+function tick(){if(Date.now()>until){if(box)box.remove(),line.remove();box=line=null;clearInterval(tmr);tmr=0;return}
+if(!box){box=document.createElement('pre');box.setAttribute('aria-hidden','true');box.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483647;margin:0;padding:10px 12px;background:rgba(0,0,0,.82);color:#fff;font:11px/1.35 ui-monospace,Menlo,monospace;border-radius:10px;pointer-events:none;white-space:pre;max-width:94vw;overflow:hidden';
+line=document.createElement('div');line.setAttribute('aria-hidden','true');line.style.cssText='position:fixed;left:0;right:0;top:0;height:4px;background:#ff2d55;z-index:2147483647;pointer-events:none';document.body.appendChild(box);document.body.appendChild(line)}
+box.textContent=txt()}
+function show(){until=Date.now()+15000;if(!tmr)tmr=setInterval(tick,400);setTimeout(tick,600)}
+var lastL=innerWidth>innerHeight;addEventListener('resize',function(){var l=innerWidth>innerHeight;if(l!==lastL){lastL=l;show()}});
+addEventListener('orientationchange',show);window.adkScreenInfo=show})();</script>
+<!--screen-readout:end-->
 </body>
 </html>
