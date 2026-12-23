@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Ad killer">
 <style>
 /* VOICE: calm and familiar, like a phone's own app store; no clutter, no ads.
@@ -2678,6 +2678,11 @@ html.lr-lock body{position:fixed;left:0;right:0;width:100%}
 #v-lantern .lr-back{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .feature.flant{background:linear-gradient(165deg,#13260f,#2f5a26 55%,#c9902f);box-shadow:0 10px 30px rgba(47,90,38,.35)}
 .feature.flant .open{color:#2f5a26}
+/* Dec 23: Ad killer now draws under the iPhone status bar (black-translucent), so turning to landscape leaves no black band where the status bar was.
+   Games in a frame start below the status bar in portrait (the strip shows the game's dark colour); in landscape the inset is 0 and they fill the screen.
+   A soft shade behind the status bar keeps the white clock and battery readable on the light pages. */
+#v-lantern .lr-frame,#v-storm .gb-frame{top:env(safe-area-inset-top,0px);height:calc(100% - env(safe-area-inset-top,0px))}
+html::after{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);z-index:2147483000;pointer-events:none;background:linear-gradient(light-dark(rgba(0,0,0,.5),rgba(0,0,0,0)),light-dark(rgba(0,0,0,.3),rgba(0,0,0,0)) 70%,rgba(0,0,0,0))}
 </style>
 <!--lanternreach:end-->
 <!--resume-fix:start (added by the Lanternreach task)-->
