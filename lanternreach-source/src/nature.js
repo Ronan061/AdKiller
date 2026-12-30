@@ -128,6 +128,28 @@ function frosted(seed) { // the same shrub in winter: a dark heart under boughs 
   const S = new Shape(seed), n = 9; for (let k = 0; k < 2; k++) for (let i = 0; i < n - k * 4; i++) { const a = ((i + S.u(-0.2, 0.2)) / (n - k * 4)) * 6.283 + k * 0.4, l = S.u(0.75, 1.0) * (1 - k * 0.35), y = 0.3 + k * 0.3, d = [Math.cos(a), 0, Math.sin(a)], sd = [-d[2], 0, d[0]], green = i % 4 === 1, w = l * 0.52, pic = green ? 'pineG' : 'pineS';
     const [b, q, c, r] = [[0.02, 0], [0.88, -1], [1.05, 0], [0.88, 1]].map(([f, s]) => S.v([d[0] * f * l + sd[0] * s * w, y + 0.3 * Math.sin(f * 2.6) - 0.24 * f - Math.abs(s) * 0.12, d[2] * f * l + sd[2] * s * w], unit([d[0] * 0.5 * f, 0.8, d[2] * 0.5 * f]), uvAt(pic, 0.5 + s * 0.46, clamp(f / 1.05)), green ? [0.16, 0.27, 0.19].map((e) => e * (0.5 + f)) : mix(0.34, 0.8, f), 1, 0.12 * f)); S.i.push(b, c, q, b, r, c); } return S.geo();
 }
+// four plants after the Unreal version's models: agave, yucca, sage and wild rose
+function blade(S, b, d, l, w, bend, base, tip, far) { // a sword leaf from b along d, folded down its middle
+  const sd = unit(cross(d, [0, 1, 0.01])), up = unit(cross(sd, d)), uv = uvAt('white', 0.5, 0.5), at = (f, s) => add(add(add(b, d, l * f), [0, -bend * f * f, 0]), sd, s * w * (f < 0.3 ? 0.72 : 1)).map((e, i) => e + (s ? up[i] * w * 0.35 : 0)), col = (f, s) => [0, 1, 2].map((i) => mix(base[i], tip[i], f) * (s ? 1.12 : 0.8)), v = (f, s) => S.v(at(f, s), unit(add(add(up, sd, s * 0.45), [0, 1, 0], 0.5)), uv, col(f, s), 0, f * 0.05), T = S.v(at(1, 0), unit(add(up, [0, 1, 0], 0.5)), uv, tip, 0, 0.05);
+  if (far) { const a = v(0.1, -1), c = v(0.1, 1); S.i.push(a, c, T); return; }
+  const A = [-1, 0, 1].map((s) => v(0, s)), B = [-1, 0, 1].map((s) => v(0.45, s)); for (const q of [0, 1]) { S.quad(A[q], A[q + 1], B[q + 1], B[q]); S.i.push(B[q], B[q + 1], T); }
+}
+function agave(lod) {
+  const S = new Shape(12), n = lod ? 15 : 30; for (let i = 0; i < n; i++) { const k = i / (n - 1), a = i * 2.4, e = mix(-0.02, 1.35, Math.pow(k, 0.8)) + S.u(-0.06, 0.06), old = k < 0.13, l = mix(1.05, 0.85, k) * S.u(0.9, 1.08); blade(S, [Math.cos(a) * 0.09, 0.14 + k * 0.1, Math.sin(a) * 0.09], [Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)], l, lod ? 0.15 : 0.105, old ? 0.2 : 0.12 * (1 - k), old ? [0.42, 0.26, 0.12] : [0.06, 0.11, 0.06], old ? [0.5, 0.32, 0.14] : [0.17, 0.27, 0.15], lod); } return Object.assign(S.geo(), { name: 'agave' });
+}
+function yucca(lod) {
+  const S = new Shape(14); S.tube([[0, -0.2, 0], [0.03, 0.7, 0], [0.08, 1.55, 0.02]], [0.27, 0.2, 0.17], lod ? 5 : 8, 'oak', [1.5, 1.25, 1.0], { flare: 0 }); const n = lod ? 18 : 44, m = lod ? 7 : 20;
+  for (let i = 0; i < m; i++) { const a = i * 2.4, y = mix(0.5, 1.5, i / (m - 1)); blade(S, [Math.cos(a) * 0.17 + 0.05, y, Math.sin(a) * 0.17], unit([Math.cos(a) * 0.42, -1, Math.sin(a) * 0.42]), S.u(0.42, 0.6), 0.055, 0, [0.2, 0.13, 0.06], [0.34, 0.23, 0.11], lod); }
+  for (let i = 0; i < n; i++) { const k = i / (n - 1), a = i * 2.4, e = mix(-0.45, 1.4, Math.pow(k, 0.85)) + S.u(-0.08, 0.08); blade(S, [0.08 + Math.cos(a) * 0.08, 1.5 + k * 0.1, 0.02 + Math.sin(a) * 0.08], [Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)], S.u(0.85, 1.05), lod ? 0.085 : 0.055, 0.1, [0.05, 0.1, 0.05], [0.19, 0.3, 0.14], lod); } return Object.assign(S.geo(), { name: 'yucca' });
+}
+function sage(lod) { // silvery twigs in a fan; the colour comes from its place
+  const S = new Shape(16), n = lod ? 7 : 15; for (let i = 0; i < n; i++) { const a = i * 2.4, k = (i + 0.5) / n, o = 0.85 * Math.sqrt(k), h = mix(0.95, 0.55, k) * S.u(0.85, 1.1), d = unit([Math.cos(a) * o, h, Math.sin(a) * o]), l = 0.42 * h + 0.12, w = lod ? 0.34 : 0.24, sd = unit(cross(d, [Math.sin(a * 3), 0.1, Math.cos(a * 3)])); S.card([d[0] * (l + 0.02), d[1] * l, d[2] * (l + 0.02)], sd.map((e) => e * w), d.map((e) => e * l), i % 2 ? 'birch' : 'oakA', (p) => unit([p[0], 0.9, p[2]]), (p) => mix(0.4, 1.05, clamp(p[1] / 0.8)), { sway: 0.08 });
+    if (!lod && i % 3 === 0) S.tube([[0, -0.05, 0], [d[0] * 0.3, 0.2, d[2] * 0.3], [d[0] * l * 1.6, d[1] * l * 1.5, d[2] * l * 1.6]], [0.035, 0.025, 0.01], 3, 'oak', 1.2); } return Object.assign(S.geo(), { name: 'sage' });
+}
+function rose(lod) { // the round shrub with pale pink blooms on it
+  const S = new Shape(1), C = [[0, 0.6, 0, 0.66], [0.52, 0.44, 0.2, 0.5], [-0.44, 0.42, -0.25, 0.48], [0.05, 0.42, -0.52, 0.42]]; crown(S, C, [0, 0.35, 0], { pics: ['oakA', 'birch'], per: 17, size: 0.72, dark: 0.4, sway: 0.15, lift: 0.4 });
+  const n = lod ? 9 : 20; for (let i = 0; i < n; i++) { const c = C[i % 4], a = i * 2.4, e = S.u(0.05, 1.2), o = [Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)], s = lod ? 0.13 : S.u(0.075, 0.115), p = add(c.slice(0, 3), o, c[3] * 1.12), x = unit(cross([0.1, 1, 0], o)), y = cross(o, x), g = S.u(0.75, 1); S.card(p, x.map((q) => q * s), y.map((q) => q * s), i % 2 ? 'fl0' : 'fl1', () => unit(add(o, [0, 1, 0], 0.6)), [1.5, 1.02 * g, 1.16 * g], { tint: 0, sway: 0.15 }); } return Object.assign(S.geo(), { name: 'rose' });
+}
 function fern(seed) { const S = new Shape(seed); for (let i = 0; i < 4; i++) { const a = i * 0.785 + S.u(-0.2, 0.2), s = S.u(0.55, 0.75); S.card([Math.cos(a) * 0.05, s * 0.52, Math.sin(a) * 0.05], [Math.cos(a) * s * 1.35, 0, Math.sin(a) * s * 1.35], [-Math.sin(a) * 0.25 * s, s * 0.62, Math.cos(a) * 0.25 * s], 'fern', (p) => unit([p[0] * 0.5, 1, p[2] * 0.5]), (p) => mix(0.36, 0.74, clamp(p[1] / 0.8)), { sway: 0.1 }); } return S.geo(); }
 const GREY = [9.5, 13.5, 20]; // evens out the brown of the bark, so a dead tree can take any colour
 function dead(seed, lod) {
@@ -406,13 +428,14 @@ export function dressNature(I, { hAt, groundColor, collide, bare, region, sunDir
   split(I.palms, [[0, 1, 2].map((l) => palm(3, l))]); pair(I.palms, I.palmTrunks);
   for (const n of ['bushes', 'reeds', 'flowers']) if (I[n]) I[n].list = I[n].list.filter((it) => { if (!cold(it)) return true; // on the snow: shrubs under a white load, here and there a pale bloom, and no reeds
     it[6] = n === 'bushes' ? 0xb9c4bd : 0xdfe9ff; return spot(it) < (n === 'bushes' ? 0.7 : n === 'reeds' ? -1 : 0.3); });
-  split(I.bushes, [[bush(1), bush(1)], [frosted(1), frosted(1)]], (it) => (cold(it) ? 1 : 0), leaves, 1.5); split(I.deads, [[dead(2, 0), dead(2, 1)], [dead(9, 0), dead(9, 1)]], (it) => (spot(it) < 0.5 ? 0 : 1), leaves, 1.5);
+  const SAND = [0x9a8a58, 0x8a7a4a, 0xa89a62], arid = (it) => region(it[0], it[2]) === 'desert';
+  split(I.bushes, [[bush(1), bush(1)], [frosted(1), frosted(1)], [agave(0), agave(1)], [sage(0), sage(1)], [rose(0), rose(1)]], (it) => { if (cold(it)) return 1; if (arid(it) && SAND.includes(it[6])) { if (spot(it) < 0.45) return 2; it[6] = 0xaab39a; return 3; } return region(it[0], it[2]) === 'vale' && spot(it) < 0.22 ? 4 : 0; }, leaves, 1.5); split(I.deads, [[dead(2, 0), dead(2, 1)], [dead(9, 0), dead(9, 1)]], (it) => (spot(it) < 0.5 ? 0 : 1), leaves, 1.5);
   I.crops.cell = I.crops.cell || 48; // the farm's rows used to be drawn from everywhere in the world
   split(I.reeds, [[reeds(1), reeds(1)]], null, leaves, 1.5); split(I.thorns, [[brambles(3)]]); split(I.flowers, [[flowers(1, false)], [flowers(2, true)]], (it) => (it[6] === 0xb08cff || it[6] === 0xc0a0e0 || it[6] === 0xffffff && spot(it) < 0.4 ? 1 : 0), meadow, 1.8); split(I.crops, [[crop(1)]], null, meadow);
   I.tufts.list = I.tufts.list.filter((it) => { if (region(it[0], it[2]) !== 'ridge') return true; it[6] = 0xb9c6d2; it[4] *= 0.8; it[5] *= 0.7; return spot(it) < 0.3; }); // on the snow: few, low and frosted
   I.tufts.far = 56; split(I.tufts, [[tallGrass(1)], [fern(2)]], (it) => { const r = region(it[0], it[2]); return (r === 'swamp' || r === 'vale') && spot(it) < 0.22 ? 1 : 0; }, tall);
   split(I.caps, [[cap(0), cap(1), cap(2)]], null, glow, 1.5); split(I.stems, [[stem(0), stem(1)]], null, leaves, 1.5); split(I.crystals, [[crystal(1)]], null, glow);
-  split(I.cacti, [[cactus(0), cactus(1)]]); split(I.barrels, [[barrel()]]);
+  split(I.cacti, [[cactus(0), cactus(1)]]); split(I.barrels, [[barrel()], [yucca(0), yucca(1)]], (it) => { if (spot(it) >= 0.4) return 0; it[4] *= 1.4; it[5] *= 1.4; return 1; }); // a yucca's trunk stands inside the circle a barrel cactus had
   const twice = (g) => [g, g], st = [false, true].flatMap((s) => [stone(3, s), stone(17, s), stone(29, s), stone(5, s, { tall: true }), stone(8, s, { flat: true })]).map(twice); // near and far are the same shape, but only the near ones throw a shadow
   split(I.rocks, st, (it) => { const k = it[5] / it[4]; return (k > 1.7 ? 3 : k < 0.4 ? 4 : Math.floor(spot(it) * 2.999)) + (Math.max(it[4], it[5]) < 1.1 ? 5 : 0); }, rock, 1.75);
   for (const it of I.pines.list) if (cold(it)) it[6] = 0xb9c4bd; // snow on the boughs stays white
