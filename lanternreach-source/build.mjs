@@ -24,7 +24,9 @@ const sunJs = (await esbuild.build({ entryPoints: ['src/sunspan-art.js'], bundle
 const SUN_FILE = 'lanternreach-sunspan.js?v=' + crypto.createHash('sha1').update(sunJs).digest('hex').slice(0, 10);
 // Dec 30: the sounds, in a file of their own, fetched once the game has started. src/sound-pack.json is made by work/sounds/pack.mjs
 const soundJs = 'window.__LRV=' + fs.readFileSync('src/sound-pack.json', 'utf8') + ';', SOUND_FILE = 'lanternreach-sounds.js?v=' + crypto.createHash('sha1').update(soundJs).digest('hex').slice(0, 10);
-const r = await esbuild.build({ define: { __SOUND_FILE__: JSON.stringify(SOUND_FILE), __FROST_FILE__: JSON.stringify(FROST_FILE), __SUN_FILE__: JSON.stringify(SUN_FILE) }, entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'iife', target, write: false, legalComments: 'none', plugins: ASSETS.length ? [fromAssets] : [] });
+// Dec 30: the cliffs, also fetched once the game is on its way. src/crag-pack.json is made by work/blender/crags-pack.mjs
+const cragJs = 'window.__LRC=' + fs.readFileSync('src/crag-pack.json', 'utf8') + ';', CRAG_FILE = 'lanternreach-crags.js?v=' + crypto.createHash('sha1').update(cragJs).digest('hex').slice(0, 10);
+const r = await esbuild.build({ define: { __CRAG_FILE__: JSON.stringify(CRAG_FILE), __SOUND_FILE__: JSON.stringify(SOUND_FILE), __FROST_FILE__: JSON.stringify(FROST_FILE), __SUN_FILE__: JSON.stringify(SUN_FILE) }, entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'iife', target, write: false, legalComments: 'none', plugins: ASSETS.length ? [fromAssets] : [] });
 const js = r.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 const page = fs.readFileSync('src/page.html', 'utf8');
 const v = crypto.createHash('sha1').update(assetsJs).digest('hex').slice(0, 10);
@@ -35,4 +37,4 @@ fs.writeFileSync('dist/lanternreach.html', out);
 if (ASSETS.length) fs.writeFileSync('dist/lanternreach-assets.js', assetsJs);
 fs.writeFileSync('dist/lanternreach-frostwatch.js', frostJs); console.log('frostwatch', (frostJs.length / 1024).toFixed(0) + ' KB');
 fs.writeFileSync('dist/lanternreach-sunspan.js', sunJs); console.log('sunspan', (sunJs.length / 1024).toFixed(0) + ' KB');
-fs.writeFileSync('dist/lanternreach-sounds.js', soundJs); console.log('sounds', (soundJs.length / 1024).toFixed(0) + ' KB'); console.log('built', (out.length / 1024).toFixed(0) + ' KB', 'js', (js.length / 1024).toFixed(0) + ' KB', ASSETS.length ? 'assets ' + (assetsJs.length / 1024).toFixed(0) + ' KB' : '');
+fs.writeFileSync('dist/lanternreach-crags.js', cragJs); fs.writeFileSync('dist/lanternreach-sounds.js', soundJs); console.log('sounds', (soundJs.length / 1024).toFixed(0) + ' KB'); console.log('built', (out.length / 1024).toFixed(0) + ' KB', 'js', (js.length / 1024).toFixed(0) + ' KB', ASSETS.length ? 'assets ' + (assetsJs.length / 1024).toFixed(0) + ' KB' : '');

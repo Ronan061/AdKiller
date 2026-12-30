@@ -389,7 +389,7 @@ let WARPING = false;
 const dz = o => { const [x, z] = U(o.x, o.z); return Object.assign({}, o, { x, z }); };
 const cpush = (...os) => { for (const o of os) { const [x, z] = W(o.x, o.z); o.x = x; o.z = z; colliders.push(o); } };
 const opush = (...os) => { for (const o of os) { const [x, z] = W(o.x, o.z); o.x = x; o.z = z; occl.push(o); } };
-class Inst {
+export class Inst {
   constructor(scene, geo, mat, cell, cast = false, far = 176) { this.far = far; this.geo = geo; this.mat = mat; this.cell = cell; this.list = []; this.scene = scene; this.map = null; this.cast = cast; }
   add(x, y, z, ry, s, sy, color) { if (WARPING) [x, z] = W(x, z); this.list.push([x, y, z, ry, s, sy ?? s, color]); }
   at(i) { return this.map ? this.map[i] : [this.mesh, i]; }

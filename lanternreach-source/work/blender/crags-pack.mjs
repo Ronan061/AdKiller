@@ -1,0 +1,4 @@
+// out/crags.json and the two sheets into src/crag-pack.json (and the footprints into src/crag-feet.js): node work/blender/crags-pack.mjs, from the project folder
+import fs from 'fs'; const D = 'work/blender/out/', j = JSON.parse(fs.readFileSync(D + 'crags.json')); if (j.error) throw new Error(j.error); console.log(JSON.stringify(j.info));
+const b = (A, a, k = 1) => Buffer.from(new A(a.map(v => Math.round(v * k))).buffer).toString('base64'), pack = g => ({ p: b(Int16Array, g.p, 1000), n: b(Int8Array, g.n, 127), u: b(Uint16Array, g.u, 65535), i: b(Uint16Array, g.i) }), url = n => 'data:image/webp;base64,' + fs.readFileSync(D + `crag_${n}.webp`).toString('base64');
+const out = JSON.stringify({ N: url('N'), C: url('C'), g: j.crags.map(c => [pack(c.near), pack(c.far)]), f: j.crags.map(c => c.feet) }); fs.writeFileSync('src/crag-pack.json', out); console.log(Math.round(out.length / 1024), 'KB');
