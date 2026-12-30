@@ -2,7 +2,7 @@
 import bpy, sys, os, json, math
 from mathutils import Vector
 src, out, n = sys.argv[sys.argv.index('--') + 1:][:3]; bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; bpy.ops.import_scene.fbx(filepath=f'{src}/SM_House_Cottage_{n}.fbx')
-o = [x for x in bpy.data.objects if x.type == 'MESH' and not x.name.startswith('UCX')][0]; col = {'Plaster': (.62, .56, .45), 'Timber': (.16, .08, .04), 'Stone': (.3, .28, .26), 'Roof': (.22, .13, .1), 'Glass': (.9, .6, .2), 'Iron': (.04, .04, .05), 'Leafy': (.1, .25, .04), 'Snow': (.85, .88, .95)}
+o = [x for x in bpy.data.objects if x.type == 'MESH' and not x.name.startswith('UCX')][0]; col = {'Plaster': (.62, .56, .45), 'Timber': (.16, .08, .04), 'Stone': (.3, .28, .26), 'Roof': (.22, .13, .1), 'Glass': (.9, .6, .2), 'Iron': (.04, .04, .05), 'Leafy': (.1, .25, .04), 'Snow': (.85, .88, .95), 'Adobe': (.7, .52, .34), 'Paint': (.12, .4, .42)}
 for m in o.data.materials:
     m.use_nodes = True; p = m.node_tree.nodes.get('Principled BSDF'); k = m.name.split('.')[0]
     if p and k in col: p.inputs['Base Color'].default_value = (*col[k], 1); p.inputs['Roughness'].default_value = .9
