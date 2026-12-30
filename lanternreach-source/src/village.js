@@ -18,7 +18,7 @@ export const HOLLOWMERE = [
   { design: 'gable', roof: 0x8f4f3f, shut: 0x8a9a5a, size: 1.0, H: 1.2 },
   { design: 'inn', roof: 0x55708c, shut: 0x9c5a42, size: 1.12, H: 1.32 },
   { design: 'dormer', roof: 0x5f7790, shut: 0x5d7d92, size: 1.0, H: 1.2 },
-  { design: 'thatch', roof: 0xffffff, shut: 0x9a6048, size: 1.04, H: 1.2 },
+  { design: 'porch', roof: 0x8f4f3f, shut: 0x9a6048, size: 1.0, H: 1.2 },
 ];
 
 /* ---------- pictures and packed models ---------- */
@@ -67,7 +67,7 @@ export function buildHollowmere(parent, spots, ground) {
       } out.i.push(j);
     }
     // a plain block with a pitched top casts the shadow: far cheaper than every shingle
-    const S = { low: [3.0, 2.4, 2.62, 5.6, 3.35, 3.0], gable: [3.0, 2.5, 4.1, 6.9, 3.5, 3.1], inn: [3.0, 2.5, 4.1, 6.9, 3.5, 3.1], thatch: [3.0, 2.4, 2.6, 5.95, 3.5, 2.95], dormer: [3.72, 2.58, 2.4, 6.1, 4.1, 3.2] }[H.design], C = { low: [1.55, -0.75, 6.8], gable: [-3.26, -0.35, 7.8], inn: [-3.26, -0.35, 7.8], thatch: [-3.29, 0, 7.0], dormer: [-4.05, 0, 7.0] }[H.design];
+    const S = { low: [3.0, 2.4, 2.62, 5.6, 3.35, 3.0], gable: [3.0, 2.5, 4.1, 6.9, 3.5, 3.1], inn: [3.0, 2.5, 4.1, 6.9, 3.5, 3.1], thatch: [3.0, 2.4, 2.6, 5.95, 3.5, 2.95], dormer: [3.72, 2.58, 2.4, 6.1, 4.1, 3.2], porch: [3.62, 2.1, 2.5, 5.9, 4.05, 3.2] }[H.design], C = { low: [1.55, -0.75, 6.8], gable: [-3.26, -0.35, 7.8], inn: [-3.26, -0.35, 7.8], thatch: [-3.29, 0, 7.0], dormer: [-4.05, 0, 7.0], porch: [-3.95, 0, 7.0] }[H.design];
     const add = (P, F) => { const o = shade.p.length / 3; P.forEach(([a, b, c]) => shade.p.push(x + a * ca + c * sa, y + b * H.size, z - a * sa + c * ca)); F.forEach((f) => shade.i.push(...f.map((e) => e + o))); };
     const [wx, wz, wy, ry, rx, rz] = S, box = (x0, x1, z0, z1, y0, y1) => add([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], [[0, 5, 1], [0, 4, 5], [1, 6, 2], [1, 5, 6], [2, 7, 3], [2, 6, 7], [3, 4, 0], [3, 7, 4], [4, 6, 5], [4, 7, 6]]);
     box(-wx + 0.1, wx - 0.1, -wz + 0.1, wz - 0.1, -0.5, wy + 0.4); box(C[0] - 0.36, C[0] + 0.36, C[1] - 0.36, C[1] + 0.36, 1, C[2]);

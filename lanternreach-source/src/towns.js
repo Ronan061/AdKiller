@@ -15,7 +15,7 @@ const STYLE = {
   north: { big: 'hall', kinds: ['log', 'dormerSnow', 'logTall'], roofs: [0x59636c, 0x6b5a4c, 0x4e5f58], shut: 0x9a4a3c },
   marsh: { big: 'stiltHall', kinds: ['stilt', 'dormerMarsh', 'reed'], roofs: [0x6a7058, 0x5e6250, 0x71694f], shut: 0x5d7d72 },
   desert: { big: 'clayTall', kinds: ['clay', 'clayDome', 'clay', 'clayTall'], roofs: null, shut: 0x3f8a8a },
-  vale: { big: 'inn', kinds: ['gable', 'dormer', 'thatch', 'low'], roofs: [0x8f4f3f, 0x5f7790, 0x7d5a48], shut: 0x6f94a8 },
+  vale: { big: 'inn', kinds: ['gable', 'dormer', 'porch', 'low', 'thatch'], roofs: [0x8f4f3f, 0x5f7790, 0x7d5a48], shut: 0x6f94a8 },
 };
 let shadeBytes = null, mats = null;
 function shadeOf(name, n) { if (DESIGNS[name] || COTTAGES[name]) return villageShade(name, n); shadeBytes = shadeBytes || unzip(SHADE_PACK, SHADE_SIZE); const [at, m] = SHADE[name] || []; return m === n ? (i) => ((shadeBytes[at + (i >> 1)] >> (i & 1 ? 4 : 0)) & 15) / 14 : null; }

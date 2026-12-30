@@ -4,19 +4,19 @@ import { sides, slope, gable, frame, chimney, hood } from './village-houses.js';
 import { blanket, SNOW } from './town-houses.js';
 const WOOD = [1.35, 1.3, 1.25], DARK = [0.5, 0.47, 0.44], LIME = [1.12, 1.1, 1.06];
 
-function roof(k, ry, ey, zE, rx, sag, cut, look = {}) { // like the other houses' roof, with a piece left out at the front for the gable
+function roof(k, ry, ey, zEs, rx, sag, cut, look = {}) { // like the other houses' roof, with a piece left out at the front for the gable
   const [c0, c1, ct] = cut;
   for (const sg of [1, -1]) {
-    const f = slope(ry, ey, zE, sg, sag, rx), hole = (x, t) => sg > 0 && x > c0 && x < c1 && t > ct;
+    const zE = zEs.length ? zEs[sg > 0 ? 0 : 1] : zEs, f = slope(ry, ey, zE, sg, sag, rx), hole = (x, t) => sg > 0 && x > c0 && x < c1 && t > ct;
     k.shingles(f, -rx, rx, Math.hypot(ry - ey, zE) * 1.01, { flip: sg > 0, skip: hole, ...look });
     const xs = [-rx, -rx / 2, c0, c1, 2.7, rx], ts = [0, 0.25, 0.5, ct, 1];
-    k.with({ tint: DARK }, () => { for (let i = 0; i < 4; i++) for (let q = 0; q < 5; q++) { if (hole((xs[q] + xs[q + 1]) / 2, (ts[i] + ts[i + 1]) / 2)) continue; const P = [[xs[q], ts[i]], [xs[q + 1], ts[i]], [xs[q + 1], ts[i + 1]], [xs[q], ts[i + 1]]].map(([x, t]) => { const [p, n] = f(x, t); return sub(p, mul(n, t < 0.99 ? 0.1 : 0.03)); }); k.face(sg < 0 ? P.reverse() : P, k.rect('planks')); } });
+    k.with({ tint: DARK }, () => { for (let i = 0; i < 4; i++) for (let q = 0; q < 5; q++) { if (xs[q + 1] - xs[q] < 0.01 || hole((xs[q] + xs[q + 1]) / 2, (ts[i] + ts[i + 1]) / 2)) continue; const P = [[xs[q], ts[i]], [xs[q + 1], ts[i]], [xs[q + 1], ts[i + 1]], [xs[q], ts[i + 1]]].map(([x, t]) => { const [p, n] = f(x, t); return sub(p, mul(n, t < 0.99 ? 0.1 : 0.03)); }); k.face(sg < 0 ? P.reverse() : P, k.rect('planks')); } });
     k.with({ tint: WOOD }, () => {
       for (let x = -rx + 0.35; x < rx - 0.2; x += 0.62) if (!hole(x, 0.9)) { const [p, n] = f(x, 0.8), [q, m] = f(x, 1); k.beam(sub(p, mul(n, 0.1)), sub(q, mul(m, 0.09)), 0.1, 0.12, mul(m, -1)); }
       for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const [p, n] = f(s * rx, i / 4), [q, m] = f(s * rx, (i + 1) / 4), o = [s * 0.03, 0, 0]; k.beam(add(p, mul(n, -0.06), o), add(q, mul(m, -0.06), o), 0.28, 0.08, [s, 0, 0], { back: true, ends: i === 3 }); }
     });
   }
-  const f = slope(ry, ey, zE, 1, sag, rx); k.with({ tint: WOOD }, () => { const X8 = range(-rx - 0.05, rx + 0.05, 9); for (let i = 0; i < 8; i++) k.beam(add(f(X8[i], 0)[0], [0, -0.03, 0]), add(f(X8[i + 1], 0)[0], [0, -0.03, 0]), 0.2, 0.24, Y, { back: true, ends: i % 7 === 0 }); });
+  const f = slope(ry, ey, zEs.length ? zEs[0] : zEs, 1, sag, rx); k.with({ tint: WOOD }, () => { const X8 = range(-rx - 0.05, rx + 0.05, 9); for (let i = 0; i < 8; i++) k.beam(add(f(X8[i], 0)[0], [0, -0.03, 0]), add(f(X8[i + 1], 0)[0], [0, -0.03, 0]), 0.2, 0.24, Y, { back: true, ends: i % 7 === 0 }); });
 }
 function archDoor(k, c, w, side, top) { // boards cut to a round head, with a timber arch around them
   const at = (a, b, d) => add(c, [a, b, d]), R = k.rect('door'), n = 8, u = (a) => R[0][0] + (R[1][0] - R[0][0]) * (a / w + 0.5), v = (b) => R[0][1] + (R[2][1] - R[0][1]) * (b / top), rise = (a, hw, s, t) => s + (t - s) * Math.sqrt(Math.max(0, 1 - (a / hw) ** 2)), A = range(-w / 2, w / 2, n + 1);
@@ -112,6 +112,27 @@ function skinned(seed, snow) { // the snow and the swamp cottage
   }
   chimney(k, -gx - 0.33, 0, -0.9, snow ? 1.95 : 2.1, snow ? 6.75 : 6.7, 0.95, 1.6, 0.78, 0.9); if (snow) k.with({ tint: SNOW }, () => k.box([-gx - 0.33, 6.98, 0], [0.8, 0.07, 0.94], 'white')); k.lantern([dx + 0.72, 2.5, gz + 0.1], Z); return k;
 }
-export const COTTAGES = { dormer: () => houseDormer(4), dormerSnow: () => houseDormer(10, 'snow'), dormerMarsh: () => houseDormer(13, 'marsh') };
+export function housePorch(seed) { // Unreal's fifth cottage: the front slope runs on over a deck on five posts. Drawn with the ridge at z 0, then moved back a little
+  const k = new Kit(seed), gx = 3.62, zF = 2.22, zB = -2.05, sh = 0.62, ry = 5.98, ey = 2.52, zf = 3.62, zb = 2.78, rx = 4.05, sag = 0.15, hF = 3.52, hB = 3.06, dx = -0.55, dk = 0.3, pz = 3.4, PX = [-3.44, -1.71, 0.38, 1.75, 3.41];
+  const face = { F: [[-gx, 0, zF], X, Z, 2 * gx, hF], B: [[gx, 0, zB], NX, NZ, 2 * gx, hB], R: [[gx, 0, zF], NZ, X, zF - zB, 0], L: [[-gx, 0, zB], Z, NX, zF - zB, 0] };
+  for (const q in face) { const [o, r, n, W, h] = face[q], b = add(o, [0, -0.6, 0], mul(n, 0.08)), a = add(b, [0, sh + 0.6, 0]), c = add(a, mul(n, -0.12), [0, 0.03, 0]); k.wall(b, r, W, sh + 0.6, 'stone'); k.face([a, add(a, mul(r, W)), add(c, mul(r, W)), c], k.rect('stone', 0.1, 0.12, 0.9, 0.18));
+    if (h) k.with({ tint: LIME }, () => k.wall(add(o, [0, sh, 0]), r, W, h - sh, 'plaster')); else { const at = (z) => (q === 'R' ? zF - z : z - zB), P = [[at(zF), 0], [at(zB), 0], [at(zB), hB - sh], [at(0), ry - 0.16 - sh], [at(zF), hF - sh]]; k.with({ tint: LIME }, () => k.poly(add(o, [0, sh, 0]), r, Y, q === 'R' ? P : [P[1], P[0], P[4], P[3], P[2]], 'plaster', 0.3, 0, 0.9)); } }
+  for (const a of [-1, 1]) for (const [z, b] of [[zF, 1], [zB, -1]]) k.quoins(a * (gx + 0.08), z + b * 0.08, a, b, -0.25, sh + 0.03, 0.04, 0.3);
+  { const [o, r, n, W] = face.F, c = dx + gx, H = 2.72 - sh; frame(k, add(o, [0, sh, 0]), r, n, W, H, [0.12, c - 0.85, c + 0.85, W - 0.12], [H - 0.02], []); k.with({ tint: WOOD }, () => { for (const [a, b] of [[0, c - 0.6], [c + 0.6, W]]) k.beam(add(o, [a, sh + 0.08, 0.07]), add(o, [b, sh + 0.08, 0.07]), 0.19, 0.13, Z, { segs: 2 }); }); }
+  { const [o, r, n, W] = face.B, H = 2.7 - sh; frame(k, add(o, [0, sh, 0]), r, n, W, H, [0.12, 1.5, 2.9, 5.7, W - 0.12], [0.08, H - 0.04], [[0.2, 0.45, 0.9, H - 0.1, 0.14], [W - 0.2, 0.45, W - 0.9, H - 0.1, -0.14]]); }
+  for (const s of [1, -1]) { const [o0, r, n, W] = s > 0 ? face.R : face.L, o = add(o0, [0, sh, 0]), u = (z) => (s > 0 ? zF - z : z - zB), at = (z, y, d) => add(o, mul(r, u(z)), [0, y - sh, 0], mul(n, d));
+    frame(k, o, r, n, W, 2.62 - sh + 0.3, [0.12, u(-0.55), W - 0.12], [0.08, 2.5], []); k.with({ tint: WOOD }, () => { k.beam(at(zF - 0.12, 2.9, 0.04), at(zF - 0.12, hF - 0.1, 0.04), 0.2, 0.13, n, { ends: false }); k.beam(at(-0.55, 3.1, 0.03), at(-0.55, 4.95, 0.03), 0.17, 0.12, n, { segs: 2, ends: false }); k.beam(at(1.35, 4.3, 0.05), at(-1.05, 4.3, 0.05), 0.17, 0.13, n, { segs: 2 }); for (const [a, b, c, d, e] of [[1.95, 1.75, 1.1, 3.0, 0.12], [-1.9, 1.1, -1.0, 3.0, -0.2]]) k.beam(at(a, b, 0.02), at(c, d, 0.02), 0.15, 0.12, n, { bend: e * s, segs: 4, ends: false }); }); }
+  roof(k, ry, ey, [zf, zb], rx, sag, [0, 0, 0.76]);
+  // the deck, its posts with a brace to each side, and the beam they carry
+  k.with({ tint: [1.5, 1.42, 1.3] }, () => { for (const z of range(zF + 0.16, pz + 0.12, 6)) k.beam([-gx, dk - 0.05, z], [gx, dk - 0.05, z], 0.235, 0.08, Y, { back: true, segs: 2 }); }); k.with({ tint: WOOD }, () => k.beam([-gx, dk - 0.16, pz + 0.12], [gx, dk - 0.16, pz + 0.12], 0.16, 0.12, Z, { back: true, segs: 2 }));
+  k.with({ tint: WOOD }, () => { k.beam([-rx + 0.15, 2.45, pz], [rx - 0.15, 2.45, pz], 0.17, 0.18, Z, { back: true, segs: 3 }); for (const x of PX) { k.beam([x, dk - 0.1, pz], [x, 2.4, pz], 0.19, 0.19, Z, { back: true, segs: 3, bend: k.u(-0.03, 0.03) }); for (const s of [-1, 1]) k.beam([x, 1.92, pz], [x + s * 0.48, 2.4, pz], 0.1, 0.11, Z, { back: true, ends: false, bend: -0.09 * s, segs: 3 }); } for (const x of [PX[0], PX[4]]) k.beam([x, 2.45, zF], [x, 2.45, pz], 0.14, 0.15, X, { back: true }); });
+  for (const x of PX) k.stone([x, 0.06, pz + 0.02], [0.42, 0.36, 0.42]); k.stone([dx + 0.1, 0.1, pz + 0.42], [1.7, 0.2, 0.55]);
+  archDoor(k, [dx, dk, zF + 0.09], 0.98, 1.4, 1.98); k.window([-2.52, 1.66, zF], X, Z, 0.8, 0.9, { shut: true, box: true }); k.window([1.3, 1.66, zF], X, Z, 0.8, 0.9, { shut: true, box: true }); k.window([2.8, 1.66, zF], X, Z, 0.58, 0.9, { box: true });
+  k.window([gx, 1.62, 0.45], NZ, X, 0.78, 0.86, { shut: true }); k.window([gx, 3.72, 0.1], NZ, X, 0.5, 0.6, { shut: true }); k.window([-1.2, 1.6, zB], NX, NZ, 0.7, 0.7, { shut: true }); lath(k, [0.95, 1.45, zB], NX, NZ, 0.75, 0.7); lath(k, [gx, 1.9, -1.25], NZ, X, 0.72, 0.5);
+  k.woodpile([-2.5, dk, zF + 0.34], X, Z, 1.0, 5, 0.45); k.with({ tint: WOOD }, () => { k.box([2.5, dk + 0.44, zF + 0.4], [1.15, 0.07, 0.36]); k.box([2.5, dk + 0.78, zF + 0.2], [1.15, 0.2, 0.05]); for (const s of [-1, 1]) k.box([2.5 + s * 0.45, dk + 0.22, zF + 0.4], [0.08, 0.4, 0.3]); });
+  chimney(k, -gx - 0.33, 0.3, -0.6, 1.95, 7.0, 0.95, 1.6, 0.78, 0.9); k.lantern([dx + 0.74, 2.42, zF + 0.1], Z); k.ivy([gx, 0.1, zF], NZ, X, 1.4, 2.7, 110); k.ivy([gx - 0.6, 0.1, zF], X, Z, 0.6, 2.2, 30);
+  for (const [c, q] of [[[3.55, 0.1, pz + 0.5], 0.3], [[-3.3, 0.1, pz + 0.48], 0.32], [[gx + 0.35, 0.1, -1.2], 0.36], [[-1.6, 0.1, zB - 0.35], 0.32]]) k.shrub(c, q); for (const v of k.v) v.p = [v.p[0], v.p[1], v.p[2] - 0.3]; return k;
+}
+export const COTTAGES = { porch: () => housePorch(5), dormer: () => houseDormer(4), dormerSnow: () => houseDormer(10, 'snow'), dormerMarsh: () => houseDormer(13, 'marsh') };
 // what stands in the hero's way besides the two circles every house has: [x, z, radius] in the house's own space
-export const COTTAGE_BLOCKS = { dormer: [[-3.15, 2, 0.65], [3.15, 2, 0.65], [-3.15, -2, 0.65], [3.15, -2, 0.65], [0, 1.65, 0.95], [0, -1.65, 0.95], [-4, 0.38, 0.52], [-4, -0.38, 0.52], [-0.8, 3.24, 0.17], [1.54, 3.24, 0.17]], ...Object.fromEntries([['dormerSnow', 1.12, 3.05, 3.95], ['dormerMarsh', 0.35, 2.95, 3.85]].map(([n, dx, x, c]) => [n, [[-x, 2, 0.65], [x, 2, 0.65], [-x, -2, 0.65], [x, -2, 0.65], [0, 1.65, 0.95], [0, -1.65, 0.95], [-c, 0.38, 0.52], [-c, -0.38, 0.52], [dx - 1.17, 3.24, 0.17], [dx + 1.17, 3.24, 0.17]]])) };
+export const COTTAGE_BLOCKS = { porch: [[-3.05, 1.4, 0.6], [3.05, 1.4, 0.6], [-3.05, -1.75, 0.6], [3.05, -1.75, 0.6], [0, 1, 0.92], [0, -1.4, 0.92], [-3.95, 0.38, 0.52], [-3.95, -0.38, 0.52], ...[-3.44, -1.71, 0.38, 1.75, 3.41].map((x) => [x, 3.1, 0.17])], dormer: [[-3.15, 2, 0.65], [3.15, 2, 0.65], [-3.15, -2, 0.65], [3.15, -2, 0.65], [0, 1.65, 0.95], [0, -1.65, 0.95], [-4, 0.38, 0.52], [-4, -0.38, 0.52], [-0.8, 3.24, 0.17], [1.54, 3.24, 0.17]], ...Object.fromEntries([['dormerSnow', 1.12, 3.05, 3.95], ['dormerMarsh', 0.35, 2.95, 3.85]].map(([n, dx, x, c]) => [n, [[-x, 2, 0.65], [x, 2, 0.65], [-x, -2, 0.65], [x, -2, 0.65], [0, 1.65, 0.95], [0, -1.65, 0.95], [-c, 0.38, 0.52], [-c, -0.38, 0.52], [dx - 1.17, 3.24, 0.17], [dx + 1.17, 3.24, 0.17]]])) };
