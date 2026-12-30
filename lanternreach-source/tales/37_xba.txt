@@ -1,0 +1,29 @@
+== xba | The One-Toothed Letters | k_whiskers | burrow
+@ 13 | mags | Somebody Else's Handwriting
+C letter Find 3 quarry : Chewed orders found by the tunnel mouths
+T odo : These are orders, and they're signed with a bite, down here where the name should go. I look at teeth marks all day, on tool handles, so I know them. A grown rat leaves two teeth, always two. This one has left only one. Every order in that burrow comes from somebody with one tooth.
+> Remember the list that Whiskers had in his pocket? It was a letter from his boss. "You are late with the D. Do not make me come up there." Everyone knows that the rats have a king. But I've seen that king, and he has a full set of teeth and no thoughts at all. He can't have written this. Look around the tunnel mouths for more letters, and then show them to Odo. He knows bites.
+~ Find more orders by the tunnel mouths in the quarry, then show the bite marks to Odo.
+< Only one tooth? Then it isn't the king at all. It's his mother! Old Mother Gnash raised every rat in that hole. She put her fattest boy on a throne, and she's been giving the orders from behind it. The anvil, the boots and that great big trap were all her idea. All he does is wave.
+@ 14 | mags | Bruisers at the Gate
+= k_bruisers,k_guard
+> So we aren't fighting a king. We're paying a visit to somebody's mother, and that's much worse. She lives in the Gilded Burrow, down the eastern tunnel. I have three jobs for you there, so take them all at once. The first is to get past her bodyguards, the bruisers and the squeakers. They're all her sons. Try not to say anything about her.
+~ Go down the eastern tunnel to the Gilded Burrow, and beat the bruisers and squeakers of the crown guard.
+< Those lads are bigger than me. They're bigger than Odo, even, and Odo is enormous. Did they really shout "I'm telling Mum"?
+@+ 14 | mags | The Hoarders
+= k_hoarders
+> The second job is the hoarders. You know that great pile of treasure they have? It isn't treasure, Warden. It's presents! She has four hundred sons down there, and every one of them is trying to be her favourite. Knock down eight of the ones who carry the gifts. When nobody calls, she'll get worried, and then she'll make mistakes.
+~ Knock down eight Gnawtooth Hoarders in the Coin Gallery and the Hoard Cellar.
+< Ha! One of them had a card on him. It says, "To Mum. Sorry it is only a bucket." I've kept the bucket, but I sent the card on. I'm not a monster.
+@+ 14 | mags | Old Mother Gnash
+= k_gnash
+> The third job is Mother Gnash herself. Her nest is off the Squeaking Shrine, in the deep western part of the Burrow. She spits like a kettle on the boil. She only has one tooth, but she's been sharpening it for sixty years. She tried to drop thirty men through a floor while they slept, so don't feel sorry for her. And don't let her tell you that you look thin.
+~ Old Mother Gnash nests off the Squeaking Shrine, west and deep in the Gilded Burrow.
+< So she's gone. She left this coat behind. It's patched together from a hundred stolen cloaks, and every patch is the best bit of the cloak. It's a very good coat, and it's far too big for her. She was making it for one of her boys. ... I didn't want to know that, Warden.
+@ 14 | mags>pike | The Reason for the Crown
+T lise : This was pinned up over her nest? It's one of our own survey maps, and it's ten years old. "Clear out vermin, east face. Flood tunnels." The foreman signed it. And somebody has drawn little rats in the corner, very carefully, with a claw. There are three hundred and six of them, and every one is crossed out.
+> I went to look at her nest after you'd cleared it, and I found an old map on the wall. I think it's the reason she dug that crown. I'm a ratcatcher, and I always sleep well, but I didn't sleep well last night. Take it to Lise and ask her what it is. And after that, I think you'd better show it to Pike.
+~ Show the old map to Lise Coppervein, then to Foreman Pike.
+< ... That's my name. I signed that. I never read it, Warden, I sign forty things a day! "Vermin, east face." I didn't know there was anybody HOME. ... She'd have killed every man in this camp, and I'd have stopped her every time. But nobody floods that side again. Do you hear me? NOBODY! Put up a sign!
+* c 3 One Sharp Tooth
+

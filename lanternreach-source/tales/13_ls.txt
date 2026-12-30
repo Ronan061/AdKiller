@@ -1,0 +1,49 @@
+== ls | Light, Stay | an_6,gw_7,nl_end
+@ 40 | quenn | The Last Lampwright
+T tamsa : He means to give his own name to the crater. It is a very old name, and it would hold Ashmaw for a while. Nobody would even remember that he did it. He thinks that this is a kindness! I have told him that he is an idiot. I am an oracle, I am allowed. Tell him that he is not going to do it alone, and not hungry either. I said that he must eat something.
+> Hello, Warden. I am glad that it is you. You opened the old lantern, and nobody will ever have to give a name to a road again. I saw it from here, and I took off my hat. But Ashmaw is awake under that glass, and only a great light will quiet him. I have one lantern left. I made it for myself. I have been forgetting to die for three hundred years, so I thought that I might be useful at last. All I ask is that somebody looks after Lark's song. Would you ask the Elder whether tonight is convenient?
+? No. : I beg your pardon? ... Nobody has ever said that before. I normally leave a card.
+? There's another way. : There was once. I was sweeping.
+? Are you Dawnward or Duskward? : I was asked that at the abbey. I said that I was the one with the broom.
+~ Speak with Elder Tamsa about what Alder means to do.
+< She said that I am an idiot? Yes, that does seem to be the general opinion. But it takes a great light to quiet him, Warden. If it is not to be my name, then whose would it be? I will not have it be anybody's. Not ever again. Not one more.
+@ 40 | tamsa | Everybody's
+T hedda : He doesn't need one name. He needs everyone's! Of course! Tell your tall friend that room four is his whenever he wants it, and that I use PLENTY of pepper. Now take this. It's the whole guest book, a hundred and fifty years of it, and I've written something true next to every name. Well, nearly true. One of them owed me money.
+T wenna : Stories? I have sixty years of them, and I've only used up four. Give him this. It's the duck. No, the first one, the one like a potato. Tell that man that he may BORROW it.
+T greta : From the lodge. All forty-one of us wrote on the back of a playing card. Ulla's is the joker. It says, "Deal me in." I didn't write that, Warden. Nobody here did.
+> When you burn a name, it wears out. When you tell a name, it does not. So how large a light could we make if the whole world told theirs, all at one time? For forty years I dreamed of a great light in that crater, and I always thought that it was a fire. It is not a fire, Warden. It is a party! Go back up the road to where all this began, and ask people for their stories.
+~ Go back up the road. Collect stories from Hedda in Wayrest, Old Wenna in the fen, and Greta in Frostwatch.
+< A guest book, a wooden potato and forty-one playing cards. That is a very good start. He is holding the duck, Warden. He has been holding it for quite a while. I would leave him be.
+@ 40 | tamsa>quenn | The Long Way Round
+T hesk : Ylva and I wrote ours together, so half of it is crossed out. She put "Hesk was always loud", and I wrote "WAS NOT". And here's a red bootlace. If your lampwright doesn't believe that a name can stay, tell him to come and listen to the ice.
+T orvel : Here are sixty-one tokens. My brothers have asked me to add mine as well. And this is for him. It's a biscuit. He'll know what it means. I made it myself, and that's part of what it means.
+T saffa : A hundred and four people were lost, and a hundred and four came home. Every one of them has signed their name here themselves, nice and large. One of the camels has as well. I didn't ask. Oren was watching.
+> There are more stories to come: Mother Hesk and her friend, that dear abbot, and the Captain at Dunehold. I know that it is a very long way, Warden. But I have waited for forty years, and he has waited for three hundred. Ashmaw can wait until Thursday. I will speak to him sternly.
+~ Collect stories from Mother Hesk in Kettlehearth, Abbot Orvel at the abbey, and Captain Saffa in Dunehold.
+< All these people. I put out their lights, Warden, and they have sent me... is this a BISCUIT? I do not know what to do with my hands. I have thanked three hundred lamps. I do not believe that anyone has ever thanked me back.
+@ 40 | quenn | One Lantern, Large
+C ore Break off 6 crater : Clear crater glass gathered
+K glassling 6 : Glassborn Shardlings broken
+> All those stories will not fit into the lantern that I made. I am going to need a much bigger one! Forgive me, I am shouting. I have not built anything for such a long time, and I had forgotten that it is fun. I need glass from the crater, the clear sort. Mind the shardlings. I still have the hammer that I took from a smith in Northgate. It is her smallest one, and I am afraid that I have grown attached to it.
+~ Break clear glass out of the crater and defeat the Glassborn Shardlings.
+< Look at it. It is crooked. My master would have made me start again. But do you know what Lark used to say about my work? "It leans, but it means it." ... I had forgotten that, Warden. I lost it years ago, and it has just come back.
+@ 40 | quenn>tamsa | It Leans, but It Means It
+U lamp Set down 1 crater : The great lantern set in the crater
+K tyrant 1 : Ashmaw, the Dune Tyrant quieted
+> People once sat with the fifth brother and told him his name, until he stopped being hungry. I would like to try that with Ashmaw. But he is not going to sit still for it, and I am told that you are rather good at that part. Set the lantern down in the middle of the glass. Then wear him out, Warden, and I will do the reading. I am told that I have a nice voice. It was mostly lamps who said so.
+~ Set the great lantern in the middle of the Glass Crater and wear Ashmaw out.
+< Did you hear it? He read for eleven hours: the guest book, the cards, all of the names. When he came to the rude song, the whole crater joined in. And Ashmaw put his great head down on the glass and sighed, like a dog by a fire. He is only sleeping. It was never hunger at all, Warden. Nobody had ever told him good night.
+@ 40 | tamsa>maren | The Skipping Song
+T quenn : I should like to go home, but I find that I am rather nervous. Would you go on ahead and tell them that I am coming? I will be slow. I have promised to stop at a number of places, and apologise, and be fed. And there is a stone for her now, you say? Somebody wrote her name on it, in their own handwriting? Oh. Oh, that is very good.
+> It is finished. Go and speak with him, and then go home to your Hollowmere. Tell your Elder that every lantern on every road is burning tonight, and that there is nobody inside them who does not want to be there. And you had better warn her that he is coming. She will want to put on a hat.
+~ Speak with Alder Quenn, then bring the news to Elder Maren in Hollowmere.
+< I saw it, Warden. They were bright before. Tonight they were WARM. Every lantern in the land, all at the same moment, and the whole valley began to hum. I put the hat on. I took it off again. What do you SAY to him? ... I suppose that you say thank you. I have some very nice paper.
+@ 40 | maren>pip | With Thanks, Again
+T vesper : I said sorry to them, and he said thank you to them. We've been comparing notes. He showed me his gloves, I showed him my candle, and neither of us would go through the door first. My sister had to push us.
+T aldreth : He asked me what my daughter's name was. Not how it happened. Not who was to blame. Only her name. So I said it, out loud, by a light. Linnet. And I will tell you a thing, Warden: the lamp by the gate leaned over. It leaned over to LISTEN.
+U lamp Light 1 maren_yard : The lantern by the gate lit together
+C card Pick up 1 maren_yard : The last card picked up
+> He has been standing in front of her stone for an hour. Pip took him a cheese sandwich, and then stood there with him, and neither one of them has said anything at all. Light the old lantern by the gate, Warden. Not to hold anything back. Only because it's getting dark, and people are on their way home. I think there's a card on the step. It has your name on it. And do have a word with those two with the lanterns. They've been standing in my doorway for ten minutes, being polite.
+~ Light the lantern in Hollowmere and pick up the card. Then speak with Vesper and Aldreth by Maren's house.
+< "Warden. With thanks. You asked." That is all it says? It does have a lovely margin. ... He's staying, you know. He's going to help me with the posts. He starts tomorrow, and he has already ironed his gloves. Listen, though. Can you hear that? She has found her shoes.
+* c 5 The Last Thank-You Card

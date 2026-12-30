@@ -1,0 +1,31 @@
+== xra | The Witch's Shopping List | - | rotroot
+@ 23 | iska | Tied with a Bow
+C mound Look at 4 reed_shore : Small graves looked at
+L mudbeetle 4 0.6 Knotted kitchen string : Knotted kitchen strings
+> I found a dead otter this morning, and somebody had buried it, with a little cross of twigs. I thought that was kind until I looked closer. It had been cut open and sewn up again, very neatly, and the thread ended in a bow. Its heart was gone, Warden. There are more of those little graves out on the bank. Look at them for me. The beetles have been dragging off the string, so bring me some of that, too. I want to know where it comes from.
+~ Look at the small graves along the bank near Reedwatch, and find more of that string on the Mudshell Beetles.
+< An otter, a heron and two dogs. It's the same each time, a neat row of stitches with a bow at the end. And this is kitchen string, the sort you tie a roast up with. So this isn't a beast at all. It's somebody who cooks.
+@ 24 | iska | A Very Good Customer
+L mirewolf 3 0.5 Pantry label : Pantry labels found on the mirewolves
+T nessa : That's my string, and those are my labels. I sell them to a sweet old thing in a big hat. She buys so many jars! I said, "You must have a large family," and she said, "I'm expecting." She left her shopping list on my counter last time. Here it is. "Jars. Salt. String. Heart, otter: too small. Heart, wolf: too wild. Heart, WARDEN: ask at Reedwatch." ... Oh. Oh dear. That's you or Iska, isn't it?
+> The wolves out here have started to walk about with paper labels stuck in their fur, like the ones on jam jars. I think whoever took the otter's heart has been at the wolves as well. I can't make out the writing. Get me some more of those labels, and take them to Nessa Brack in Murkholm. She sells everything in this mire that has a label on it, so she may know who bought these.
+~ Collect pantry labels from the Mirewolves, then ask Nessa Brack about her customer.
+< She's asking for a Warden's heart, at Reedwatch? I'm the only one at Reedwatch! ... Right. I'm calm. I'm perfectly calm. She came in on the first of the month, so she'll come again on the next one. We're going to get to her first.
+@ 24 | iska | Into the Rotroot Warrens
+= dg_rotroot_0
+C keg Smash 5 rotroot.3 : Witch's jars smashed
+> She lives in the Rotroot Warrens, under the western mountain, north-east of here. You can tell the place because the roots grow uphill. I have two jobs for you there, and I'd like them done before the first of the month, if it's all the same to you. The first is her helpers. They dig for her, and stir, and carry the jars. Clear out ten of them. Then smash whatever is in that larder. If you find a jar with my name on it, smash it twice.
+~ Enter the Rotroot Warrens at the north foot of the western mountain. Defeat ten cultists, and smash the jars in the Witch's Larder.
+< There isn't one jar left? Good. I've been putting my hand on my chest all day, just to check. It's a stupid habit. It's still there.
+@+ 25 | iska | Witch Gristle
+= dg_rotroot_2
+> The second job is the cook. Her name is Gristle, and she'll be in the Fungal Hall, stirring. She'll be nice to you. She'll ask if you've eaten. All those rotten things that walk around this mire were hers once. She was trying to make something that lives, and when it came out wrong, she tipped it out of the back door and started again. Don't taste anything. And don't let her put her hand on your chest.
+~ Witch Gristle stirs her pot in the Fungal Hall of the Rotroot Warrens.
+< She asked if you had eaten, didn't she? ... I knew it. Do you know what frightens me, Warden? I met her once, before I knew who she was. She gave me a bowl of soup. It was very good soup.
+@ 25 | iska>nessa | The Last Page of the Recipe Book
+T elsie : I'm not touching that. Is it... is it skin? Read it to me from over there. "For my daughter. She was always cold. I only wanted to make her something that would keep her warm." Oh. Oh, no. She wasn't expecting a baby at all, was she? She'd already had one. Now I'm going to cry, and I'm steering.
+> This is her recipe book. It was under the pot. I was going to burn it, but then I read the last page, and now I don't know what to do. I can read words, Warden, but I'm no good at reading people. Elsie is. Let her carry you over to Murkholm, and show it to her on the way. Then ask Nessa whether she wants it for her stove.
+~ Show Gristle's recipe book to Elsie Wain in Murkholm, then take it to Nessa Brack.
+< So there was a real child, once. All those hearts were for her. ... Yes, I'll burn it. But I'll copy out page four first. It's only soup, Warden, leeks and barley. It says at the top, "Her favourite." Somebody ought to have it.
+* a 4 The Cook's Heartproof Apron
+

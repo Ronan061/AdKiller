@@ -1,0 +1,45 @@
+== bb | The Bell That Rings Twice | u_sage
+@ 24 | tull | One Bell Too Many
+T cobb : The bells? Ding, that's the old abbot up in his tower. Then dong, a bit lower, that's the other fellow. What other fellow? Well, now that you mention it, there's only one abbot. ... Warden, I've been out on that water every night for twenty years, listening to a bell that nobody is ringing. I'd like to be let off the boat now.
+> I light the lamps in Murkholm, and I tell the hour by the abbey bell. It rings once every dusk. But for some weeks now it has rung twice. The first ring comes from the tower. The second one comes from under the water. Would you ask Cobb the eelcatcher whether he hears it, too? I'm a man of faith, so I'm not frightened. I've only been sleeping under the bed because it's good for my back.
+? Under the bed? : The floor is very firm. Spiritually as well.
+~ Ask Cobb the eelcatcher about the bells.
+< So he hears it, too. I was hoping you'd tell me that I was imagining things. I've never in my life hoped so hard to be mad.
+@ 25 | tull>iska | Lights Under the Water
+U lamp Follow 4 causeway : Drowned lanterns followed
+K shambler 5 : Fenrot Shamblers cleared from the way
+> There are lights down there as well. Every night they move through the black water in a line, like people walking with candles. They go toward Reedwatch, and then they turn to the abbey. Would you follow them and see where they come from? Then ask Iska. She keeps the watch out there, so she must have seen them. I've always taught that a lamp in the mire is a promise. I'd like to know who has been making promises on the bottom.
+~ Follow the lights along the western causeway to Reedwatch. The shamblers follow them too.
+< Yes, I see them every night at the same hour. I count them. There are always sixty-one. I didn't put it in my report. The last scout who wrote "sixty-one ghosts" in a report had to count boots for a month. That was me. I was the scout.
+@ 28 | iska | Sixty-One
+& nl_vows
+C badge Lift 4 abbey_mud : Brothers' tokens lifted from the mud
+T orvel : Sixty-one. Yes. You know how our great lantern fell, because I told you. A hundred of us were pulling on it. When the water came, some let go and swam, and sixty-one would not. I had hold of the bell rope, and it pulled me up like a bucket. I've rung that bell for a hundred years, so that they could find their way home. They do hear it. They come to the door every night. But they can't remember their own names, so they can't answer me.
+> I looked up that number. On the night the great lantern fell, the whole abbey went under in an hour. Some of the monks got out, and sixty-one of them didn't. Every brother wore a token with his name on it, so there must be some left in the mud. Find a few. Then ask Abbot Orvel what happened that night, and ask him gently. He gives people biscuits when he's sad, and they're terrible.
+~ Search the mud by the Drowned Abbey for the brothers' tokens. Then speak with Abbot Orvel.
+< So they're still down there, holding on, because not one of them wants to be the first to let go. And they come to the door every night, and nobody can call them in. I want to shoot something, Warden, and there's nothing here to shoot. Fine. I'll count boots.
+@ 28 | orvel | Who Told Them?
+C letter Pull out 1 abbey_mud : A sealed card pulled from the mud
+K sentinel 4 : Drowned Sentinels turned aside
+> I told you how my house broke, Warden, but I left something out. We had a guest that week. He wore grey gloves, and he had lovely manners. He told the grey brothers that a lantern burns people's names. He told the gold brothers what would wake if one went out. Each side heard only half of it, and by the end of the week they were fighting. I've kept hold of a great anger for a long time, and I'd like to know whether he ever gave us a thought. I believe he left something where the gate stood. Would you look?
+~ Search the mud where the abbey gate stood. The Drowned Sentinels still guard it.
+< It's addressed to me, and it's a hundred years late. "I told one half of your house one thing, and the other half the other, and I thought I had been helpful. It cost sixty-one people. I have put away my gloves. I do not ask for anything. A. Q." And he kept to that. For a hundred years he didn't touch a single lantern. He only began again this autumn, when the old names started to fade.
+@ 29 | orvel>maudrey | The Hour of Candles
+C keg Bring up 4 causeway : Casks of abbey lamp oil found
+T nessa : Candles for sixty-one people? For the abbey? I sell those at two coppers each. ... Put your purse away. Put it away, I said. And if you tell anyone in this town that I gave something for free, I'll say you stole it, and I'll charge you for the wick.
+> Last night I remembered something. On the night we lost them, it was my turn to light the candles for supper. Then the shouting began, and I ran for the bell, and I never did light them. I should like to do it now, if it isn't too late. Nessa has candles, and there's oil in the old casks along the causeway. And would you ask the Reeve whether Murkholm would come? I haven't had a full house in quite some time.
+~ Find the lamp oil on the causeway, get candles from Nessa, and ask the Reeve to bring the town.
+< Will we come? Of course we will! This town stands on sticks in a swamp because nobody here has ever known when to leave. I'll bring everyone. I'll bring Cobb. I'll make Cobb WASH.
+@ 29 | orvel | Sixty-One Names
+U brazier Light 6 abbey_steps : Candles for the brothers lit
+T tull : I read the tokens out, and the whole town said each name back. When we came to Brother Pell, somebody under the water said, "Present." He sounded a bit bored, as if it were roll call. Then all of them did it, Warden, all sixty-one! And I wasn't afraid at all. I've moved back up on top of the bed.
+> Light the candles on the high ground by the abbey, Warden. Brother Tull will read the names from the tokens, and I'll ring the bell. If my brothers hear their own names, they may remember how to answer. And if they answer, I can finally tell them that supper is ready. It was turnip. I remember that they weren't looking forward to it.
+~ Light the candles by the Drowned Abbey, then speak with Brother Tull.
+< The second bell didn't ring tonight. It doesn't need to. They're all in. ... Do you know, he was here? He stood at the back, in the reeds, with his hat in his hands. I had a hundred years of shouting ready for that man. Then I said, "You had better have a biscuit." He ate the whole thing. He's braver than I thought.
+@ 30 | orvel>saffa | The Student
+K bogfolk 5 : Blackmire Raiders kept from the south road
+> We talked until the candles burned down. He told me that he once had a pupil, a clever, frightened boy, and that he taught him how names can burn. That boy is High Priest Solenne now. He's gathering people in the desert, and not one at a time. Alder has gone after him alone. He left you a card, and it says, "I should like, this once, to be stopped in time." Clear the raiders off the south road, and go to Captain Saffa in Dunehold.
+~ Clear the Blackmire raiders, then travel south to Captain Saffa in Dunehold.
+< A tall man in grey gloves? He walked out of the pass two nights ago, thanked my sentry for his service, and went into the open desert with an umbrella. I told my men, "That's either a saint or an idiot." We have a wager on it. Come in, Warden. A caravan came home this morning with nobody in it, and I think that belongs to the same story.
+* a 5 Robe of the Sixty-Second Brother
+

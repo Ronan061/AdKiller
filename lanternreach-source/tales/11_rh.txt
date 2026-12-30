@@ -1,0 +1,38 @@
+== rh | The Other Redhand | ds5_0
+@ 35 | garrick | The Top Bunk
+C relic Find 3 canyon : Two boys' things found in the canyon
+K cliffkite 5 : Cliffscream Kites driven from the old camp
+> The brigands in this canyon call themselves the Redhands. That's my name! For years I've told everyone that they took it to spite me. But why would they? I'm not famous. I'm a foreman, and I like soup. And now I can't stop thinking about that bunk bed. I grew up at the old digging camp in the canyon. Would you look there for anything that shows who slept in the top bunk? I always say it was me. But Warden, I'm afraid of heights.
+~ Search the canyon for the old digging camp where Garrick grew up. Beware of the kites.
+< There are two slings here, and two bowls, and a plank from our door. "Garrick and Merrick. KEEP OUT. This means Mum." The bad writing is mine. The good writing is his. He was always better at... He was always... Who was he, Warden? I had a brother!
+@ 36 | garrick>vey | A Brigand's Handwriting
+L brigand 1 0.3 Ransom note : A ransom note found
+T lin : A brother whom nobody can remember? He was one of the first. Solenne wanted to know what would happen if you took a name and put it nowhere, not even in a lamp. It was a trial. Afterwards he called it "waste". They let the man go in the desert, because who would come to look for him? I held the door for them, Warden. I remember that it was a heavy door.
+> The chief of those brigands sends me ransom notes, and I always throw them away. "Give me your payroll, Redhand, or else." Now I want to see his writing. Get me one of his notes, and I'll hold it next to that plank. Then ask Lin at Ashcamp about brothers who get forgotten. She used to pray with those temple people, so she'll know what they do. And show it all to Vey. He can track a man by the way he sulks.
+~ Get a ransom note from the Redhand Brigands, ask Lin Asharra at Ashcamp, then see Vey Sandstep.
+< It is the same writing as on the plank, so the brigand chief is his brother. And look at these tracks. Every night that man walks up to the edge of Redcliff, stands there and looks at Garrick's window. Then he goes home again. I thought he was planning a raid. He is not planning anything. He is lonely, and he does not know who for.
+@ 36 | vey | He Takes the Same Path
+U trap Set 3 canyon : Tracker's strings set
+K scorpion 5 : Redcliff Scorpions cleared off the path
+> I want Merrick to stop and talk, but he has a crossbow and no manners. So here is my plan. We hang strings with little bells across the path that he always takes. When a man walks into a bell, he feels foolish, and a man who feels foolish will talk. It works on bears, too, but the conversation is worse. Clear out the scorpions, and hang three strings for me.
+~ Set the tracker's strings in the canyon and clear the scorpions off the path.
+< It worked. He went ting-ting-ting, sat down on a rock, and said, "Why do I always come here?" I told him, "You have a brother, and he likes soup." He threw a shoe at me and ran away. But he looked back, Warden. And he left the other shoe.
+@ 37 | garrick | Soup
+C goldherb Pick 5 canyon : Desert onions picked
+K brigand 5 : Redhand Brigands sent home
+> If I were out there and nobody knew who I was, I'd want Mum's soup. It was awful. It was made of onions and hope. So I'm going to cook it, put it out on that rock where he sits, and wait. Would you pick me some desert onions? And keep the rest of his gang away for the evening. They aren't invited. Well, not to the first one.
+~ Pick desert onions in the canyon, and send the brigands home for the night.
+< He came. He sat down on the other side of the rock and took a mouthful. He said, "That's disgusting," and I said, "You always say that," and he said, "I ALWAYS say that!" After that, neither of us could say anything for some time.
+@ 37 | garrick>vey | Two Redhands
+U lamp Light 1 redcliff : A lamp lit for Merrick
+T garrick : I told that lamp everything I had. I told it how he pushed me into the river, and how he jumped in after me. He was sitting right there, pretending to clean his crossbow. When the lamp caught, he looked up and said, "Garrick, you still owe me a sling." He knows me, Warden! And I'm never going to pay him back for that sling, or he'll have no reason to visit.
+> Merrick knows the soup, but he still doesn't know me. They say you have to tell a lamp about somebody, out loud, and mean it. So light me one, Warden. I've never made a speech. When they made me foreman, I said "right then", and we all went home. But I think I've got a few things to say about my brother. Come and find me when it's burning. Then let Vey know, because there's money on this.
+~ Light a lamp at Redcliff, hear Garrick out, then tell Vey.
+< Ha! Then Osric owes me ten silver. I said that it would take a week, and he said never. I have followed every kind of beast there is through that canyon, Warden. And the hardest one to bring in was a man with one shoe.
+@ 38 | garrick>osric | The Brigands of Redcliff Post
+K tguard 5 : Temple Wardens thinned on the west road
+> Merrick's whole gang were let go in the desert, just like him. That's forty people without names, robbing carts because nobody ever told them they were anything else. So he asked them in for soup, and now I employ forty brigands. The paperwork is a DISGRACE. But they know a back way into the temple! Clear the temple guards off the west road, and tell Captain Osric at Ashcamp that we're coming.
+~ Clear Temple Wardens from the road west, then report to Captain Osric Vane at Ashcamp.
+< Let me count. That's eighty-one soldiers, forty camels, a town with a talking well, and forty brigands with a soup kitchen. Warden, I've been out here for two years with nine men and a broken drum. Give me a moment. I'm going to be very stern again in a moment.
+* w 5 Merrick's Other Shoe
+

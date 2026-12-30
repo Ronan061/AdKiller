@@ -1,0 +1,25 @@
+== blankline | The Blank Line | beacon
+@ 17 | signy | Four Thousand and One
+U rune Read 1 fw_names : The wall of names read
+> This is the wall of names. It has everybody on it who helped to dig this city, from the first pick to the last. I'm the carver. I keep it clean, I keep it correct, and I don't make speeches. There are four thousand names. And there's one line in the middle with nothing on it. Go and look at it. Then tell me what's odd.
+~ Read the wall of names on the upper terrace of Frostwatch.
+< Quite right. The other lines are rough, and that one's smooth. It isn't new stone. It's been touched. Everyone who walks past puts a hand on it, just for a moment. I asked forty people why. Not one of them knew that they were doing it. I looked down this morning, and my own hand was on it.
+@ 17 | signy | The Grandmother Answer
+T hesk : The smooth line? Oh, yes! My grandmother took me down there when I was small, and she put my hand on it. I asked her whose it was. She said, "It's for the one who went first, dear." I said, "First at what?" And she opened her mouth, and she'd lost it. It was like a word on the tip of your tongue. She was cross about it all day.
+> The city is three hundred years old, and nobody writes down what everybody knows. So I need somebody's grandmother. The oldest person I can think of is Mother Hesk, in Kettlehearth. She'll talk. That's her great strength. Please bring me back only the useful part.
+~ Ask Mother Hesk in Kettlehearth about the smooth line.
+< "The one who went first." So there was a person, and he or she did something before anybody else did. And three hundred years later, a whole city still says thank you with its fingers, and has no idea why. ... That's a fact, by the way. It isn't a speech.
+@ 18 | signy | The First Lamp in the Dark
+C ledger Dig up 3 gate_fire : Pages of the diggers' log dug up
+K rimealpha 1 : Rimeclaw, Pack Alpha
+> The first diggers camped outside, by the old fire below the gate. They must have kept a log, because diggers always do. It'll be under the snow there. That's Rimeclaw's ground, and his pack won't let anybody dig in it. I'm sorry about that. I'd come along, but I'd only correct your grip.
+~ Dig up the pages of the diggers' log at the old fire below the gate, and defeat Rimeclaw.
+< Here it is. "Day nine. The mountain put out every torch we had. We couldn't see our own hands. Then one of us walked on ahead into the dark with a lamp, and the lamp stayed lit, and we all followed it in." And then there's a gap. There's a hole in the sentence, exactly as long as a name. The ink isn't scratched out, Warden. It just isn't there.
+@ 19 | signy | What to Carve
+T brannoc : I touch it too. Every morning, before the watch. My captain did, and so did his. I always thought that it was for luck. ... Don't guess at a name, Signy. A wrong name's worse than none. Carve what we know.
+T dagny : I leave a bun there on Fridays. I couldn't tell you why. It just feels rude not to.
+> I've been the carver for twenty-six years, and I've never left a line unfinished. I could make up a name. It would look very tidy. Ask the captain what he thinks. And ask Dagny, because I've seen who leaves the bun.
+~ Ask Captain Brannoc Vell and Dagny the baker what should be on the blank line.
+< Carve what we know. Yes. ... I've done it. It took me all night, and it's only nine words. "Somebody went first. We came after. We say thank you." I left the stone smooth underneath, so that people can still put a hand on it. ... All right. That one WAS a speech. Don't tell anyone.
+* c 4 A Chip from the Smooth Line
+

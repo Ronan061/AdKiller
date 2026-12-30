@@ -1,0 +1,32 @@
+== xoa | Three Hundred Letters | - | marrow
+@ 33 | mara | The Ninth Company
+L sanddead 5 0.6 Regimental button : Regimental buttons collected
+> The skeletons in the Bonefield! I always thought that they were lost travellers. But yesterday I dropped my tea, and forty of them turned to the left, all at once. Travellers don't do that, Warden. Soldiers do. I looked at one through my good glass, and it has brass buttons with a number on them. Could you get me a few? If all the numbers are the same, then I know who they were. If they're different, then it's only a nuisance.
+~ Collect regimental buttons from the Sandbound Dead in the Bonefield.
+< Nine. Nine. Nine. They're all the same! It's the Ninth Company, under a General Kethran. I've read about them. Two hundred years ago he marched three hundred men into the desert to guard a well, and it was dry when they got there. That's all that the book says. "It was dry." And then there's a full stop.
+@ 34 | mara | Dear Madam
+C letter Dig up 4 bonefield : Unsent letters dug up
+K marrow 4 : Marrow Crawlers driven off the old camp
+T rafi : My little cousins have started marching in their sleep. They all get up at the same moment, walk to the end of the street and stand up straight, and somebody who isn't there counts them. My aunt has tied bells to their feet. Last night I pulled the smallest one out of the line, and he said, "Private Rafi's brother, reporting." Warden, I don't have a brother.
+> I think I've found where the general had his tent, out in the Bonefield. Generals write everything down, so his papers may still be there. Would you dig them up? I want to know why his men are still marching. And then see young Rafi. He's been trying to tell me something for two days, and I keep saying "in a minute". I'm afraid that I say that a lot.
+~ Dig up the general's papers in the Bonefield, then ask Rafi Wain in Palmwell what is wrong.
+< "Dear Madam, it is my sad duty to inform you." All of these letters begin like that, and then they stop. He had three hundred of them to write, and he couldn't finish a single one. So he never told their families, and he never told his men that they were dead. He just goes on calling the roll. And when somebody doesn't answer, he fills the gap with whoever is nearest. That's us, Warden. That's Palmwell. That's the CHILDREN!
+@ 34 | mara | Into the Marrow Deeps
+= dg_marrow_0
+C badge Collect 5 marrow.3 : Name tags collected
+> There are whole halls under those bones, and the way in is a cave mouth at the west edge of the Bonefield. I have two things for you to do there, and I've written them both on your hand while you were looking at the map. The first is his soldiers. They want so much to be dismissed. Lay ten of them to rest. And collect the name tags out of the pit, because somebody will have to finish those letters.
+~ Enter the Marrow Deeps at the west edge of the Bonefield. Lay ten soldiers to rest, and collect their name tags.
+< Alwin Tarr. Josse Penn. Big Matthis. It really does say "Big Matthis". Thank you, Warden. I've got my good pen out.
+@+ 35 | mara | Gravelord Kethran
+= dg_marrow_2
+> The second thing is the General. They call him the Gravelord now, though I don't suppose that anybody asked him. Every skeleton in that desert is still marching, only because he won't say "dismissed". He's in the middle of the Deeps, calling the roll. When he asks for your name, don't tell him. You'll want to. That's how he gets people.
+~ Defeat Gravelord Kethran in the Gravelord's Court, in the middle of the Marrow Deeps.
+< He said it? At the very end, he said, "Company... dismissed"? ... Rafi's cousins all slept through the night, Warden. The smallest one snored. His mother sat there and listened to him until the sun came up.
+@ 35 | mara>nadira | To Whom It May Concern
+C card Collect 3 oasis_e : Finished letters collected from the villagers
+T rafi : We all wrote some. I did nine! Mara said to write it the way that you'd like to hear it. So I put, "Dear Madam, he was very brave, and he was a bit funny, and he wasn't by himself." Is that all right? I didn't know if I was allowed to say funny. ... I did the one for Big Matthis. I said that he was big.
+> The General never finished his three hundred letters, so I'm going to do it for him. But I only have two hands, and one of them has tea in it. So I asked for help at the well, and the whole of Palmwell came! They've been writing for two days. Would you collect the last ones, and see how Rafi is getting on? Then take them to Nadira. There's nobody left to post them to, but there's somebody who will read them out.
+~ Collect the finished letters around Palmwell, speak with Rafi, then take them all to Nadira at the well.
+< Three hundred. Give them here. I'll read them down the well, one every evening. It'll take me most of a year, and the water will remember them. ... This last one isn't to a mother. It's in Mara's writing. "Dear General. It was dry. It was not your fault. Yours sincerely."
+* a 5 General Kethran's Last Parade Coat
+

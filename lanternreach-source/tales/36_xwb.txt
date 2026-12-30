@@ -1,0 +1,29 @@
+== xwb | The Drawing Under the Floor | beetles | warren
+@ 11 | odo | Two Fingers Lower
+U stones Knock on 4 quarry : Hollow spots knocked on
+K beetle 4 : Ironshell Beetles moved out of the way
+> My mug slid off the table this morning, all by itself. I'm a big man, so everyone laughed and said I'd bumped it. But when I put a marble down on the quarry floor, it rolled away. This floor used to be flat, Warden. I'm the Tunnel Warden, and I think there's a hole under us. Would you knock on the stone in four places? If it's solid, it goes "tock". If it goes "tuck", come back quickly.
+~ Knock on the floor of Rustbottom Quarry in four places, and clear the beetles away.
+< It went "tuck" in all four places? I was hoping for at least one tock. Then it's hollow down there. We're all standing on a crust, like peas on a pie. And somebody must have dug that hole, because I didn't.
+@ 12 | odo | A Picture of a Crown
+C stones Mark 5 quarry : Hollow places marked with chalk
+T lise : Hold still, I'm joining up your dots. ... How odd. Most tunnels go toward something, but these go around something. Here are the points, and here is the band. It's a crown, Warden! Somebody is digging a crown under us, a hundred paces across. And look what's in the middle, where the big jewel would go. It's our camp.
+> Lise says that she can draw what's underneath us, if she knows where all the hollow places are. I told her that I'd rather not know. She said that isn't how surveying works. So take this chalk, walk around the quarry, and put a cross wherever it sounds wrong. Then let her draw her picture.
+~ Mark the hollow places in the quarry with chalk, then let Lise Coppervein draw them.
+< A crown, with us in the middle? Then this isn't some greedy rat who dug too far. When the last tunnel joins up, the whole camp will drop straight down, with the tents and the strongbox and all of us in our beds. That isn't a burrow, Warden. It's a trap the size of a quarry.
+@ 12 | odo | Stop the Digging
+= k_diggers,k_holes
+> By the look of Lise's drawing, we have a week before the floor falls in. I have three jobs for you in the Gnawtooth Warren, and you can do them all in one trip. The first is to stop the diggers. They work at the Dig Face, on the east side. Stop seven of them. Then stuff rubble into the five holes that come up under our beds.
+~ Stop seven tunnelers at the Dig Face in the Gnawtooth Warren, and plug five rat holes.
+< It's quiet at last. When you were gone I put my marble down again, Warden, and it stayed where it was. I've been looking at it for an hour. It's lovely.
+@+ 13 | odo | Picks and Shovels
+= k_picks,k_totems
+> The second job is our tools. They're digging our grave with our own picks! There are five crates of them in that stinking cave past the larder, so bring them back up. The rats have also built little towers out of junk and bones, to mark where the crown goes. Knock five of them over. I don't hold with towers.
+~ Bring back five crates of tools from the Midden, and topple five junk totems.
+< That's every pick accounted for. One of them has tooth marks in the handle. And you found spoons, buttons, one boot, and three of my best chisels. I'd blamed my cousin for those. I'll have to write him a letter.
+@+ 12 | odo | Who Stole the Cheese?
+= k_cheese
+> The third job is a small one. All of the camp's cheese is down there, too, stacked up in a larder like a dragon's gold. The lads know now what's under their beds, and they've had a hard week. If you pass that larder, bring back six wheels. I think that would do more for them than any speech.
+~ Bring back six wheels of cheese from the Cheese Larder.
+< It's only a little nibbled. I'll cut round the tooth marks. ... The lads all want to know who drew that crown, Warden. I told them it was rats. But Lise says that whoever planned it was very good at sums, and very angry with somebody. That doesn't sound like a rat. It sounds like a mother.
+

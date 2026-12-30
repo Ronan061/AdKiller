@@ -1,0 +1,11 @@
+// real fights: how far the arm is when a blow is felt (0.38 to 0.6 is the cut itself), and how much each side deals.  node tests/landing.mjs <build>
+import { open, sleep } from './harness.mjs'; const root = process.argv[2];
+const h = await open({ width: 500, height: 380 }, 1, root), { p, errs } = h; await p.goto(h.url('lanternreach.html')); for (;;) { if (await p.evaluate(() => !!(window.lanternreach && document.getElementById('loading').hidden))) break; await sleep(150); }
+const out = await p.evaluate(async () => { const L = lanternreach, P = L.player, wait = ms => new Promise(r => setTimeout(r, ms)), res = {}; L.startAs('bram'); L.S.tut = 9; L.gainXP(40000); await wait(1200);
+  for (const kind of ['bandit', 'wolf']) { const m = L.mobs.filter(m => !m.dead && m.kind === kind && m.x < 1500).sort((a, b) => a.lvl - b.lvl)[0]; if (!m) { res[kind] = 'none'; continue; } for (const o of L.mobs) if (o !== m && Math.hypot(o.x - m.x, o.z - m.z) < 60) { o.x += 200; o.sx += 200; }
+    const x = m.x - (kind === 'bandit' ? 24 : 0), z = m.z + (kind === 'bandit' ? 14 : 0); m.x = m.sx = x; m.z = m.sz = z; m.max = m.hp = 1e7; L.dbg.tp(x + 1.8, z); await wait(600); L.setTarget(m); P.auto = true; m.st = 'chase';
+    const r = { mine: [], foe: [], dealt: 0, taken: 0, t: [] }; let hm = m.hp, last = performance.now(); P.hp = L.maxHp(); let hp = P.hp; const t0 = last;
+    while (performance.now() - t0 < 14000) { await new Promise(q => requestAnimationFrame(q)); if (m.hp < hm) { r.dealt += hm - m.hp; r.mine.push(+(1 - P.anim.atk / P.anim.atkDur).toFixed(2)); } hm = m.hp; if (P.hp < hp - 0.5) { r.taken += hp - P.hp; r.foe.push(+(1 - m.anim.atk / m.anim.atkDur).toFixed(2)); } P.hp = L.maxHp(); hp = P.hp; }
+    P.auto = false; const med = a => a.sort((a, b) => a - b)[a.length >> 1]; res[kind] = { myHits: r.mine.length, myArm: med(r.mine), myRange: [r.mine[0], r.mine.at(-1)], dealt: Math.round(r.dealt), foeHits: r.foe.length, foeArm: med(r.foe), foeRange: [r.foe[0], r.foe.at(-1)], taken: Math.round(r.taken) }; m.hp = 1; m.st = 'return'; L.setTarget(null); await wait(300); }
+  return res; });
+console.log(root, JSON.stringify(out), JSON.stringify(errs.filter(e => !/404/.test(e)))); await h.close(); process.exit(0);

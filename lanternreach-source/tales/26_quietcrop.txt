@@ -1,0 +1,26 @@
+== quietcrop | The Quiet Crop | beacon
+@ 18 | ulf | Speak Softly
+C herb Look at 3 fw_mush : Mushroom beds looked at
+> Shh. Come closer. They don't like loud voices. I grow the mushrooms, and half of what this city eats comes from these racks. But this month they've stopped growing. I water them, I sing to them, and I tell them the news. Please have a look at the beds. Use your eyes, not your voice.
+? They're mushrooms. They can't hear you. : ... They heard that.
+~ Look at three of Ulf's mushroom beds on the upper terrace of Frostwatch.
+< Cold? The soil's COLD? Well, there it is. There's a hot pipe from the forge behind these racks, and that's what keeps them happy. If the soil's cold, then the pipe's cold. So somebody's taking my heat. ... Sorry, everyone. I raised my voice. It won't happen again.
+@ 18 | ulf | Follow the Pipe
+T pell : Pipe nine? No, no, there's no leak, I checked it on Monday, and on Tuesday, and also on Monday night! The heat goes in and it doesn't come out at Ulf's! Somebody's put in an extra tap, a really neat one, and it runs up to the gate! I'd like to meet whoever did it! And tell them off!
+U lamp Shut 1 fw_pump : The secret tap shut
+> Young Pell looks after the pipes. He's a good lad, but he talks like a kettle, so I have to see him outside. Ask him where my heat's going. If there's a tap that shouldn't be there, shut it, please. Then come and tell me about it. In here. Quietly.
+~ Ask Pell about the pipe, and shut the secret tap near the pump on the terrace.
+< It went to the gate? But there's nobody at the gate. There's only Halvard, and he's a warden, and wardens aren't allowed a fire while they're on duty. It would be a serious matter for him, if somebody were to report it. ... Let's not report it. Let's go and ask him.
+@ 19 | ulf>halvard | There Was an Incident
+K frostwolf 5 : Frostfang Wolves driven from the gate
+C feather Follow 4 lodge : Tufts of white hair followed
+> Go and see him for me. I don't do well with outside. It's very loud. They say that he's been taking hay up there, and that there are tufts of white hair in the snow, and that the wolves have been sniffing round the gate. So be careful. And be kind. A man doesn't steal a mushroom's blanket for nothing.
+~ Follow the tufts of white hair near the gate, drive off the Frostfang Wolves, then speak with Halvard Stone.
+< All right. ALL RIGHT. You've seen the hair. Yes. It's a goat. I always ask people if they've got any goats, because goats aren't allowed through this gate. It's my own rule. I made it after the incident. And in the first snow SHE turned up, with no owner, and she looked at me. She's in the old guard hut. She's called Regulation.
+@ 19 | halvard>ulf | Regulation
+T brannoc : A goat. In my guard hut. On my heating. ... Does she bite? Good. I've got forty wardens, and not one of them can keep the bakers' boys off the sledges. Write her down as a warden. Half pay. And tell Halvard that if he'd asked me, I would've said yes in the first place.
+> I'll have to tell the captain. I've put it in writing. It's eleven pages long, and there's a drawing of her. Would you take it to him for me? He's in the Hall of the Elders. If I lose my post, then I lose it. But tell him that she's no trouble. She only ate the ONE flag.
+~ Tell Captain Brannoc Vell about the goat, then bring the news to Ulf.
+< A goat with a job! So she gets her own pipe, and I get mine back. Look, they're coming up already. Three new caps since this morning. I've told them the whole story, and they liked the part about the flag. ... You can say goodbye to them if you want to. Go on. They like you. You've got a nice low voice.
+* a 4 Regulation's Half-Pay Bell
+

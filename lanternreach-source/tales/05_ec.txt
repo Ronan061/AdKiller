@@ -1,0 +1,38 @@
+== ec | The Empty Chair | kindling
+@ 15 | greta | A Bowl for Nobody
+T halvard : The empty chair at Greta's? You can't sit there, it's taken. Who by? Well, by... Hm. I've been Gate Warden for twenty years. I know the name of every soul in Frostwatch and most of the goats, and I've just told you that a chair is taken by nobody. I don't like that at all.
+T brann : I mend that chair every winter. It's always the left arm that goes, as if somebody leans on it to laugh. But nobody sits there, Warden. You tell me how an empty chair wears out.
+> I have forty regulars at my lodge, and every night I ladle out forty-one bowls. I put the last one down by the empty chair near the fire. Every night I think, "Greta, you old fool, who is that for?" And I've never once been able to stop myself. Somebody must know who sits there. Would you ask Halvard at the gate and Brann at the forge?
+? Who eats the bowl? : Halvard does, at midnight, when he thinks I'm asleep. That isn't the point.
+~ Ask Halvard at the gate and Brann at the forge about the empty chair.
+< So all of us walk around that chair, and none of us can say why. We've done it for thirty years! Well, I won't have it. I run a respectable lodge. If somebody is dining here, then they have a name, and I'm going to find out what it is.
+@ 16 | halvard | The Warden Not on the List
+C badge Dig out 4 ridge : Old wardens' badges found
+K frostwolf 5 : Frostfang Wolves cleared from the old post
+> I think Greta's missing guest was a warden. I keep the roll of every warden there has ever been, and thirty-one years ago there's a gap in it. It says Halvard Stone, Brannoc Vell, then nothing, then Aldous Pell. I always thought the pen was wet. But we held the ridge post that winter, and I remember four bunks. We each wore a badge. Would you clear the wolves off the old post and dig for them? If I'm right, there are four.
+~ Search the snow on Frostfang Ridge, by the old warden post, for four badges.
+< This one is mine, this one is Brannoc's, and this one is Aldous's. There's a bite out of it, and that's a long story. And the fourth one says "Ulla". There's no second name. She used to say that she didn't have one yet, but she was hoping to win one at cards. Oh. How do I know that, Warden?
+@ 16 | halvard>aldous | Won It at Cards
+T brannoc : Ulla. ... Say it again. That was the winter Hoarfang stirred in his sleep. Somebody lit the lantern by his den, he went quiet, and we had a feast. I wept all through it, and I told everybody it was the onions. There were no onions, Warden. We hadn't seen an onion since October.
+> There were four of us on that ridge, so the other two must have known Ulla as well. Speak with Captain Brannoc first. He ought to know who he has lost. Then go to Aldous, and go gently. He was the best sword we had. He came down off that ridge and never carried a sword again, and he couldn't tell any of us why. I don't think he knows.
+~ Speak with Captain Brannoc, then with Aldous Pell.
+< Ulla. I trap foxes for a living, Warden. I was the best sword on the wall, and one morning I put it down and took up foxes. I've been asking myself why for thirty years. We were going to be married in the spring. She said she'd win my surname off me at cards.
+@ 17 | aldous | A Hand of Cards
+C card Find 5 ridge_den : Playing cards dug out of the snow
+K bear 4 : Rimeback Bears driven off the den path
+> She must have lit the lantern by Hoarfang's den, and she never told me she was going. But she never went anywhere without her pack of cards, and she couldn't walk past a rock without scratching a rude word on it. She'd have left something for me. Would you dig for her cards in the snow on that path? The bears won't like it. Explain it to them.
+~ Search the path to Hoarfang's den for old playing cards. Beware of the bears.
+< These are the four aces and a joker. Four aces! It took me thirty-one years to find out that she was cheating. And she's written on the joker. "Aldous. You would have gone, so I got up early. Do not be sad. You will not know how." Oh, love. Oh, you magnificent cheat.
+@ 17 | aldous>greta | The Best Sword on the Wall
+T ilse : He asked me for something to help him forget again. I have a tea for that, and I had the cup in my hand. Then he laughed at one of those cards, all by himself, and I poured the tea on the fern. The fern no longer remembers that it's a fern. It's doing very well.
+> The man in the grey gloves sat in the snow outside my door last week. I thought he'd come to rob the traps, so I shouted at him. All he said was, "She talks about you constantly." I asked Sister Ilse for a tea that would make me forget Ulla again. But I've changed my mind. Tell Ilse that I don't want it. Then go and tell Greta who the chair is for.
+~ Tell Sister Ilse that Aldous does not want the tea, then bring Greta the name.
+< It's Ulla's! Of course it is! She sat there with her boots on my hearth, she cheated everybody in this room, and we loved her. She owes me for eleven suppers! Halvard! HALVARD! Put that bowl DOWN! She's having it tonight!
+@ 17 | greta | Forty-One
+U lamp Light 1 lodge : The den lantern lit with a story
+T aldous : I told it all. I did the aces, the boots, and the time she bet the Captain's trousers and won. I thought it would hurt, and it did. But the lantern lit, and I still have her. Did you see that? The light just winked, Warden. She's doing it on purpose.
+> The lantern by the den is dark now, and Hoarfang won't sleep long without it. But I won't have Ulla forgotten a second time to keep it lit. A carter told me about an innkeeper down south who tells her lamp stories, and it burns, and nobody is forgotten. Everybody in this lodge has a story about Ulla. So tonight we'll climb up there and tell them. Light the lantern for us, Warden. Aldous will go first.
+~ Light the lantern on the ridge above the lodge, then stand with Aldous for a while.
+< Tonight I ladled out forty-one bowls, and there were forty-one of us to eat them. It's the first time in thirty years that the number came out right. Sit with us, Warden. Not in that chair! ... Oh, go on, then. She would have dealt you in.
+* c 3 Ulla's Fifth Ace
+

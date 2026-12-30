@@ -1,0 +1,26 @@
+== mending | Somebody Is Mending Things | ds6_0
+@ 37 | lin | A Very Small Stitch
+T osric : Mending? In MY camp? We're soldiers. We haven't got time for that. ... What sort of a stitch was it? ... No reason. I'm only asking. Was it a neat one?
+> I used to wear the sunburst, so the soldiers here don't sit with me. I understand it. But each time I tear my cloak, I find it mended in the morning, and nobody will say who did it. It isn't only mine, either. It's tents, socks, and the flag. The stitches are tiny. I'd like to thank somebody, and I don't have a great many people to thank. Would you ask Captain Vane?
+? Does it matter who it is? : When everyone is polite to you and nobody's kind, it matters a lot.
+~ Ask Captain Osric Vane who is mending things in Ashcamp.
+< "Was it a neat one?" That's a strange thing for a captain to ask. ... I was taught to read a painted wall, Warden, and then a liar, and then a priest. I can read a captain. Let's not tell him that we've seen it. Let's give him something to mend.
+@ 37 | lin | Thread the Colour of Morning
+C wool Gather 5 temple_road : Threads from old temple banners gathered
+K cultist 5 : Sunscorned Cultists kept off
+> He's running out of thread. The last patch was done in fishing line. There are old temple banners along the road, and nobody weaves like that any more. When I was a child in the temple, we unpicked the old ones to make new ones. We said that a prayer lasts longer than the cloth does. The cultists will object. They always do.
+~ Gather threads from the old temple banners along the temple road, and keep off the Sunscorned Cultists.
+< Gold, and red, and that blue. I'd forgotten the blue. I'll wind it onto a spool, and I'll leave it on the barrel by his tent. I won't write a note. I think that a note would make him run.
+@ 38 | osric | Steady Hands
+C glove Bring in 4 temple_yard : Torn coats of the lost patrol brought in
+K tguard 5 : Temple Wardens pushed back
+> All right. You know. She KNOWS. She left a whole spool! ... After the first fight at the temple, my hands started to shake. I couldn't hold a cup, and I couldn't let the men see it. My mother was a sailmaker, so I tried a needle. And they stop, when I sew. It's the only time they do. I lost a patrol in that yard. Their coats are still out there. I'd like to bring them in, and do them properly.
+~ Bring in the coats of the lost patrol from the temple yard, and push back the Temple Wardens.
+< Four coats. This one's Hale's. He was always tearing this pocket. ... I'll mend them, and they'll go home to their families. I always write the letter first, and I never know what to say. But I can say, "Here's his coat, and it's whole." I can do that much.
+@ 38 | osric>lin | A Sewing Circle of Hard Men
+T tamsa : I saw it in a dream: eleven soldiers in a ring, each with a needle, and all of them swearing. I thought that it was a vision of war. Tell the captain that I'm very glad to be wrong. And I've got a shawl that needs doing.
+U banner Hang up 1 ash_camp : The mended flag hung up
+> I told the men last night. I just held up my hands, and I let them shake. Nobody laughed. Then Sergeant Dunn said, "Mine too, sir." And then six more of them did. We meet after supper now. Hang up our flag for me, will you? Everybody did a piece of it. Tell Elder Tamsa that there's a chair for her. And tell Lin that there's one for her as well. It isn't at the end. It's in the middle.
+~ Hang up the mended flag in Ashcamp, invite Elder Tamsa, and then tell Lin that there is a chair for her.
+< In the middle? ... They want me to show them the gold stitch. The one from the temple. I haven't done it since I left, because I thought that it belonged to them. But a stitch doesn't belong to anybody, does it? It just holds things together. ... Excuse me, Warden. I don't want to be late. I've never been expected anywhere before.
+* a 5 Cloak of a Hundred Small Stitches

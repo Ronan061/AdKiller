@@ -1,0 +1,42 @@
+== np | The Polite Prisoner | o_fires
+@ 21 | ostrava | He Turned Himself In
+T quenn_gate : Good evening, Warden. We have nearly met several times. My name is Alder Quenn. Do sit down. I am afraid the bench is damp, but I have asked for a cloth. There is a very old lantern above the Captain's gate, and there is a person in it. I gave myself up because I wanted the Captain to ask me about it before I did anything. I find that people prefer to be asked.
+> I have a prisoner, and I did not arrest him. A tall man in grey gloves walked up to my gate in a blizzard and said, "I believe you are looking for me." I had never heard of him! He has been in my cell for three days. He has made his bed, he has mended the lock, and he has written me a thank-you card for the soup. My guards like him. Go and find out what he wants.
+? He mended the lock? : It was sticking. Now it closes beautifully. I am furious.
+~ Speak with the prisoner at Northgate.
+< So this is the man who has been putting out the lanterns. And he told you that every light we have is a person. I have two hundred soldiers under that lantern, Warden, and an army of madmen outside. I cannot afford for that to be true. So find out whether it is.
+@ 21 | ostrava | Unlocked
+C letter Find 4 gate_road : Quenn's scattered papers found
+K snowhulk 3 : Snowhulks cleared off the road
+> The prisoner says that he was carrying letters when he came up the road, three hundred years of them, and that the storm blew them away. If he is lying, you will find nothing. If he is telling the truth, I do not want the Rimecult to get them first. Search the road, and watch out for hulks. And if you see that the cell door is open, I know. It is always open. He says it gets stuffy.
+~ Search the snow along the road near Northgate for the prisoner's papers.
+< "Day 1. Her name is Lark. She hums when she cannot find her shoes. Day 2. Her name is Lark." He wrote it on every page, every day. Look at the last one. It says, "Day 109,574." I had prepared a speech about the law. I do not think that I am going to give it.
+@ 21 | runa | How to Build a Lamp
+T quenn_gate : I was the lampwrights' apprentice, so mostly I swept up. There was one old lantern that never went out, and every town wanted a copy. But our copies went out each night, and then the Old Hungers stirred. One evening my master wept, and my wife Lark said, "Try me." She thought that it would be for an hour. I wrote her name on my hand while I still knew it. In the morning I did not know what it meant, but I went over it again in ink, and again every day after that. One day she came back to me.
+> I've taken the gate lantern apart and put it back together, and now I need a drink. There's no wick in it, and there's no oil. It's a very well-made box with a very kind feeling inside. I build hinges, Warden. I'm not qualified for this! The grey fellow knows how the lanterns were made. Ask him, and get him to use small words. Then bring me the small words.
+~ Ask the prisoner how the lanterns are made.
+< He wrote her name on his hand every day for three hundred years? I once forgot my own name day because I was busy with a bucket. Right. If somebody built these lanterns, then somebody can build them better. Hold my tongs.
+@ 22 | runa>ostrava | Better
+C ore Mine 5 gate_ore : Good gate iron mined
+L zealot 3 0.5 Blue cult iron : Pieces of blue cult iron
+> I've found out why he's in such a hurry. The lamps are cracked, Warden. They've been burning on half a spell for three hundred years, and the names inside are wearing thin. After another winter some of them will be gone, and then nobody can ever bring those people back. He didn't tell you that, did he? No, he wouldn't want to be a bother. I'm going to build a new frame. Bring me good iron, and some of that blue iron the zealots wear. Then tell the Captain what I told you.
+~ Mine iron near Northgate and take blue iron from the Rimecult zealots. Then see the Captain.
+< They are wearing thin? And he sits in my cell and tells me that the soup is lovely. Warden, I have been holding the wrong man. He let me do it, because it seemed to be important to me.
+@ 22 | ostrava | The Man Who Told Them
+L zealot 1 0.3 Letter to Skaldrun : A letter to Skaldrun found
+K zealot 6 : Rimecult Zealots defeated
+> Somebody has taught the Rimecult about the lanterns. They know exactly which ones to break, and they know that winter wakes when they do it. My guards say that Quenn must have told them, but I no longer believe it. The zealots carry letters. Fight your way through them at the cairns, and get me one that names the person behind this.
+~ Defeat Rimecult zealots at the cairns and search them for letters.
+< "To Skaldrun. The masters burned one name and made a lamp. We shall burn thousands, and make a sun. Break the lights of the north, and let the old wolf wake. I will see to the south. Solenne." He means to build a sun out of people, Warden. And I have read that name before. It is in Quenn's letters. Solenne was his pupil.
+@ 22 | ostrava>quenn_gate | Goodbye, and Thank You
+U brazier Light 1 gate_fire : The gate lantern lit with a story
+> The gate lantern went out last night. Quenn did not touch it. It simply wore through. For about a minute we all remembered her: Captain Rosalind Marsh, who held this gate before there was a gate. Runa has built the new frame. My soldiers have lined up, and each of them has said something true about somebody they have lost. It was the longest night of my career. Light it, Warden, and then tell Quenn whether it worked. He has been pretending not to watch.
+~ Light the new gate fire at Northgate, then tell the prisoner.
+< It is burning, and you still know who she is? With only words? ... Forgive me. I have been putting them out one by one, and all that time I was missing the other half of a sentence. I was there when they said the first half, Warden. I was sweeping. If only I had listened. I must go south. I once taught somebody something very dangerous, and he was an excellent student.
+@ 22 | runa>maudrey | An Empty Cell
+T ostrava : He is gone, and the bed is made. He left a card for every guard, by name, and he asks after their children. Mine has only one line. It says, "Captain: next time, do ask." I command the whole north, and I have been told off by stationery.
+> He has left, hasn't he? He took nothing but my smallest hammer, and he left me the finest file I've ever seen, so I believe I've been traded with. Look in on the Captain, because she'll be stamping. Then go down the pass to Reeve Maudrey in Murkholm and ask whether he came through. He once asked me, very quietly, whether the road to the drowned abbey was still there. I didn't like how he asked it.
+~ See Captain Ostrava, then carry word to Reeve Maudrey in Murkholm.
+< A man in grey gloves? Yes, he came through at dusk. He stopped at the edge of the planks and looked out at the abbey for an hour, in the rain, with his hat off. I took him some eel pie. He said, "You should not be kind to me here." Then he ate all of it. What did that man do at our abbey, Warden?
+* w 4 Runa's Second-Smallest Hammer
+

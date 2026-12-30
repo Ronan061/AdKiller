@@ -1,0 +1,2 @@
+import fs from 'fs'; let t = fs.readFileSync('work/patch5.mjs', 'utf8'); t = t.replace('const LAND = [205', 'const BLOW_MS = [205').replaceAll('LAND[', 'BLOW_MS[');
+t = t.replace("// ---- drawn for everyone", () => "rep('main.js', '    if (m.stun > 0) { m.stun -= dt;', \"    if (m.st !== 'chase') m.wind = false;\\n    if (m.stun > 0) { m.wind = false; m.stun -= dt;\");\n// ---- drawn for everyone"); fs.writeFileSync('work/patch5.mjs', t);

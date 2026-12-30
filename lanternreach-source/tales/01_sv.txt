@@ -1,0 +1,54 @@
+== sv | The Thank-You Cards | lanterns,nl_stranger
+@ 4 | pip | With Thanks
+C card Take 3 glowcap : Thank-you cards found
+> Twelve of my lanterns have gone dark, and not one of them is broken. The wick is fine and the glass has been wiped clean. Somebody even left a card under one, in lovely handwriting. It says, "With thanks. You have done enough." Mister Vesper by the lake has owned up to putting out eight, so somebody else did the other four. Would you look around the Glowcap Wood for more cards?
+? Maybe they are just very polite. : That's what worries me. I can handle rude. I grew up with rude.
+? Was it you, Pip? : Me? I spell "lantern" with two Ns and hope for the best. Look at that handwriting. That person owns a ruler.
+~ Look under the dead lanterns in the Glowcap Wood. Good paper, tidy corners.
+< You found three more, and each one is different! This one says, "With thanks. Rest now." And this one says, "With thanks. They should have asked you twice." Asked who twice? There's nobody here but a lamp post! It sounds as if he's talking to the lantern, Warden. I don't like it, however nice the ink is.
+@ 4 | pip | Pip Investigates
+T tobbin : Grey gloves? Yes, I sold him a pair last week. He was tall, he had a soft voice, and he paid full price without haggling. I nearly called the guard. Then he asked how old my lantern was. I said it was three hundred years old, and he said, "Yes. I know." After that he wished my anvil a pleasant evening.
+T ysolde : I did see a stranger. I tracked him from the lake to the wood and never once heard him step on a twig. When I came round the last tree he was sitting on a log, holding out half of his sandwich to me. It was cheese and onion. He said I looked tired. I've never been so insulted, or so well fed.
+> I'm a detective now, and I've made a badge. It's a bottle cap, but it's a very serious bottle cap. Somebody must have seen the person who left those cards. Could you ask Tobbin at the smithy and Ysolde at her camp whether they've met a stranger? I can't ask them myself. I get nervous and confess to things.
+? What did you confess to last time? : Eating a pie that turned out not to be missing.
+~ Ask Tobbin at the smithy and Ysolde at her camp about strangers.
+< So he's tall, he wears grey gloves, and he shares his sandwiches. That isn't Mister Vesper! Mister Vesper says sorry to the lamps, and this man says thank you to them. There are two people putting out our lanterns, Warden, and both of them are polite. How am I supposed to be angry at that?
+@ 4 | pip>maren | The Post That Remembered
+K grubber 5 : Moss Grubbers chased off the post
+U lamp Look at 1 glowcap : The coldest lantern studied
+> Something strange happened last night. The lantern on the wood road went out while I was standing under it, and at that moment I remembered a song. It was a skipping song, and a girl was singing it. But I never had a sister, Warden, and I never knew any girl who sang that. So whose memory is it? Grubbers have crawled all over that post since. Clear them off, look closely at the lantern, and tell Maren what you find. I'm a bit too scared to.
+~ Clear the grubbers in the Glowcap Wood and look closely at the coldest lantern there.
+< There are letters scratched on the inside of the glass? And they're almost worn away? Sit down, Warden. No, on second thought, let me sit down. I'm older, and it's my chair. I've polished that lantern every spring for forty years, and I never saw any letters.
+@ 5 | maren | Things We Do Not Ask
+C page Take 4 tower : Pages of the lampwrights' ledger found
+T ysolde : Did Maren send you? Then she's finally worried enough to be useful. My grandfather used to say, "Count your children before you light the lamp, and count them again after." I thought it was a joke. He never laughed when he said it, though, and he always counted us twice.
+> When I became Keeper, the old Keeper gave me a key, a hat and one rule: never ask what the lanterns burn. I was twenty, so I took the hat and did as I was told. But now a lantern has letters scratched inside it, and I want to know why. The lampwrights who built the lanterns kept a ledger at the Old Watchtower. Bring me what is left of it. Then ask Ysolde what her grandfather used to say about lamps.
+? Don't they burn oil? : I've been Keeper for forty years, and I've never once bought any oil. I only noticed that last Tuesday. It's remarkable what a person can manage not to notice.
+~ Search the ground around the Old Watchtower for ledger pages, then speak with Ysolde.
+< This page says, "First of our own making, Hollowmere. Given freely by", and then there's a hole burned through the paper where the name should be. The second lantern has a hole, too, and so does the third. It goes on for three hundred lanterns, Warden. Somebody gave something for every one of them, and even the paper has forgotten who they were.
+@ 6 | maren>pip | The Girl in the Painting
+T tobbin : That painting shows the founders of Hollowmere. There are nine of them. I'll count them for you. One, two, three... ten? There's a young woman at the end with a lamp in her hands. Warden, I dust this painting every Sunday, and I never saw her. She must have been there all along. I need to go and sit on my anvil.
+> The lantern that went out in the wood has a number inside its glass, and the number is one. It's the first lantern the lampwrights ever made. Tobbin has an old painting from that same year, with all the founders of Hollowmere in it. Go and ask Tobbin how many people are in the picture, but don't say why. Then tell Pip whatever you learn. He has earned it, bottle cap and all.
+~ Ask Tobbin about the painting of the founders, then tell Pip.
+< There are ten, and the tenth one is holding a lamp? Warden, I know her. I mean, I've never met her, but I know that she hums when she can't find her shoes. The skipping song was hers! She's been dead for three hundred years, and I have her song stuck in my head.
+@ 7 | pip | A Stakeout, With Snacks
+K spinner 6 : Silkthorn Spinners cleared from the watch post
+U post Light 2 tower : Bait lanterns lit
+> I want to catch the man in the grey gloves, and I have a plan. We light two big lanterns by the watchtower and hide. When he comes to put them out, we jump out of a bush and ask him very firmly what he thinks he's doing. I've packed cheese. First, though, please clear the spiders out of the Silkthorn Copse. I can't hide in a bush that already has something in it.
+? What if he runs? : He says thank you to lamps, Warden. I don't think he's a runner.
+~ Clear the spinners from the Silkthorn Copse and light two lanterns by the watchtower.
+< I waited all night, and I never saw him. But when I woke up there was a blanket around me, the cheese was gone, and there was a card. It says, "With thanks for the cheese. You kept a good watch. Your grandmother did too." I never told anybody about my grandmother, Warden. How old is this man?
+@ 8 | pip>maren | One Name
+C letter Find 1 hollow : The stranger's long letter found
+> There's a map drawn on the back of the cheese card, and it leads to Bramble Hollow. I think he's left something there for us. I'd go myself, but I tried being brave last night and I'm all out until Thursday. Would you go and find it? Please take it straight to Maren. If I have it, I'll only read it on the way and cry.
+~ Search Bramble Hollow for whatever the stranger left there.
+< It's a letter to me. "Keeper, a lantern does not burn oil. It burns a name. Somebody gives theirs, and from that night nobody alive remembers them, not their mother and not their husband. The girl in your first lantern has held that light for three hundred years, and I am taking her home. I am sorry about Rootjaw. I did not know that her light was what kept him asleep. Her name is Lark." Warden, I've been so proud of those lanterns.
+@ 8 | maren | Lark
+U stones Set 1 maren_yard : A stone for Lark set up
+T pip : I put the sign on the post myself. It says, "Lark, who held the first light." I spelled it three times to be sure. Then I hummed her song, and I know that lamps don't hum, Warden. I do know that. But somebody joined in on the second verse.
+> I won't have that girl be a number inside a lamp. Set a stone beside the lantern here in the village, and we'll carve Lark's name on it. Nobody has written it down in three hundred years. Then go and see Pip, who's making a sign for the post in the wood. After that, somebody has to find the man in the grey gloves. He isn't wicked. But if he puts out every light in the land, worse things than Rootjaw will wake up.
+? What if he won't stop? : Then you'll have to give him something better than being right.
+~ Set the stone near Maren in Hollowmere, then speak with Pip.
+< It looks well there. Three hundred lanterns means three hundred people who said yes, and not one of us ever thanked them until a stranger did it on nice paper. Take this, Warden. Pip wants you to have it. The next dark lantern is on the road south, so I expect that's where he went. When you find him, be kind.
+* c 3 Pip's Serious Badge
+

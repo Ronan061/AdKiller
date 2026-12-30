@@ -1,0 +1,27 @@
+== othervows | Brother Tull's Small Print | w_fins
+@ 23 | tull | A Great Many Promises
+C card Find 4 murk_edge : Promise slips found
+> I say that a lamp's a promise. People like that, so they ask me for other ones. "Brother, promise me that you'll feed my cat." "Promise me that you'll give back my spoon." I always say yes, and I write each one down on a slip of paper. Last night the wind took the box. There are a hundred and twelve of them, and I don't remember which ones I've kept! Please find what you can.
+? Why don't you ever say no? : I've been meaning to try it. I promised somebody that I would.
+~ Find Brother Tull's promise slips along the edge of the mire.
+< Four of them. Let me see. "Give Nessa her spoon." "Say good evening to the heron." "Tell Elsie's father the one about the duck." And this one's in my own handwriting, and it only says, "Rest." I don't remember writing that. I can't think when I'd have found the time.
+@ 24 | tull | Spoon, Heron, Duck
+T nessa : My ladle! It's not a spoon, it's a LADLE. My aunt lent it to a sailor thirty years ago, and he promised it back on his deathbed. That's what I call good service. I'd like to give the man a discount, but he's dead.
+T elsie : He's over there, under the willow. My dad. I'll stand next to you while you do it. ... "So the duck says, put it on my bill." ... He would've laughed so much. He never got to hear the end, you see. He fell asleep in the middle.
+K bogfin 5 : Bogfin Lurkers kept off the heron
+> I can't leave the lamp, so would you do three of them for me? Take Nessa her spoon. Tell Elsie's father the joke, she'll show you where he is. And the heron stands out in the pools, where the bogfins are. You only have to be polite to him. His wife used to do it.
+~ Return Nessa's spoon, tell Elsie's father a joke, and keep the Bogfin Lurkers away from the heron.
+< You did all three. ... I've been sitting here, and I've been counting, Warden. If I do two a day, I'll be finished when I'm ninety-four. If nobody asks me for anything else. And somebody asked me for something while I was counting.
+@ 25 | tull>maudrey | The Fourth Slip
+T cobb : Him? He sat up with my brother for six nights. He's mended my roof, he's named two of my boats, and he once held an eel for me. I don't think that he's slept since the spring. Has anybody ever promised HIM anything? ... No. I didn't think of it either.
+> The one that says "Rest" bothers me. I must have promised it to somebody, or I wouldn't have written it down. Would you ask Cobb? He's known me the longest. If he doesn't know, then ask the Reeve. I'll just trim this wick. And that one. And then the other forty.
+~ Ask Cobb Marsh about Brother Tull's last promise, then speak with Reeve Maudrey.
+< I know who he promised it to. It was his old teacher, on her last night. She made him say it twice. And he's put it off for nineteen years, because everybody else came first. Well, I'm the Reeve of this town, and I've had enough of it. We're forty-four people, and we've got one lamp. I think that we can manage it between us.
+@ 25 | maudrey>tull | The Town Keeps the Lamp
+U lamp Trim 3 mire_w : Lamps trimmed for Brother Tull
+K sludgewisp 5 : Sludge Wisps kept away from the lamps
+> Everyone gets one hour. I've made a list. Nessa's got the first one, and Cobb says that he'll do two if nobody mentions it. You take the lamps out in the western pools, where the wisps are. I'll go and tell him. He'll argue, so I'm bringing his own handwriting.
+~ Trim three lamps in the western pools, and keep the Sludge Wisps away from them.
+< I slept for fourteen hours! I dreamed about absolutely nothing. It was wonderful. ... And I came out, and it was still lit. I'd always thought that if I closed my eyes, it would go out. All these years, I'd been telling people that the lamp meant they weren't alone. Nobody ever told me that it worked in both directions.
+* c 4 A Slip That Says "Rest"
+

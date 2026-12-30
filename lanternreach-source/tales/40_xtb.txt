@@ -1,0 +1,34 @@
+== xtb | Five Bowls | - | trollhold
+@ 19 | bjarn | An Old Camp
+C relic Dig out 5 white_hills : Bowls dug out of the snow
+K snowhulk 3 : Snowhulks kept off the old camp
+> There was a camp up on the white hills once. They were traders, a family, and they were good people. I was meant to stand watch for them that week, and I was... late. When I got there, I found only snow, and one very big set of footprints. That was forty winters ago, and I never went back to dig. It's my knees, you know. Would you go? You should find five bowls. They always set out five.
+~ Dig in the snow on the white hills south of Kettlehearth for what is left of an old camp.
+< Four, five. Yes. That's the father, the mother, two uncles, and the old fellow with the fiddle. And what's this? It's a piece of wood with little ducks carved on it. That's from a cradle. No. No, there was no cradle. ... If there was one, it was empty. Leave it, Warden. I said LEAVE it.
+@ 20 | bjarn | The Collector
+C rune Copy 4 kettle_road : Troll marks by the road copied
+T garrow : I can read a bit of troll. It's mostly numbers and insults. This one is Hoarjaw's mark, an old jaw with a line under it. After that he scratches one stroke for every camp he has pulled down. Hold up the lamp. ... It goes right round the stone, Warden, and then round the next one. My uncle's camp is on there. He's the reason that nobody lives between here and the gate.
+> The troll who did it is called Old Hoarjaw. Everyone thinks he's only a story that I tell, about my missing fingers. But he's real, and he leaves marks on the stones along the road. I've never had the stomach to find out what they say. Copy them down and show them to Garrow Flint. He can read them. And don't tell me the number.
+~ Copy the troll marks along the Kettlehearth road, then have Garrow Flint read them.
+< I asked you not to tell me the number, and now you're standing there with a face like a church. Is it that many? ... I've been telling jokes about that troll for forty years, Warden. You joke about a thing so that you don't have to go and look at it. Right. I'm done joking. Hand me my boots.
+@ 21 | bjarn | The Frozen Larder
+= rf_larder,rf_tusks,rf_pass
+> Hulda says that I'm too old to come with you. So I have four jobs for you in Rimefang Hollow, and I'll sit here and be useless. The first one is the Frozen Larder, west of the first hall. The trolls keep everything there that they've carried off. Bring back whatever still belongs to somebody. And bring me tusks and troll hair, as proof. When I say things these days, people have stopped believing me.
+~ Bring back stolen supplies from the Frozen Larder in Rimefang Hollow, with tusks and troll hair as proof.
+< I'll see that it all gets home. ... There's a fiddle in here. Look, the strings are gone, but it's... I know this fiddle, Warden. I used to dance to it. I'll keep hold of that one, if it's all the same to you.
+@+ 21 | bjarn | Things That Crawl
+= rf_crawlers,rf_silk,rf_drift,rf_eggs
+> The second job is his pets. Old Hoarjaw keeps great pale spiders. They follow him about and finish whatever he leaves, and hundreds of them are nesting in the Bone Drift. Kill eight, smash their nests, and bring me the silk. It's stronger than rope. I'd like to make something nice out of something horrible. That's all I'm good for these days.
+~ Kill the Rime Crawlers in Rimefang Hollow, smash six nests in the Bone Drift, and gather frosted silk.
+< That's the nastiest job I ever gave to anyone, and you did it without a word. Here. I've made you a charm out of the silk. I was up all night with it. I don't sleep well when things are going right.
+@+ 21 | bjarn | Scratches in the Ice
+= rf_runes
+> The third job is a strange one. Trolls keep count. When they pull down a camp, they write on a stone what they took from it. There are loose stones like that in the Great Thaw, so bring me six. I know what Hoarjaw took from my camp. I'd like to see whether he wrote down anything that he didn't get.
+~ Gather six troll rune stones from the Great Thaw.
+< Hm. Most of this is only counting. It's so many days until some crowning, and you'd better tell Hulda about that. But look at this old one. "Five taken. One small one, gone. Tracks of a man, going down." ... So he counted it, too. Well. That's that, then. Never you mind what it means.
+@+ 22 | bjarn | Old Hoarjaw
+= rf_hoarjaw
+> The last job is Old Hoarjaw. He's in the Bone Drift, north-west of the Great Thaw. He's slow now, but he still hits like a falling tree. In every tavern from here to the gate I've said that I'd do it myself one day. I never will. So tell him that you come from the camp with the five bowls. He won't know what you mean. Say it anyway.
+~ Old Hoarjaw lives in the Bone Drift, in the north-west of Rimefang Hollow.
+< You said it to him, about the five bowls? ... I've waited forty winters to hear that. Thank you, friend. Truly. And if Hulda asks you about a cradle, you didn't see one. She asks a lot of questions, that girl. She always has.
+

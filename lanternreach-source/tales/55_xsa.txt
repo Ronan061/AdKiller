@@ -1,0 +1,32 @@
+== xsa | The Man Who Fell Upward | - | storm
+@ 35 | oren | He Came Down on Wednesday
+C feather Collect 4 pan : Things that fell from the sky collected
+T ilsa : I spoke to your driver. He is quite calm now, but he will not go outdoors. He says that there is a castle up there, and that it is full of jars, as far as you can see. All of them are sealed. A woman made of wind walks up and down between them, and she counts. He asked her what was in the jars, and she started to cry. That is when he fell.
+> There's a tornado over the saltpan, and it hasn't moved in a month! Who ever heard of a tornado that stands still? One of my drivers walked too close, and it took him straight up. Two days later he came down in a tree. We don't HAVE any trees, Warden! Go and see what else has fallen out of it. And talk to Ilsa. He'll only speak to her, because she doesn't say "there, there".
+~ Collect what the tornado has dropped on the Glittering Saltpan, then ask Ilsa Ketter what the driver told her.
+< These are leaves. GREEN ones! And here's a fish, and it's still wet. And what's this? It's a stopper from a jar, with a crown stamped on it, and there's a drop of something on the cork. ... Warden, I've lived here for sixty years, and I've only smelled this twice. That's RAIN.
+@ 36 | oren | The Princess Who Asked
+C stones Copy 4 pan : Old carvings on the saltpan copied
+T tamsa : You have brought me her picture! That is Zephyrine, the daughter of Pharos, the Sun-King. This land was still green then. But he told the sun to stand still, and everything began to dry. She went to him and said, "Father, the gardens are thirsty," and he did not even look up. She asked him for a hundred days. Then she took all the rain, every drop, up to where he could not reach it. She said that she would bring it back when he said please. ... He never did, Warden. She is still waiting. That is why there is a desert.
+> Somebody has got our rain in a jar, Warden! All of it! My father drove camels through here, and so did his father, and they both said, "It has always been like this." It has NOT! There are old carvings out on the saltpan. I've used them to sit on. Copy them, and take them to old Tamsa. She'll know who that crown belongs to. She remembers things from before she was born, and it's very unnerving.
+~ Copy the carvings on the Glittering Saltpan, then take them to Elder Tamsa by the Sunken Temple.
+< So she has been offended for two thousand years? I work with camels, so I know what that's like. Beatrice once didn't speak to me for a month because of a hat. But the whole desert died of it, Warden! And now that wind has grown so strong that it takes people. This month it took my driver. Next month it'll take my road.
+@ 36 | oren | Into the Eye of the Storm
+= dg_storm_0
+C keg Open 5 storm.5 : Rain jars opened
+> You have to go up through that tornado. My driver says that it doesn't hurt. He says it's like being sneezed. I have two things to ask, and I'll say them loudly, so that you hear both. First, there are the Cloud Wardens. They were her palace guard, and they've forgotten how to stop. Clear out ten of those. And the JARS! There are some by the bridge! Pull out the stoppers! Pull out all of them!
+~ Step into the tornado on the Glittering Saltpan. Defeat ten Cloud Wardens, and open the rain jars on the Windswept Bridge.
+< I was standing outside just now, and something hit me on the head. I thought it was a bird. I looked up, and it hit me in the eye. ... It was a drop of rain, Warden! Is that all of it? No? There's MORE?
+@+ 38 | oren | Zephyrine, the Storm Queen
+= dg_storm_3
+> The second thing is the queen. I tried to do it kindly. I sent a letter up on a kite, and I said "please". I said it from all of us. The kite came down in very small bits. I think that it has been too long, and there's nothing left up there but anger with a crown on. Be careful, because she calls down lightning. And if you get the chance, tell her that her father was a fool. He should have looked up.
+~ Zephyrine waits on the Storm Throne, at the end of the Eye of the Storm.
+< The tornado is gone, and the sky is... What IS that? What's all that grey? Is it coming HERE? SOMEBODY! GET THE CAMELS IN! ... No! DON'T get the camels in! LEAVE THEM! LET THEM SEE IT!
+@ 37 | oren>saffa | The First Wet Thursday
+U flower Look at 4 pan : Flowers on the saltpan looked at
+T tamsinw : ... It's wet. ... I've been sitting here for an hour. I drove through it with my mouth open. ... You can hear it on the canvas. I'd always wondered what the canvas was for.
+> It rained on the saltpan for a day and a night! And now people say that something is growing out there, in the salt! I don't dare to go and look, in case it isn't true. You go, and look for me. And see whether Tamsin is all right. She has parked her cart in the middle of the square, and she won't come down. Then tell the Captain that everyone is taking the day off. It's Beatrice's birthday.
+~ Look at the flowers on the Glittering Saltpan, see to Tamsin Wain, then tell Captain Saffa that everyone is taking the day off.
+< They're doing WHAT? The whole garrison is out in the square, holding up their helmets to catch it. I went out there to put a stop to it. ... It goes down the back of your neck, Warden. Did you know that? Nobody ever tells you that. ... I've given them until sundown.
+* a 5 Zephyrine's First Raincoat
+

@@ -1,0 +1,37 @@
+== an | Anything but Why | ds6_0
+@ 37 | osric | The Heavy Door
+T lin : He sent you to ask me why. They all ask that in the end. Ask me something else. I know the prayers and the watches, and I know which step creaks. ... No? Then bring me my prayer beads. I threw them off the temple road on the night I left. If they are still out there, I will tell you why. I rather hoped that they would not be.
+> We're going to attack that temple soon, and Lin will be our guide. So I need to be sure of her, Warden. She knows everything about the place, and she'll answer any question except one. She won't say why she joined. I don't think she's a spy. I think it's worse than that. Go and ask her. You have the sort of face that people tell things to.
+~ Ask Lin Asharra why she joined the Temple of the Sun.
+< She didn't say no. For Lin, that's practically a hug. So go and find the beads.
+@ 38 | lin | Prayer Beads
+C relic Find 3 temple_road : Prayer beads found
+K cultist 5 : Sunscorned Cultists defeated
+> The beads are red glass. I threw them as far as I could, and then I ran. I have good aim, so they could be anywhere between here and the temple stairs. The cultists will not let you search in peace. Some of them are very young. If they run away, let them go. I ran, too.
+~ Search along the temple road for red glass beads.
+< There were twelve beads on that string, one for each year, and you have found three. That is about right. That is how much of her I have left. ... I had a little girl, Warden. I know it only because of the beads. She made them for me, and I cannot remember her face.
+@ 38 | lin | Why
+T tamsa : Lin's child? Yes, I have dreamed of her. I see a lamp in a stone room. It burns very brightly, and it sings rude songs. Solenne keeps it close to him. Hers was the first name he ever took, and it frightens him, because it will not wear out. Tell Lin that. And tell her that the songs are VERY rude.
+> My daughter had a fever. Solenne came, with his kind voice, and said, "If she gives her name to the sun, she will burn forever and never be ill." She laughed, because she thought that it was a game. By morning I had forgotten her. I was weeping, and I did not know why, and he told me that it was joy. So I joined him out of gratitude, and I served him for six years. That is why, Warden. Ask Tamsa whether she has ever dreamed of a child. I have never dared to.
+~ Ask Elder Tamsa whether she has seen Lin's child.
+< She sings rude songs? ... That is "The Camel's Behind". It has fourteen verses, and I taught it to her. Her grandmother did not speak to me for a month! She is in there, Warden. She is in that lamp, and she is SINGING at him!
+@ 39 | osric | Everybody Shout
+U banner Raise 4 temple_yard : Signal banners raised
+K sleeper 5 : Dustwrapped Sleepers put back to rest
+T oren : Is it time? Good! I have forty camels, a hundred cups of tea and one word, and I've been saving it. Put up those banners, Warden, and then stand to one side of the gate and cover your ears. When I was young, I once called a camel back from another COUNTRY.
+> There are a hundred and four sleepwalkers in front of that temple, and they're our own people. We can't fight them. So we're going to shout. Every town has sent somebody who has a name to call, and when the walkers hear their own names, they'll wake up. Raise the banners, so that everyone knows where to stand. Put those Dustwrapped Sleepers down before they get in the way. Then go and tell Oren. He'll be the loudest.
+~ Raise the banners around the temple, put the Dustwrapped Sleepers to rest, then tell Oren Saltwhistle in Dunehold.
+< I've been in eleven battles, Warden, and I never heard a noise like that. Four hundred people were shouting different names at a wall. Then a girl walked out with a shovel in her hand, blinking, and she said, "Father, you're EMBARRASSING me." And after her, they all came.
+@ 39 | lin | The Light That Sang
+K solenne 1 : High Priest Solenne defeated
+U lamp Open 1 temple_yard : The singing lamp opened
+> All hundred and four are free. But Solenne is still up there with his little sun, and he has my daughter's lamp beside him. I am going to stand at the bottom of the stairs and sing verse nine as loudly as I can. It is the worst one, and he hates it. While he is busy hating it, you go up and stop him. Then open her lamp, Warden. I do not trust my hands to do it.
+~ Defeat High Priest Solenne on the high floor of the Sunken Temple, and open the singing lamp.
+< Shh. She has gone to sleep on my knee. I know that it is only a light. I do know that. But she is warm, and she is heavy, the way they are when they have really gone. Mina. Her name is Mina. Will you listen to that? My daughter SNORES.
+@ 39 | osric>tamsa | What Solenne Woke
+T lin : Solenne was afraid of the dark, you know. That is all it ever was. He was a frightened boy, and his teacher could not bear to tell him that the dark comes for everybody. Go to Tamsa, Warden. The sun he was building did not go out. It went down, under the glass.
+> It ought to be over, but the ground hasn't stopped shaking since. Solenne's sun was made of thousands of stolen names, and it's sunk down into the crater. That's where the last Old Hunger was asleep. I say "was". Speak with Lin, who saw it go down. Then go to Elder Tamsa by the crater. There's a man with her, holding an umbrella. She says he's expected.
+~ Speak with Lin Asharra, then go to Elder Tamsa near the crater.
+< He is awake, Warden. Ashmaw. I have dreamed of this day for forty years, and in the dream I am always wearing a better shawl. Sit down and have some water. The gentleman here has something to ask you. I believe that he would like, this once, to do it properly.
+* a 5 Mantle of the Ninth Verse
+

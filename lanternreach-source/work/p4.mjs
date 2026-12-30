@@ -1,0 +1,7 @@
+import fs from 'fs'; let t = fs.readFileSync('tests/tales.mjs', 'utf8'); const r = (a, b) => { if (t.split(a).length !== 2) throw new Error(a); t = t.replace(a, () => b); };
+t = t.replaceAll('L.hAt(', 'T.h(');
+r("await p.evaluate(id => { const L = lanternreach; window.T = {", "const tools = () => p.evaluate(id => { const L = lanternreach; window.T = { h: L.hAt || L.dbg.hAt || L.world.hAt, kill: L.kill || L.dbg.kill,");
+r("}, 100); }, id);", "}, 100); }, id); await tools();");
+r("for (let j = 0; j < ob.n; j++) L.progress('kill', ob.m); }", "const M = L.mobs.filter(m => m.kind === ob.m && !m.dead); r.living = M.length; for (const m of M) { if (c()[i] >= ob.n) break; L.dbg.tp(m.x + 1.5, m.z); await T.w(40); T.kill(m); await T.w(20); } }");
+t = t.replace(/  if \(k === 3\) \{.*\n/, () => "  if (k === 3) { const before = await p.evaluate(() => { lanternreach.persist(); return JSON.stringify(lanternreach.S.q); }); await ready(h); r2.kept = await p.evaluate(async b => { const L = lanternreach; if (Object.keys(L.S.q).length === 0) L.startAs('bram'); await new Promise(r => setTimeout(r, 1200)); return JSON.stringify(L.S.q) === b; }, before); if (!r2.kept) r2.bad.push('not kept over a reload'); await p.evaluate(() => { const L = lanternreach; if (!document.getElementById('title').hidden) L.startAs('bram'); }).catch(() => {}); await tools(); await sleep(800); }\n");
+fs.writeFileSync('tests/tales.mjs', t);

@@ -1,0 +1,43 @@
+== cv | The Caravan That Paid in Advance | ds0_0
+@ 30 | oren | Nobody at the Reins
+C ledger Find 3 sage : Pages of the caravan's ledger found
+K jackal 5 : Dunerunner Jackals driven from the wagons
+> Forty of my camels came home last night without a single driver. There was still warm tea in the pot. I looked in my book to see who I'd sent out, and I found the names of all forty camels. But where the drivers' names should be, there's nothing, not even a blot. And I can't remember them, Warden! I don't know whether I sent six people or sixty. Some pages blew off the wagons. Please find them for me.
+? You write down the camels' names? : And their birthdays. Beatrice is on Thursday. Don't change the subject, I'm trying not to cry.
+~ Search the dunes east of Dunehold for pages of the caravan's ledger. The jackals got there first.
+< It says there were twenty-two bunks and twenty-two cups. So that's twenty-two people. And one of the cups has "Papa" written on it, in a child's writing. It was standing in my own tent, Warden. Whose cup is that? Who calls me Papa?
+@ 31 | oren>saffa | Paid in Advance
+T ilsa : I followed your camels' tracks back. Twenty-two sets of boots walk away from the wagons in one line, and all of them are in step. Nobody walks in step in sand. You cannot even do it on purpose. They went west, and so did the people of at least four other caravans. Nobody in this town has said a word about it, because none of us knew that anybody was missing.
+> Somebody paid me for that trip in advance, in gold coins with a sun on them. I thought, "What a trusting customer." I'm an old fool with a full purse, Warden. Ask Ilsa what tracks she found around the wagons, and then tell the Captain. If you need me, I'll be with Beatrice. She's a very good listener for a camel.
+~ Ask Ilsa Ketter what tracks she found, then tell Captain Saffa.
+< That's Solenne's gold. First he stole grain, and then he stole water. Now he steals people, and he does it so well that their own mothers don't know they're gone. How am I supposed to put up a poster? "MISSING: somebody"?
+@ 31 | saffa | Missing: Somebody
+C boot Collect 5 oryx : Boots and belongings collected
+K raider 5 : Dustveil Raiders stopped from looting
+> I went through my own barracks. I have a hundred beds, and I have eighty-one soldiers. All week I've been telling the quartermaster that we have beds to spare, and I was pleased about it! They took nineteen of my people, and I never noticed. The walkers dropped things along the way, and now the raiders are picking them over. Bring me whatever you can. I'll lay it all out in the square, and everyone can look at it until something hurts.
+~ Gather what the walkers left behind on the dunes. Keep the Dustveil Raiders off it.
+< It worked. A woman picked up a boot and stood there. Then she hit it with her fist and said, "He never ties them!" She still doesn't know his name. But she has the boot, and nobody is going to take it off her. Good. That's how we start.
+@ 32 | halim | An Umbrella in the Desert
+T ilsa : The man with the umbrella? He passed me at noon, dressed for a funeral, and walked west toward the white salt. I shouted at him to drink some water. He stopped and wrote that down. Then he asked whether I had ever lost anybody. I said that everyone has. He said, "Say who it was. Out loud, today, before the sun goes down." It was my brother. I had not said his name for years, Warden.
+> A gentleman with an umbrella stayed at my shrine for one night. I asked whether he had come to put out my lantern. "No," he said, "I have given that up. I only want to sit with him." Then he told me who is in there. It is a boy called Yusuf, who watched goats and was afraid of moths. I have swept this step for thirty years, and I never knew to say good night to him. Ask Ilsa which way the gentleman went. I should like to send some food after him.
+~ Ask Ilsa Ketter which way the man with the umbrella went.
+< He went into the white salt, on foot, and he has not packed a lunch. He is three hundred years old, Warden. One would think that he had learned. I have been thinking about that boy and his moths. There are always moths around my lantern, so I have started to shoo them away, and the light has got better. I feel that I have been a poor host.
+@ 32 | halim>oren | Good Night, Yusuf
+U lamp Light 3 pass : Pass lamps lit with a story
+K dustdevil 4 : Dust Devils kept off the shrine road
+> The new words have come down the road to us: "Light, stay. Name, stay too." So tonight we are going to light the three lamps of the pass. We will tell them about Yusuf, and about everybody else we can think of. When you have lit them, please send Oren to me. He is trying to remember somebody. And a man who knows forty birthdays has room in his head for one name more.
+~ Light the three lamps of the Sunward Pass, then fetch Oren Saltwhistle.
+< I stood under that light with the cup in my hand, and I talked. I said how she does her hair, and that she won't eat dates. I didn't even know who I was talking about. And then I did, Warden! NADIA! She's my daughter! She drives the second wagon, she's nineteen, and she's going to be so ANGRY with me!
+@ 33 | oren | Nadia's Wagon
+L raider 1 0.3 Temple ledger : A temple ledger taken
+K prowler 4 : Dune Prowlers cleared off the trail
+> My Nadia is out there somewhere, and all the others with her. The raiders sell their loot to Solenne's temple, so one of them will have a ledger. Thieves write everything down, because they never trust each other. Find it, and we'll know where she is. And clear the prowlers off the trail, so she can come home. I'd go with you, but I run like a camel, and I don't mean fast. I mean that people point.
+~ Take a temple ledger from the Dustveil Raiders, and clear the prowlers off the trail.
+< "One hundred and four walkers. Names taken. Bodies sent to dig at the temple." They're digging! That means they're alive, Warden! They've only forgotten who they are. Well, she may have forgotten. I haven't, not any more. I've written it on my hand.
+@ 33 | saffa>nadira | Eighty-One and Nineteen
+T oren : Tell the Captain this. Tomorrow I'm going to drive forty camels to that temple. I'm going to shout "Nadia" at the wall until somebody comes out or it falls down. ... She says I should wait for the Warden? Then I'll practise. NADIA! You see? I have the lungs for it.
+> There are a hundred and four people inside that temple. I have eighty-one soldiers, and a man who wants to attack it with camels. We need friends, Warden. Calm Oren down first. Then go to Nadira in Palmwell and ask her for help, because her people know that desert better than anyone. And look at their well while you're there. I hear that it has started to talk.
+~ Calm Oren down, then travel to Nadira Palmward in Palmwell.
+< So Solenne has been taking people from Dunehold as well. I had hoped it was only us. Of course we'll help. But come here first, and put your ear to the well. ... You heard it, didn't you? It said, "Who is it?" It has been asking that all week, Warden, and it never waits for an answer.
+* w 5 Beatrice's Birthday Lance
+

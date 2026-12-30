@@ -1,0 +1,25 @@
+== tc | The People Against Thirty Cheeses | k_cheese,k_whiskers
+@ 13 | odo | The Accused
+T mags : Oh, he wants a trial? Lovely! I'll do the prosecuting. I have a hat for it. Thirty cheeses were stolen, Warden, and I've looked at what was left of every one. Twenty-nine of them have rat teeth marks. But one was cut with a knife. It was done neatly, along the rind, by somebody who knew what they were doing. We have a traitor in the camp. A traitor with a cracker.
+> You got our cheese back from the rats, but one wheel is still missing. Foreman Pike wants somebody punished for it. I don't think the rats took that last one, and I believe in a fair trial. I also believe that if we don't find the thief soon, he'll blame me, because I once called his brie "cheeky". Would you ask Mags about it? She did the counting.
+~ Ask Mags Tallowby about the missing cheese.
+< It was cut with a knife? Then it was one of our own. I'll have to sit down. I've eaten lunch with these men, Warden. And one of them brought his own cheese every single day, and he said that it came from "an aunt". Now, who was that?
+@ 13 | mags | Evidence
+C crumb Collect 5 pikecamp : Crumb samples collected
+T lise : Where was I on the night of the cheese? I was measuring. Where am I ever? But I do have a drawing of the larder door, with all of the footprints on it. I do one every night, for pleasure. Do you see these? They're large and heavy, and the left boot squeaks. I have it down as a B flat.
+> We can't have a trial without evidence. Somebody ate that cheese in this camp, and nobody can eat a whole wheel without dropping crumbs. Collect some for me, and keep them in separate bags. We aren't savages. Then question the surveyor. She notices everything. She once told me that my left eyebrow was three hairs ahead.
+~ Collect crumbs around Pike's Camp, then question Lise Coppervein.
+< So he's a big man with a squeaky left boot, and he knows his way round a rind. ... Oh. Oh, no. Oh, that is WONDERFUL. Warden, put on your serious face. I'm going to need the bigger hat.
+@ 14 | mags>pike | The Verdict
+T odo : I've got to say it, haven't I? I'm the judge. We drew lots. All right. Ahem. This court has heard the boot, and this court has smelled the crumbs. This court finds that the thief is... is... I can't do it, Warden. It's the Foreman! He pays my wages! You tell him. Tell him the court is very sorry, and the court has a family.
+> We know who did it, and the whole camp has voted. Odo is the judge, so he'll tell you the verdict. Then somebody has to take it to Foreman Pike. That's you, Warden. Don't worry, we'll be right behind you. We'll be right behind you and behind that wall.
+~ Hear the verdict from Odo Brisk, then deliver it to Foreman Pike.
+< ... It was a very long night. I was only going to have a slice. Then it wasn't a wheel any more, it was a sort of crescent, and I thought, "They'll notice a crescent." So I destroyed the evidence. It took an HOUR. And then I blamed the RATS, Warden! I went to WAR! ... How long do I get?
+@ 14 | pike | Community Service
+C cheese Haul in 5 pikecamp : Wheels of cheese hauled in
+K bandit 5 : Coppercut Bandits kept off the feast
+> The court has sentenced me to buy cheese for the whole camp for a year. I also have to say sorry to every wheel. It's hard, but it's fair. The first cart has tipped over by the gate, so help me carry the cheese in. And the bandits have smelled it, all the way over in their hideout! Somebody had better explain to them that this is a legal matter, and that they aren't invited.
+~ Haul in the cheese around Pike's Camp, and keep the Coppercut Bandits from joining the party.
+< That was the best night this camp ever had. Odo made a speech, and Mags wore all of the hats. They drank to me, Warden. "To the Crescent!" I've been a foreman for twenty years, and I shouted every day so that they'd respect me. I ate one cheese, and now they LIKE me. I don't know what to do with that.
+* a 3 The Defendant's Good Waistcoat
+

@@ -1,0 +1,26 @@
+== darkminutes | Ten Dark Minutes | -
+@ 30 | rasha | The Caravan That Missed the Bridge
+C crate Find 4 sage : Lost crates found
+K jackal 6 : Dunerunner Jackals driven off
+> One of my caravans got lost last night, and it was in sight of this city! The big lantern was lit ten minutes late. My people walked straight past the pass in the dark, and then the jackals came. Everybody's alive. But their crates are lying all over the sand. Bring back four of them for me, and chase off the jackals!
+? How do you miss a whole city? : In the dark? Easily! It's a hole with a bridge on top!
+~ Find four lost crates in the dunes south of the pass, and drive off the Dunerunner Jackals.
+< That's four! And one of them's the crate with the good teapots, and only one's broken! Now I want to know why that lantern was late. Ten minutes is nothing if you're waiting for supper. It's a very long time if you're lost.
+@ 30 | rasha>noor | Two People Who Are Never Late
+T marrash : Late? The Dial is never late! I ring the bell at sunset, and Noor lights the lamp when she hears it. That is the rule. So if the lamp was late, then ask the person with the matches. ... Why are you looking at me like that?
+> Two people make the evening here. Marrash watches the Dial, and he rings the bell at sunset. Noor hears the bell, and she lights the lamp. So one of them was slow. Talk to Marrash first, he's on the Dial Terrace. Then go up to the Lamp House, and ask Noor.
+~ Ask Marrash at the Dial about the late lantern, then speak with Noor at the Lamp House.
+< I'm not late. I write down every bell and every lighting, here in this book. Look. I light it nine breaths after the bell. It's the same every night. ... So it's the bell that's late. It's a little later every week. I noticed it in spring. I didn't tell anybody. I should have.
+@ 31 | noor>marrash | What the Shadow Says
+U stones Check 3 ss_dial : Hour marks checked
+T dalia : The bell? I can see the Dial from the bridge. The shadow goes off the last mark, and he just stands there, with his hand on the rope. Then he looks at his house, and he waits. On the one hand, it isn't my business. On the other hand, nobody should have to stand like that.
+> Either the Dial's wrong, or Marrash is. Would you check the hour marks for me? The last mark has to be touched by the shadow at sunset. And ask Dalia, who keeps the bridge. She stands there every evening, and she sees everything. Then go and talk to him. Be kind. I think I know what this is.
+~ Check three hour marks on the Dial, ask Dalia on the west side of the bridge what she has seen, then speak with Marrash.
+< So you've measured it. Yes. The Dial is right, and I am not. ... My wife kept the Lamp House before Noor did. I rang the bell, and she lit the lamp, and then she waved to me from up there. For thirty-one years. Now I ring the bell, and the lamp comes on, and nobody waves. And then I have to go home. So I wait a little. I didn't know that people got lost in it.
+@ 31 | marrash>noor | The Time in Between
+C keg Pick up 4 ss_quay : Oil cans picked up
+> I'll ring it on time. I give you my word, and my word is punctual. But I'd like to do something for Noor as well. She carries eleven cans of oil up to that lamp every evening, all by herself. Four of today's cans are still down on the Quay. Bring them up to her. And you can tell her what I told you. I can't say it twice.
+~ Pick up four oil cans on the Quay, and bring them to Noor at the Lamp House.
+< He told you all that? ... I knew her. She taught me how to trim the wick. Tell him this. The day is his, and the night is mine. But nobody looks after the ten minutes in between. So he should ring his bell, and then come up here and help me with the oil. And tell him that I wave very badly, but I'm willing to learn.
+* c 5 The Lamplighter's Spare Match
+

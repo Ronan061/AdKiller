@@ -1,0 +1,39 @@
+== gj | The Green Jar | fenlilies
+@ 12 | tamsin | What Is in the Jar?
+T wenna : The green jar? What green jar? Oh, that green jar. It's nothing. It's soup. It's very old soup. Tell Tamsin that some lids are on for a reason. And if either of you touches it, I'll know, and I'll put you in the blue one.
+> Something is wrong with Wenna. She forgets where the spoon is, and yesterday she called me "Osk". Then she wept, and she couldn't tell me who Osk was. I think it has to do with a green jar on her shelf. Every night she takes it down and holds it, and every morning she swears that she never touches it. Would you ask her about it? She likes you. She hasn't poisoned you even slightly.
+? She offered me tea. : Did she drink some first? ... Then you're fine. Probably.
+~ Ask Old Wenna about the green jar.
+< She told you it was soup? She told me it was pickled newt, and she told the carter it was his mother. So it's something she can't bear to say. All right. We'll have to be clever and find out some other way.
+@ 12 | tamsin | The Lamp by the Water
+C herb Cut 5 fen : Lamplight sage cut
+U lamp Look at 1 fen_lamp : The dead lamp in the fen studied
+> Wenna started forgetting things three nights ago. That same night the oldest lamp in the fen went out, the one on the deep path. There was a card on it, too. It said, "With thanks. Your sister kept you after all." I don't know what it means, but I think the lamp and the jar belong together. Would you look at that lamp for me? And cut some lamplight sage while you're there. Wenna is calmer when it burns.
+~ Find the dead lamp on the deep path in the fen, and cut lamplight sage.
+< The lamp was empty? You don't mean burned out, you mean scooped out, with a spoon? And it was done years and years ago, long before the grey man came? Then the light has been somewhere else all this time. Somewhere like a green jar. Oh, Wenna. What did you do?
+@ 13 | tamsin>wenna | Osk
+C relic Dig out 3 fen_mud : Wooden toys dug from the mud
+> I found a doorstep out by the deep path, where nobody has lived for as long as I can remember. Next to it was a box of toys that some child had buried. I think Wenna grew up there, and I don't think she was alone. Would you dig up the rest of the toys? Put them on her table and don't say anything. I'll wait outside. The mist gets in my eyes. It's a swamp, it's always misty.
+~ Dig for wooden toys in the mud out on the fen and lay them on Wenna's table.
+< A duck, a boat, and a smaller duck. I carved these. He said that my duck looked like a potato, so I made him a smaller one out of spite. He was my little brother, Warden. I had a little brother called Osk. The lampwright said that somebody small would burn clear, so he walked into the water to be a lamp. He was nine.
+@ 13 | wenna | An Old Woman's Theft
+L wisp 3 0.6 Wisp glass : Pieces of wisp glass
+T tamsin : She stole him back? Sixty years ago she rowed out in the dark, broke open a lantern, and scooped up her own brother with a soup ladle? ... That's the bravest thing I've ever heard. And she tells me off for running on the boards!
+> I'll tell you what is in the jar, and then you'll sit there and not be nice to me. I forgot Osk, like everybody did. But I still had his duck, and when I looked at it, I almost knew. So I rowed out one night, took what was in the lamp, and put it in the green jar. While I hold it, I remember him. In the morning he's gone again. Now the jar is cracking, and if it breaks, I'll lose him for good. Bring me wisp glass to mend it, and tell Tamsin the truth.
+? I'm going to be a bit nice to you. : Then do it quickly, and look at the wall.
+~ Gather wisp glass from the marsh wisps. Then tell Tamsin the truth.
+< That'll hold for a day or two, but not longer. I'm ninety-one, Warden, and I've done nothing all my life but keep a lid on. Don't write that down. Or do. It's rather good.
+@ 14 | wenna | Say It Out Loud
+T hedda : She has to tell his story, every night, or it doesn't hold. My grandmother wrote it down for me: "Light, stay. Name, stay too." Corwin has been talking to our lantern for a week, and he's only just got his sister to the age of twelve. The light has never been better. And tell your Wenna that she's welcome here. I'll put the pepper in.
+> Tamsin says there's a lantern in Wayrest that burns while a shepherd still remembers his sister. That can't be. It's either the light or the name. I've had sixty years to find a way around it, and I've tried everything. I've tried things with toads. Go and ask the innkeeper how it's done. And if it's a trick, tell her that I know where the bad mushrooms grow.
+~ Ask Hedda Brightwater in Wayrest how the lantern can burn without anybody being forgotten.
+< You tell people about him? That's all it takes? I kept him secret for sixty years, so that nobody could take him away from me again. And that was the very thing that was losing him. Well. Isn't that just like me.
+@ 14 | wenna | The Lid
+K wisp 6 : Marsh Wisps kept away from the light
+U lamp Light 1 fen_lamp : Osk's lamp set free
+T tamsin : We told his story together. She did the ducks, and I did the voices. When she opened the jar, the light didn't go out, Warden. It went up! The whole deep path lit, all the way to the lake. She said, "Look at him show off." I'd never seen her laugh with her teeth before. There are only four of them.
+> I'm going to take the lid off. Osk belongs in his own lamp, by our old doorstep, and not in a jar on my shelf. The wisps will come for his light, because they always do, so keep them away while you set it free. I'll do the talking. I have sixty years of it saved up. When the lamp is lit, go and see to Tamsin. She'll tell you it's only the mist.
+~ Keep the wisps away, set the light free in the old lamp on the deep path, and then find Tamsin.
+< It's morning, and I still know him. Osk was nine. He couldn't say his Rs, and he told me my duck was a potato. Do you want to know what's in the blue jar, Warden? Newts. It has always just been newts. But you should have seen your face.
+* w 3 The Potato Duck Staff
+

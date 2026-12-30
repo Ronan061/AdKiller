@@ -1,0 +1,47 @@
+== gw | Grandmother's Other Half | ninefold
+@ 9 | hedda | Room Four
+C card Take 1 wayrest : A card found by the inn wall
+T corwin : A man in grey gloves? He helped me with a lambing, in the middle of the night, in the rain. He held the lantern steady for four hours and never said a word, except to the ewe. He told her she was doing marvellously. Then he walked off toward the old stones. I was married for thirty years, and I never got a "marvellously".
+> The lantern outside my inn has gone dark, and I think a guest did it. He was a tall, quiet man in room four. He paid for a week and left after one night, and he folded his own sheets. Nobody folds their own sheets! I've run this inn for thirty years, and it made my hair stand up. Have a look by the wall under the lantern, and ask Corwin whether he saw which way the man went.
+? Folded sheets aren't a crime. : They aren't natural either. He did the corners.
+~ Look for something by the dark lantern at Wayrest, then ask Corwin.
+< It's a card. "With thanks. The stew was better in your grandmother's day, but not by much." My grandmother has been dead for forty years, Warden, and that man wasn't a day over thirty. So how does he know what her stew was like? And what does he mean, not by much?
+@ 9 | hedda | The Guest Book
+K moth 6 : Duskwing Moths driven from the cellar road
+C ledger Find 2 downs_cart : Old guest books found
+> I want to know how that man could have eaten my grandmother's stew. Every guest here signs the book, and we've kept all of them. If he stayed here in her day, his name will be in there. But I sent the old books south to be rebound, and the cart was wrecked on the road. Would you go and find them? Look out for the moths. They like paper even more than I do.
+~ The old guest books are on the road north of Wayrest. Mind the moths.
+< Here he is, sixty years ago. "Alder Quenn, lampwright's apprentice. Room four." And next to it my grandmother wrote, "Sad eyes. Folds sheets. Do not ask him about his wife." But look at this book. It's a hundred and twenty years old, and that's the same signature. He's always in room four, Warden, and he's never any older.
+@ 10 | hedda>corwin | What Grandmother Said
+U rune Touch 4 ninefold : Marks on the Ninefold Stones traced
+> My grandmother taught me to say "Light, stay" when I walk past the Ninefold Stones. I found the same words in her old book, but there she wrote, "Light, stay, and the rest of it." There's more to it, and she never told me! I think the rest may be carved on the stones. Would you trace the marks for me? Then show them to Corwin. His wife knew all the old songs.
+? Why didn't she tell you? : She left me a card that said, "Pastry: you know what you did." I was seven. She was not an easy woman to ask.
+~ Trace the marks on the Ninefold Stones, then bring them to Corwin.
+< There are two lines here. The top one says, "Light, stay." Somebody smashed the second line with a hammer, a long time ago, and only the first word is left. The word is "Name". Give me a moment, Warden. My Ada used to sing something that began like that.
+@ 10 | corwin | Ada's Verse
+C wool Gather 5 downs : Tufts of the lambing blanket gathered
+T hedda : Ada's song? She used to sing it at the washing. Everybody in Wayrest can hum it, and nobody can remember the middle. "Light, stay, and Name, stay..." and then we'd all go la la la and look at each other. I thought we were just bad at songs. Now I think somebody wanted us to forget that part.
+> My wife Ada used to sing those words while she worked. I lost her a year ago, and I can't remember how the song went on. But she stitched the words into our lambing blanket, and the blanket will tell us, if we can put it back together. The stags have torn it up and dragged it all over the thornbushes. Would you gather the pieces? And ask Hedda whether she remembers the rest.
+? Was she a good singer? : I used to say, "Ada, you'll curdle the milk." I'd give every sheep I own to hear her curdle it once more. Every sheep but Dorothy. Ada would understand about Dorothy.
+~ Gather the torn blanket from the thornbushes on the downs, then ask Hedda about the song.
+< "Light, stay. Name, stay..." And then there's a hole. The moths have had the last piece. Look at the stitches, though. She always pulled the thread too tight. There she is, Warden. There she is.
+@ 11 | corwin | The Shepherd Who Was Two
+K stag 6 : Goldhorn Stags driven off the high pasture
+U stones Look under 1 downs_cairn : The oldest cairn opened
+> The night the inn's lantern went out, I woke up and noticed a second shepherd's crook by my door. I've hung my coat on it for thirty years and thought it was a peg. Then I remembered that somebody taught me to whistle, and I can't remember who. There were two shepherds in my family, Warden, and I've forgotten the other one. The oldest cairn on the downs has something buried under it. Drive off the stags and look, would you?
+~ Drive off the stags and look under the oldest cairn, east of Wayrest.
+< It's a slate and a tin whistle. The slate says, "Property of Bettany Hale, older AND taller." She was my sister. I had a sister! She gave her name to keep the inn road lit, and she never told me. She knew that if she had, I'd have gone in her place. Oh, Bettany. You absolute goat.
+@ 11 | corwin>hedda | Older and Taller
+U lamp Light 1 wayrest : The inn lantern lit again
+> I ought to be angry with this Alder. I tried it for a whole morning, but he gave me my sister back. The trouble is that the inn is full of travellers, and without the lantern the moths are getting in. If we light it, I might forget Bettany again. So I want to try something. Light it, and I'll stand beside it and tell it every story I have about her. If a lantern burns names, let's see how it does on a story.
+? What if you do forget her? : Then remind me, please. Tell me that she was taller. I'll hate that, and then I'll know it's true.
+~ Light the lantern by the inn at Wayrest.
+< He's been out there for two hours, telling that lantern about his sister. He's even doing her voice. And it hasn't gone out, Warden. It's brighter than it was! And I still remember her, too. She once put a frog in my bed. We lit the lantern and we still have her. How can that be?
+@ 11 | hedda | Not By Much
+C recipe Find 1 wayrest : Grandmother's last recipe card found
+K moth 5 : Duskwing Moths seen off for good
+> A lantern that burns, and nobody forgotten! I think Grandmother knew how it works. She must have known the second half of those words, and she'd have hidden it where only family would look. She used to say, "When you finally learn to use enough pepper, look under the third step." I've always used enough pepper. Would you go and look anyway, and chase those moths off for good?
+~ Look near the inn for Grandmother's last recipe card.
+< It says, "Not enough pepper. Also, dear, it is this: LIGHT, STAY. NAME, STAY TOO. The lampwrights were in a hurry and only said the first half, the fools. Somebody has to tell the story every night, or it does not hold. I would have told you sooner, but you never asked about my life, only about my pastry." Pass me the pepper, Warden. And my coat. Everybody with a lantern needs to hear this.
+* a 3 Folded-Sheet Travelling Cloak
+

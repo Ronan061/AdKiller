@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Lanternreach</title>
+<meta name="claude:search" content="Lanternreach is a full-screen 3D fantasy adventure game for phones. Play a lantern-bearing warden in Mossbrook Vale: start in the village of Hollowmere, talk to villagers for quests, fight boars, grubbers, wolves and mire lurkers, collect loot and gear, level up, unlock abilities and defeat Old Rootjaw in Bramble Hollow. Touch joystick, camera drag and ability buttons.">
+<meta name="theme-color" content="#0d1a12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lanternreach">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f6efdc;--soft:#cfc3a3;--gold:#f2c35b;--gold2:#ffdf8a;--glass:rgba(16,22,18,.72);--glass2:rgba(26,34,28,.92);--line:rgba(242,195,91,.35);--hp:#d9473a;--hp2:#ff7a5c;--xp:#8a5cf0;--green:#5fd068;--blue:#5aa8ff;--purple:#b77cff;
+--st:env(safe-area-inset-top);--sr:env(safe-area-inset-right);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left)}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+[hidden]{display:none!important}
+html,body{position:fixed;inset:0;width:100%;height:var(--apph,100%);background:#0d1a12;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{font:15px/1.35 Outfit,system-ui,-apple-system,sans-serif;color:var(--ink)}
+canvas#gl{position:fixed;left:0;top:0;width:100%;height:var(--apph,100%);display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.serif{font-family:Cinzel,Georgia,serif}
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud.off{display:none}
+.panelish{background:var(--glass);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 22px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+/* player frame */
+#pf{position:absolute;left:calc(var(--sl) + 10px);top:calc(var(--st) + 10px);display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;width:min(230px,52vw)}
+.port{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);background:radial-gradient(circle at 50% 35%,#4f6e46,#1c2c1a);display:grid;place-items:center;position:relative}
+.port svg{width:30px;height:30px}
+.lvl{position:absolute;right:-6px;bottom:-5px;min-width:22px;height:20px;padding:0 4px;border-radius:10px;background:#2a1d08;border:1.5px solid var(--gold);font:700 12px/17px Outfit,sans-serif;color:var(--gold2);text-align:center}
+.pfb{flex:1;display:flex;flex-direction:column;gap:4px}
+.nm{font:700 13px/1 Outfit,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{position:relative;height:13px;border-radius:7px;background:rgba(0,0,0,.55);overflow:hidden;border:1px solid rgba(255,255,255,.12)}
+.bar i{position:absolute;inset:0;transform-origin:0 50%;background:linear-gradient(180deg,var(--hp2),var(--hp));transition:transform .15s}
+.bar b{position:absolute;inset:0;font:600 10px/12px Outfit,sans-serif;text-align:center;text-shadow:0 1px 2px #000}
+.bar.xp{height:6px}.bar.xp i{background:linear-gradient(90deg,#6c45d9,#b089ff)}
+/* target frame */
+#tf{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--st) + 10px);width:min(220px,46vw);padding:6px 10px 7px;display:flex;flex-direction:column;gap:4px}
+@media (max-width:560px){#tf{top:calc(var(--st) + 70px);left:calc(var(--sl) + 10px);transform:none;width:min(230px,52vw)}}
+#tf .nm{display:flex;justify-content:space-between;gap:6px}
+#tf .nm span:first-child{overflow:hidden;text-overflow:ellipsis}
+#tf.hostile .nm span:first-child{color:#ff9f8a}
+#tf.friend .nm span:first-child{color:#9fe79a}
+#tf .el{color:var(--gold2);font-size:11px}
+/* minimap */
+#mmw{position:absolute;right:calc(var(--sr) + 10px);top:calc(var(--st) + 10px);display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:auto}
+#mm{width:108px;height:108px;border-radius:50%;border:2px solid var(--gold);box-shadow:0 4px 14px rgba(0,0,0,.45);display:block;background:#1d2a19}
+#zone{font:700 11px/1.1 Cinzel,serif;color:var(--gold2);text-shadow:0 1px 3px #000;text-align:center;width:108px}
+.ib{width:40px;height:40px;border-radius:12px;background:var(--glass);border:1px solid var(--line);display:grid;place-items:center;pointer-events:auto}
+.ib svg{width:22px;height:22px}
+.ibrow{display:flex;gap:6px}
+/* quest tracker */
+#qt{position:absolute;right:calc(var(--sr) + 10px);top:calc(var(--st) + 196px);width:min(200px,44vw);display:flex;flex-direction:column;gap:6px;pointer-events:none}
+#qt .q{font-size:12px;line-height:1.25;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.8);text-align:right}
+#qt .q b{display:block;color:var(--gold2);font:700 12px/1.2 Outfit,sans-serif}
+#qt .q.done b{color:var(--green)}
+#qt .q span{display:block;color:#eee}
+#qt .q span.ok{color:#9fe79a}
+@media (max-height:500px){#mm{width:92px;height:92px}#zone{width:92px}.ibrow{position:absolute;right:100px;top:0}#qt{top:calc(var(--st) + 60px);right:calc(var(--sr) + 242px);width:min(200px,26vw)}}
+/* actions */
+#acts{position:absolute;right:calc(var(--sr) + 14px);bottom:calc(var(--sb) + 16px);width:200px;height:200px;pointer-events:none}
+.ab{position:absolute;border-radius:50%;background:radial-gradient(circle at 50% 35%,#3a4a34,#141c12);border:2px solid var(--gold);box-shadow:0 4px 12px rgba(0,0,0,.5);display:grid;place-items:center;pointer-events:auto;overflow:hidden;touch-action:none}
+.ab svg{width:56%;height:56%;position:relative;z-index:1}
+.ab::after{content:'';position:absolute;inset:0;background:conic-gradient(rgba(0,0,0,.68) calc(var(--cd,0)*360deg),transparent 0);z-index:2;pointer-events:none}
+.ab .t{position:absolute;z-index:3;font:700 14px/1 Outfit,sans-serif;text-shadow:0 1px 3px #000}
+.ab.lock{filter:grayscale(1) brightness(.6)}
+.ab.lock .t{font-size:10px}
+.ab.press{transform:scale(.92)}
+.ab .fk{position:absolute;z-index:3;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.18);pointer-events:none}
+.ab .fk.on{background:#ffd27a;box-shadow:0 0 4px #ffd27a}
+.ab .k0{top:3px;left:calc(50% - 3px)}.ab .k1{right:3px;top:calc(50% - 3px)}.ab .k2{bottom:3px;left:calc(50% - 3px)}.ab .k3{left:3px;top:calc(50% - 3px)}
+.ab.flk{box-shadow:0 0 0 3px rgba(255,210,110,.7),0 4px 12px rgba(0,0,0,.5)}
+body.flon .ab:not(.flk),body.flon #jump,body.flon #talk{opacity:.22;transition:opacity .1s}
+#flick{position:fixed;left:0;top:0;width:0;height:0;z-index:60;pointer-events:none}
+#flick .fc{position:absolute;left:-66px;top:-66px;width:132px;height:132px;border-radius:50%;border:2px dashed rgba(255,210,110,.35);background:radial-gradient(circle,rgba(0,0,0,.05) 30%,rgba(0,0,0,.35) 70%,transparent 72%)}
+#flick .fp{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;border:2px solid var(--gold);background:radial-gradient(circle at 50% 35%,#3a4a34,#141c12);display:grid;place-items:center;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.55);transition:transform .08s}
+#flick .fp[data-d="0"]{left:0;top:-66px}#flick .fp[data-d="1"]{left:66px;top:0}#flick .fp[data-d="2"]{left:0;top:66px}#flick .fp[data-d="3"]{left:-66px;top:0}
+#flick .fp .fi{width:58%;height:58%;display:grid;place-items:center;position:relative;z-index:1}#flick .fp .fi svg{width:100%;height:100%}
+#flick .fp::after{content:'';position:absolute;inset:0;background:conic-gradient(rgba(0,0,0,.68) calc(var(--cd,0)*360deg),transparent 0);z-index:2}
+#flick .fp em{position:absolute;z-index:3;font:700 14px/1 Outfit,sans-serif;font-style:normal;text-shadow:0 1px 3px #000}
+#flick .fp small{position:absolute;z-index:3;bottom:2px;font-size:10px;color:#ffe3a3;text-shadow:0 1px 2px #000}
+#flick .fp.empty{opacity:.55;filter:grayscale(1)}
+#flick .fp.hot{transform:scale(1.22);border-color:#fff;box-shadow:0 0 0 3px rgba(255,210,110,.8),0 4px 14px rgba(0,0,0,.6)}
+#flick .fcap{position:absolute;left:0;top:-128px;transform:translateX(-50%);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;padding:5px 10px;border-radius:999px;background:rgba(10,14,10,.82);border:1px solid rgba(242,195,91,.4);color:#f4e7c4;font:600 13px/1.2 Outfit,sans-serif}
+.ab.on{box-shadow:0 0 0 3px rgba(255,210,110,.55),0 4px 12px rgba(0,0,0,.5)}
+#a0{width:84px;height:84px;right:0;bottom:0;border-width:3px}
+#a1{width:56px;height:56px;right:96px;bottom:4px}
+#a2{width:56px;height:56px;right:86px;bottom:70px}
+#a3{width:56px;height:56px;right:30px;bottom:100px}
+#a4{width:56px;height:56px;right:-6px;bottom:160px}
+#pot{width:46px;height:46px;right:148px;bottom:66px}
+#jump{width:118px;height:50px;right:calc(var(--sr) + 10px);top:calc(50% - 25px);border-radius:25px;display:flex;align-items:center;justify-content:center;gap:6px;font:700 15px/1 Outfit,sans-serif;color:#e9f7ff;letter-spacing:.04em;text-shadow:0 1px 2px #000}
+#jump svg{width:22px;height:22px;flex:none}
+#mountB{width:50px;height:50px;right:calc(var(--sr) + 138px);top:calc(50% - 25px)}#mountB[hidden]{display:none}#mountB.on{background:radial-gradient(circle at 50% 35%,#6a5a2a,#2a2010);box-shadow:0 0 12px rgba(255,210,122,.6)}
+#jump span{position:relative;z-index:1}
+#pot .n{position:absolute;right:6px;bottom:4px;z-index:3;font:700 12px/1 Outfit,sans-serif;text-shadow:0 1px 2px #000}
+#act{position:absolute;left:max(calc(var(--sl) + 14px),min(calc(50% - 64px),calc(100% - var(--sr) - 302px)));bottom:calc(var(--sb) + 14px);width:128px;height:44px;padding:0 8px;white-space:nowrap;text-align:center;border-radius:22px;background:linear-gradient(180deg,#f7d27a,#c99230);color:#2a1a04;font:700 15px/44px Outfit,sans-serif;border:2px solid #ffeab0;box-shadow:0 4px 14px rgba(0,0,0,.5);pointer-events:auto}
+/* joystick */
+#joy{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid rgba(255,240,200,.35);background:rgba(0,0,0,.18);pointer-events:none;opacity:0;transition:opacity .15s}
+#joy.on{opacity:1}
+#joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:radial-gradient(circle at 50% 35%,rgba(255,240,200,.75),rgba(200,160,80,.55));box-shadow:0 2px 8px rgba(0,0,0,.4)}
+#joyhint{position:absolute;left:calc(var(--sl) + 30px);bottom:calc(var(--sb) + 70px);width:110px;height:110px;border-radius:50%;border:2px dashed rgba(255,240,200,.3);display:grid;place-items:center;font-size:11px;color:rgba(255,240,200,.6);text-align:center}
+/* floating text */
+#fct{position:absolute;inset:0;overflow:hidden}
+.ft{position:absolute;left:0;top:0;font:800 18px/1 Outfit,sans-serif;white-space:nowrap;text-shadow:0 2px 0 rgba(0,0,0,.6),0 0 6px rgba(0,0,0,.6);will-change:transform,opacity;pointer-events:none}
+.ft.crit{font-size:26px;color:#ffd75e}
+.ft.hurt{color:#ff6b5a}
+.ft.heal{color:#7dff86}
+.ft.ally{color:#cfe2f0;font-size:14px;opacity:.85}
+.ft.xp{color:#c8a6ff;font-size:14px}
+.ft.gold{color:var(--gold2);font-size:14px}
+/* toasts */
+#toasts{position:absolute;left:50%;top:41%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;width:min(420px,86vw)}
+.toast{padding:6px 12px;border-radius:12px;background:rgba(10,14,10,.78);border:1px solid var(--line);font-size:13px;text-align:center;animation:tin .25s ease-out}
+.toast.q{color:var(--gold2)}.toast.g{color:#9fe79a}.toast.r{color:#ff9f8a}
+.toast .c1{color:#fff}.toast .c2{color:var(--green)}.toast .c3{color:var(--blue)}.toast .c4{color:var(--purple)}.toast .c0{color:#a8a8a8}
+@keyframes tin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+#big{position:absolute;left:0;right:0;top:29%;padding:0 18px;white-space:normal;text-align:center;pointer-events:none;opacity:0;transition:opacity .4s}
+#big.on{opacity:1}
+#big .a{font:900 clamp(26px,7vw,44px)/1.05 Cinzel,serif;color:var(--gold2);text-shadow:0 3px 0 #3a2508,0 0 24px rgba(255,190,80,.6)}
+#big .b{margin-top:6px;font:600 15px/1.3 Outfit,sans-serif;color:#fff;text-shadow:0 1px 4px #000}
+/* panels */
+.sheet{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(var(--st) + 12px) calc(var(--sr) + 12px) calc(var(--sb) + 12px) calc(var(--sl) + 12px);background:rgba(0,0,0,.35);pointer-events:auto;z-index:10}
+.card{width:min(440px,100%);max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;background:linear-gradient(180deg,#2b2416,#1b170e);border:2px solid #8a6a2c;border-radius:16px;padding:16px 16px 14px;box-shadow:0 14px 40px rgba(0,0,0,.6);color:#f3e7c8}
+.card h2{font:900 21px/1.15 Cinzel,serif;color:var(--gold2);margin-bottom:2px}
+.card h3{font:700 13px/1.2 Outfit,sans-serif;color:#d8c48f;margin:12px 0 6px;text-transform:uppercase;letter-spacing:.06em}
+.card p{margin:8px 0;color:#efe2c0}
+.card .who{font-size:12px;color:#bca46a}
+.card .obj{margin:6px 0;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.25);font-size:14px}
+.card .rw{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{padding:5px 9px;border-radius:9px;background:rgba(0,0,0,.3);border:1px solid rgba(242,195,91,.25);font-size:13px}
+.btnrow{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn{flex:1;min-height:44px;padding:0 14px;border-radius:12px;background:linear-gradient(180deg,#f7d27a,#c99230);color:#2a1a04;font:700 15px/1 Outfit,sans-serif;border:1px solid #ffeab0}
+.btn.alt{background:rgba(255,255,255,.08);color:#f3e7c8;border:1px solid rgba(242,195,91,.35)}
+.mpl{display:block;margin-top:10px;font:600 13px/1.3 Outfit,sans-serif;color:#e8dcb8}
+.mpl input,#mpCode,#mpSay{display:block;width:100%;margin-top:6px;min-height:42px;padding:0 12px;border-radius:10px;border:1px solid rgba(242,195,91,.4);background:rgba(0,0,0,.35);color:#fff3d6;font:600 16px Outfit,sans-serif}
+#mpCode,#mpSay{flex:1;margin-top:0;width:auto}#mpCode{text-transform:uppercase;letter-spacing:.18em;text-align:center;font-weight:700}
+.mpor{margin-top:14px;text-align:center;font:600 12px Outfit,sans-serif;color:#b9ab86;text-transform:uppercase;letter-spacing:.08em}
+.mpnote{margin:12px 0 0;font:500 13px/1.4 Outfit,sans-serif;color:#cfc3a0}.mperr{margin:10px 0 0;font:600 13px/1.4 Outfit,sans-serif;color:#ff9f8a}
+.mpcodebox{text-align:center;padding:8px;border-radius:12px;background:rgba(0,0,0,.25)}.mpcl{font:600 12px Outfit,sans-serif;color:#b9ab86;text-transform:uppercase;letter-spacing:.08em}
+.mpbig{font:700 30px/1.2 Cinzel,serif;letter-spacing:.14em;color:#ffe3a0;margin:4px 0}
+.mprow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.07);font:500 13px Outfit,sans-serif;color:#e8dcb8}.mprow>span:nth-child(2){flex:1;text-align:right;color:#cfc3a0}.mpn{font-weight:700;color:#8fd0ff}.mpn i{color:#b9ab86;font-weight:500}
+.mpchat{margin-top:8px;font:500 13px/1.4 Outfit,sans-serif;color:#e8dcb8;max-height:110px;overflow:auto}.mpchat b{color:#8fd0ff}
+#mpPill{position:absolute;left:calc(var(--sl) + 10px);top:calc(var(--st) + 74px);padding:6px 12px;border-radius:999px;font:700 13px Outfit,sans-serif;color:#cfe9ff;pointer-events:auto;border:1px solid rgba(143,208,255,.45)}
+.wic{width:20px;height:20px;vertical-align:-5px;margin-right:5px;flex:none}
+.btn.small{flex:none;min-height:36px;font-size:13px}
+.qopt{display:block;width:100%;text-align:left;margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(242,195,91,.1);border:1px solid rgba(242,195,91,.35);font-weight:600}
+.qopt small{display:block;font-weight:400;color:#c9b88a;font-size:12px}
+.qopt:disabled{opacity:.55}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.slot{border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(242,195,91,.25);padding:8px;min-height:62px;font-size:12px;text-align:left}
+.slot .k{color:#bca46a;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.items{display:flex;flex-direction:column;gap:6px}
+.it{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.06);text-align:left;width:100%}
+.it .nm2{flex:1;font-weight:600;font-size:14px}
+.it .st{font-size:12px;color:#d8cba6}
+.it .up{color:#7dff86}.it .dn{color:#ff8a7a}
+.r0{color:#a8a8a8}.r1{color:#f3f3f3}.r2{color:#5fd068}.r3{color:#5aa8ff}.r4{color:#b77cff}
+.gold{color:var(--gold2);font-weight:700}
+.x{float:right;width:36px;height:36px;margin:-6px -6px 0 8px;border-radius:10px;background:rgba(255,255,255,.08);font-size:20px;line-height:36px}
+#title{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:calc(var(--st) + 20px) 20px calc(var(--sb) + 34px);background:linear-gradient(180deg,rgba(6,10,8,.1) 20%,rgba(6,10,8,.82) 78%);pointer-events:auto;text-align:center}
+#title h1{font:900 clamp(36px,11vw,64px)/1 Cinzel,serif;color:var(--gold2);text-shadow:0 4px 0 #3a2508,0 0 30px rgba(255,190,80,.55);letter-spacing:.02em}
+#title .tag{margin:8px 0 22px;color:#efe2c0;font-size:15px;max-width:360px}
+#title .btn{flex:none;width:min(300px,80vw);min-height:52px;font-size:17px;margin-top:10px}
+#title .small{margin-top:14px;font-size:12px;color:#bca46a;max-width:340px}
+#sel{position:fixed;inset:0;z-index:20;pointer-events:none}
+#sel .selp{position:absolute;left:calc(var(--sl) + 10px);right:calc(var(--sr) + 10px);bottom:calc(var(--sb) + 10px);max-height:62%;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;pointer-events:auto;background:linear-gradient(180deg,rgba(43,36,22,.94),rgba(27,23,14,.97));border:2px solid #8a6a2c;border-radius:16px;padding:12px 14px 12px;box-shadow:0 14px 40px rgba(0,0,0,.6);color:#f3e7c8;margin:0 auto;width:min(460px,calc(100% - var(--sl) - var(--sr) - 20px))}
+#sel h2{font:900 20px/1.1 Cinzel,serif;color:var(--gold2);text-align:center;margin-bottom:8px}
+#sel .tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px}
+#sel .tab.new{border-style:dashed;color:var(--gold2)}
+#sel .mkn span,#sel .mkp>span,#sel .mks>span{display:block;font-size:11px;color:#bca46a;text-transform:uppercase;letter-spacing:.05em}
+#sel .mkrow{display:flex;gap:8px;margin-top:3px}
+#sel .mkrow input{flex:1;min-width:0;height:42px;border-radius:10px;border:1px solid rgba(242,195,91,.45);background:rgba(0,0,0,.35);color:#fff;font:700 17px Cinzel,serif;padding:0 12px;outline:none}
+#sel .mkrow input:focus{border-color:var(--gold2)}
+#sel .mkrow .btn{min-height:42px;padding:0 12px}
+#sel .mkmsg{min-height:16px;font-size:13px;color:#ffab8a;margin-top:3px}
+#sel .mkg{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+#sel .mkp>div{display:flex;align-items:center;justify-content:space-between;margin-top:2px;background:rgba(0,0,0,.3);border:1px solid rgba(242,195,91,.3);border-radius:10px;height:40px}
+#sel .mkp b{font:600 13px/1.1 Outfit,sans-serif;color:#efe2c0;text-align:center}
+#sel .mka{flex:none;width:40px;height:38px;border:0;background:none;color:var(--gold2);font:700 24px/1 Outfit,sans-serif;cursor:pointer}
+#sel .mks{margin-top:8px}
+#sel .mks>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+#sel .sw{width:26px;height:26px;border-radius:50%;border:2px solid rgba(0,0,0,.45);cursor:pointer;padding:0}
+#sel .sw.on{outline:2px solid var(--gold2);outline-offset:2px}
+#sel .sw.auto{background:conic-gradient(#8a6a3a,#3f6b3a,#34548a,#5a3a7a,#8a6a3a)}
+#sel .mkhint{font-size:12px;color:#bca46a;margin-top:8px}
+#sel .tab{min-height:54px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(242,195,91,.3);padding:5px 4px;color:#e8dcbc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center}
+#sel .tab b{font:700 13px/1.1 Cinzel,serif}
+#sel .tab small{font-size:11px;color:#bca46a}
+#sel .tab.on{background:rgba(242,195,91,.2);border:2px solid var(--gold2);color:#fff}
+#sel .sty{margin-top:10px;font-size:12px;color:#d8c48f;text-transform:uppercase;letter-spacing:.05em}
+#sel p{margin:3px 0 8px;font-size:14px;line-height:1.3;color:#efe2c0}
+#sel .abl{display:grid;grid-template-columns:repeat(3,1fr);gap:5px 8px}
+#sel .abl div{display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.15;color:#efe2c0}
+#sel .abl i{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--gold);background:radial-gradient(circle at 50% 35%,#3a4a34,#141c12);display:grid;place-items:center}
+#sel .abl i svg{width:17px;height:17px}
+#sel .abl small{display:block;color:#bca46a;font-size:10px}
+#sel .abl .wide{grid-column:1/-1}
+#sel .abl .selnote{grid-column:1/-1;display:block;font-size:12px;color:#d8c48f;margin-top:2px}
+#sel .btnrow{margin-top:10px}
+.ib{position:relative}
+#talN{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:#5fd068;color:#0b1a08;font:800 12px/18px Outfit,sans-serif;text-align:center;padding:0 4px;box-shadow:0 0 0 2px #1b170e}
+#bTal.glow{box-shadow:0 0 0 3px rgba(242,195,91,.85);animation:tglow 1.6s ease-in-out infinite}
+@keyframes tglow{50%{box-shadow:0 0 0 5px rgba(242,195,91,.35)}}
+#tal .card{width:min(460px,100%)}
+#tal .who{font-size:13px;line-height:1.35;margin-top:4px}
+#tal .who .c2{color:var(--green)}
+.ttabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:10px 0 4px}
+.ttab.glow{box-shadow:0 0 10px rgba(255,184,90,.7)}
+.tfold{font-size:11px;color:#8a7a58;padding:2px 4px 4px;line-height:1.35}
+.tnode.evo{width:100%;margin-bottom:6px}.tnode.evo span{flex:1}
+.tnode.evo em{display:flex;gap:4px;flex:none}.tnode.evo u{width:10px;height:10px;border-radius:50%;border:1px solid #d8c48f;display:block}.tnode.evo u.on{background:#ffb85a;border-color:#ffb85a}
+.ttab{min-height:48px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(242,195,91,.3);color:#e8dcbc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px}
+.ttab b{font:700 13px/1.1 Cinzel,serif;color:var(--tc)}
+.ttab small{font-size:11px;color:#bca46a}
+.ttab.on{background:rgba(242,195,91,.18);border:2px solid var(--tc)}
+.tdesc{font-size:13px;margin:6px 0 2px!important;color:#e8dcbc!important}
+.ttier{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#d8c48f;margin:8px 0 4px}
+.ttier.lock{color:#8a7a58}
+.trow{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tnode{display:flex;align-items:center;gap:7px;min-height:50px;padding:5px 7px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid rgba(242,195,91,.22);color:#efe2c0;text-align:left}
+.tnode i,.tslot i{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--gold);background:radial-gradient(circle at 50% 35%,#3a4a34,#141c12);display:grid;place-items:center}
+.tnode i svg,.tslot i svg{width:23px;height:23px}
+.tnode b{display:block;font-size:13px;line-height:1.1}
+.tnode small{display:block;font-size:11px;color:#bca46a;margin-top:2px}
+.tnode.no{opacity:.5}.tnode.no i{filter:grayscale(1)}
+.tnode.can{border-color:#5fd068;background:rgba(95,208,104,.12)}.tnode.can small{color:#8ae68f}
+.tnode.got{border-color:var(--gold2);background:rgba(242,195,91,.16)}.tnode.got small{color:var(--gold2)}
+.tnode.sel{box-shadow:0 0 0 2px #fff inset}
+.tbarw{margin-top:12px}
+.tbl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#d8c48f;margin-bottom:4px}
+.tslots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tgrp{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px;border-radius:14px;background:rgba(0,0,0,.2);border:1px solid rgba(242,195,91,.14)}
+.tgrp>b{grid-column:1/4;grid-row:1;font-size:11px;color:#d8c48f;text-align:center;letter-spacing:.04em}
+.tslot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:48px;padding:3px 1px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid rgba(242,195,91,.22);color:#bca46a;font-size:11px;line-height:1}
+.tslot.tap{border-color:var(--gold);background:rgba(242,195,91,.1)}
+.tslot.none i{opacity:.45}
+.tslot i{width:30px;height:30px}.tslot i svg{width:20px;height:20px}
+.tslot.pick{border-color:#5fd068;border-style:dashed}
+.tslot.sel{box-shadow:0 0 0 2px #fff inset}
+.tinfo{margin-top:10px;padding:9px 10px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(242,195,91,.25)}
+.tinfo b{font-size:14px}.tinfo small{font-size:12px;color:#bca46a}
+.tinfo p{margin:4px 0 6px!important;font-size:13px}
+.tinfo .btn{width:100%;min-height:44px}
+.thint{font-size:12px;color:#d8c48f;margin-top:8px}
+#sel .btnrow .btn{min-height:46px}
+@media (orientation:landscape){#sel .selp{left:auto;right:calc(var(--sr) + 10px);top:calc(var(--st) + 10px);bottom:calc(var(--sb) + 10px);max-height:none;width:min(400px,52vw);margin:0}}
+.howto li{margin:6px 0 6px 18px}
+#map .card{width:min(560px,100%)}
+#bigmap{width:100%;aspect-ratio:1;border-radius:12px;display:block;background:#1d2a19;border:1px solid rgba(242,195,91,.3);touch-action:none;cursor:grab}
+.bmbar{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}.bmbar .btn{min-width:44px;padding:0 14px;font-size:15px}.bmhint{text-align:center;font-size:12px;opacity:.7;margin-top:6px}
+.tele{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 80px rgba(200,30,20,0);transition:box-shadow .2s}
+.tele.on{box-shadow:inset 0 0 90px rgba(200,30,20,.55)}
+#loading{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#0d1a12;color:var(--gold2);font:700 18px Cinzel,serif}
+#err{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:24px;background:#0d1a12;color:#efe2c0;text-align:center}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="Lanternreach game world"></canvas>
+<div id="loading">Lighting the lanterns…</div>
+<div id="hud" class="off">
+  <div class="tele" id="tele"></div>
+  <div id="fct"></div>
+  <div id="pf" class="panelish">
+    <div class="port"><svg viewBox="0 0 32 32"><path d="M16 4c-5 0-8 3.5-8 8v3h16v-3c0-4.5-3-8-8-8z" fill="#9aa4ad"/><path d="M14.5 2.5h3l.5 4h-4z" fill="#f2c35b"/><rect x="9" y="12.5" width="14" height="2.2" fill="#2a2f35"/><path d="M10 15h12v3a6 6 0 0 1-12 0z" fill="#e8b48a"/><path d="M6 31c0-6 4.5-9 10-9s10 3 10 9z" fill="#3f6b3a"/></svg><span class="lvl" id="plvl">1</span></div>
+    <div class="pfb"><div class="nm" id="pname">Warden</div><div class="bar"><i id="php"></i><b id="phpt"></b></div><div class="bar xp"><i id="pxp"></i></div></div>
+  </div>
+  <button id="mpPill" class="panelish" hidden></button>
+  <div id="tf" class="panelish" hidden>
+    <div class="nm"><span id="tname"></span><span><span class="el" id="tel"></span> <span id="tlvl"></span></span></div>
+    <div class="bar"><i id="thp"></i><b id="thpt"></b></div>
+  </div>
+  <div id="mmw">
+    <canvas id="mm" width="216" height="216" aria-label="Map. Tap to open the zone map"></canvas>
+    <div id="zone">Mossbrook Vale</div>
+    <div class="ibrow">
+      <button class="ib" id="bTal" aria-label="Talents"><svg viewBox="0 0 32 32"><path d="M16 2.5l4 8.6 9.3 1.1-6.9 6.4 1.9 9.2L16 23.2l-8.3 4.6 1.9-9.2-6.9-6.4 9.3-1.1z" fill="#f2c35b" stroke="#fff0c0" stroke-width="1.2" stroke-linejoin="round"/></svg><b id="talN" hidden></b></button>
+      <button class="ib" id="bBag" aria-label="Bag and gear"><svg viewBox="0 0 24 24"><path d="M8 7V6a4 4 0 0 1 8 0v1h2.5l1.5 14H4L5.5 7z" fill="#c9924a" stroke="#f2d79b" stroke-width="1.2"/><path d="M10 7V6a2 2 0 0 1 4 0v1" fill="none" stroke="#3a2508" stroke-width="1.4"/></svg></button>
+      <button class="ib" id="bLog" aria-label="Quest log"><svg viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z" fill="#efe0b5"/><path d="M6 3a2 2 0 0 0-2 2v1h4V5a2 2 0 0 0-2-2zM6 21a2 2 0 0 1-2-2v-1h4v1a2 2 0 0 1-2 2z" fill="#c9a45e"/><path d="M9 8h7M9 11h7M9 14h5" stroke="#6b4e1e" stroke-width="1.4"/></svg></button>
+      <button class="ib" id="bMenu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14" stroke="#f2d79b" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    </div>
+  </div>
+  <div id="qt"></div>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="big"><div class="a" id="biga"></div><div class="b" id="bigb"></div></div>
+  <div id="joyhint">Drag here<br>to walk</div>
+  <div id="joy"><i></i></div>
+  <button id="act" hidden>Talk</button>
+  <div id="acts">
+    <button class="ab" id="a0" aria-label="Attack"><svg viewBox="0 0 32 32"><path d="M23 3l6 0 0 6-13 13-6-6z" fill="#dfe7ee" stroke="#5a6672" stroke-width="1"/><path d="M8 18l6 6-2.5 2.5-6-6z" fill="#f2c35b"/><path d="M6.5 23.5l2 2-4 4-2-2z" fill="#6b4422"/></svg><span class="t" id="a0t"></span></button>
+    <button class="ab" id="a1" aria-label="Cleave"><svg viewBox="0 0 32 32"><path d="M4 22C8 8 24 6 29 12" fill="none" stroke="#ffd27a" stroke-width="3.5" stroke-linecap="round"/><path d="M6 25C11 14 22 12 27 16" fill="none" stroke="#fff3c9" stroke-width="2" stroke-linecap="round" opacity=".8"/><path d="M27 7l3 6-6 1z" fill="#ffd27a"/></svg><span class="t"></span></button>
+    <button class="ab" id="a2" aria-label="Dash"><svg viewBox="0 0 32 32"><path d="M12 8l10 8-10 8z" fill="#9fdcff"/><path d="M4 11h7M2 16h8M4 21h7" stroke="#9fdcff" stroke-width="2.2" stroke-linecap="round"/><path d="M20 8l10 8-10 8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg><span class="t"></span></button>
+    <button class="ab" id="a3" aria-label="Mend"><svg viewBox="0 0 32 32"><path d="M16 28S4 20 4 12a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 8-12 16-12 16z" fill="#58d36a"/><path d="M16 11v10M11 16h10" stroke="#eaffea" stroke-width="3" stroke-linecap="round"/></svg><span class="t"></span></button>
+    <button class="ab" id="a4" aria-label="Lantern Flash"><svg viewBox="0 0 32 32"><g stroke="#ffe08a" stroke-width="2" stroke-linecap="round"><path d="M16 1v4M16 27v4M1 16h4M27 16h4M5 5l3 3M24 24l3 3M27 5l-3 3M8 24l-3 3"/></g><rect x="11" y="9" width="10" height="14" rx="3" fill="#ffcf5a" stroke="#7a4f12" stroke-width="1.5"/><path d="M13 7h6v2h-6zM13 23h6v2h-6z" fill="#7a4f12"/><circle cx="16" cy="16" r="3" fill="#fff8d8"/></svg><span class="t"></span></button>
+    <button class="ab" id="pot" aria-label="Drink a health potion"><svg viewBox="0 0 32 32"><path d="M13 4h6v7l6 9a6 6 0 0 1-5 9h-8a6 6 0 0 1-5-9l6-9z" fill="#e04a5a" stroke="#ffd0d0" stroke-width="1.4"/><path d="M12 4h8" stroke="#c9a45e" stroke-width="3"/></svg><span class="n" id="potn">3</span></button>
+  </div>
+  <button class="ab" id="mountB" aria-label="Ride your frog" hidden><svg viewBox="0 0 32 32"><ellipse cx="16" cy="19" rx="12" ry="8" fill="#5aa83a" stroke="#e9f7d0" stroke-width="1.2"/><circle cx="9.5" cy="11" r="4.6" fill="#5aa83a" stroke="#e9f7d0" stroke-width="1.2"/><circle cx="22.5" cy="11" r="4.6" fill="#5aa83a" stroke="#e9f7d0" stroke-width="1.2"/><circle cx="9.5" cy="10.6" r="2.4" fill="#f2c84a"/><circle cx="22.5" cy="10.6" r="2.4" fill="#f2c84a"/><circle cx="9.8" cy="10.8" r="1.1" fill="#111"/><circle cx="22.2" cy="10.8" r="1.1" fill="#111"/><path d="M9 21c3.5 3 10.5 3 14 0" fill="none" stroke="#1f4a18" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  <button class="ab" id="jump" aria-label="Jump"><svg viewBox="0 0 32 32"><path d="M16 3l9 10h-5.5v7h-7v-7H7z" fill="#bfe6ff" stroke="#e9f7ff" stroke-width="1.2" stroke-linejoin="round"/><path d="M7 26c3-2.5 15-2.5 18 0" fill="none" stroke="#9fdcff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/></svg><span>Jump</span></button>
+</div>
+
+<div id="title" hidden>
+  <h1>Lanternreach</h1>
+  <div class="tag">The lanterns of Mossbrook Vale are going dark. Take up yours, Warden.</div>
+  <button class="btn" id="bPlay">Begin the journey</button>
+  <button class="btn alt" id="bHow2">How to play</button>
+  <div class="small" id="titleNote">Progress saves on this device. Sign in on the Ad killer home page to keep it on GitHub too.</div>
+</div>
+
+<div id="sel" hidden><div class="selp" role="dialog" aria-modal="true" aria-labelledby="selH">
+  <h2 id="selH">Your heroes</h2>
+  <div id="selList">
+    <div class="tabs" id="selTabs"></div>
+    <div class="sty" id="selSty"></div>
+    <p id="selBlurb"></p>
+    <div class="abl" id="selAbs"></div>
+    <div class="btnrow"><button class="btn" id="selGo">Play</button><button class="btn alt small" id="selLook">Change look</button><button class="btn alt small" id="selBack">Back</button></div>
+  </div>
+  <div id="selMake" hidden>
+    <label class="mkn" for="mkName"><span>Name</span></label>
+    <div class="mkrow"><input id="mkName" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Your hero's name"><button class="btn alt small" id="mkDice" type="button">Suggest</button></div>
+    <div class="mkmsg" id="mkMsg" role="status"></div>
+    <div class="mkg" id="mkPicks"></div>
+    <div id="mkSw"></div>
+    <div class="mkhint">Drag across your hero to turn them around.</div>
+    <div class="btnrow"><button class="btn" id="mkGo">Create hero</button><button class="btn alt small" id="mkRand">Random look</button><button class="btn alt small" id="mkBack">Back</button></div>
+  </div>
+</div></div>
+
+<div class="sheet" id="dlg" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="dlgName"><button class="x" data-close aria-label="Close">×</button><h2 id="dlgName"></h2><div class="who" id="dlgWho"></div><div id="dlgBody"></div></div></div>
+<div class="sheet" id="bag" hidden><div class="card" role="dialog" aria-modal="true" aria-label="Bag"><button class="x" data-close aria-label="Close">×</button><h2 id="bagTitle">Gear &amp; Bag</h2><div class="who" id="bagSub"></div><div id="bagBody"></div></div></div>
+<div class="sheet" id="log" hidden><div class="card" role="dialog" aria-modal="true" aria-label="Quest log"><button class="x" data-close aria-label="Close">×</button><h2>Quest Log</h2><div id="logBody"></div></div></div>
+<div class="sheet" id="map" hidden><div class="card" role="dialog" aria-modal="true" aria-label="Zone map"><button class="x" data-close aria-label="Close">×</button><h2>Mossbrook Vale</h2><div class="who">Gold scrolls: new quests. Green seals: quests to hand in. Gold rings: where your quests lead. Claw marks: creatures, red when they are far above your level.</div><canvas id="bigmap" width="960" height="960" style="margin-top:10px"></canvas><div class="bmbar"><button class="btn small" id="bmOut" aria-label="Zoom out">−</button><button class="btn small" id="bmIn" aria-label="Zoom in">+</button><button class="btn small" id="bmMe">Center on me</button><button class="btn small" id="bmAll">Whole world</button></div><div class="bmhint">Drag to move the map. Pinch or scroll to zoom.</div></div></div>
+<div class="sheet" id="menu" hidden><div class="card" role="dialog" aria-modal="true" aria-label="Menu"><button class="x" data-close aria-label="Close">×</button><h2>Lanternreach</h2><div class="who" id="menuSub"></div>
+  <div class="btnrow" style="flex-direction:column">
+    <button class="btn" data-close>Keep playing</button>
+    <button class="btn alt" id="bMp">Play together</button>
+    <button class="btn alt" id="bHero">Change hero</button>
+    <button class="btn alt" id="bMap">Zone map</button>
+    <button class="btn alt" id="bSound">Sound: on</button>
+    <button class="btn alt" id="bQual">Graphics: auto</button>
+    <button class="btn alt" id="bHow">How to play</button>
+    <button class="btn alt" id="bStuck">I'm stuck: take me to the nearest shrine</button>
+    <button class="btn alt" id="bBack">Back to Ad killer</button>
+    <button class="btn alt" id="bReset" style="color:#ff9f8a">Start over</button>
+  </div></div></div>
+<div class="sheet" id="mp" hidden><div class="card" role="dialog" aria-modal="true" aria-label="Play together"><button class="x" data-close aria-label="Close">×</button><h2>Play together</h2><div id="mpBody"></div></div></div>
+<div class="sheet" id="tal" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="talH"><button class="x" data-close aria-label="Close">×</button><h2 id="talH">Talents</h2><div class="who" id="talSub"></div>
+  <div class="ttabs" id="talTabs"></div>
+  <div id="talBody"></div>
+  <div class="tbarw"><div class="tbl">Your ability buttons: tap the middle, or hold and swipe</div><div class="tslots" id="talBar"></div></div>
+  <div id="talInfo"></div>
+  <div class="btnrow"><button class="btn alt small" id="talReset">Reset talents (free)</button></div>
+</div></div>
+<div class="sheet" id="how" hidden><div class="card" role="dialog" aria-modal="true" aria-label="How to play"><button class="x" data-close aria-label="Close">×</button><h2>How to play</h2>
+  <ul class="howto">
+    <li><b>Walk:</b> drag your left thumb anywhere on the left side.</li>
+    <li><b>Look around:</b> drag on the right side. Pinch to zoom.</li>
+    <li><b>Heroes:</b> pick Bram, Morrow, Wren or Corin. Each hero keeps their own level, gear, talents and quests, and a new hero starts with every quest fresh. Switch any time from the menu.</li>
+    <li><b>Talents:</b> you get a talent point every level. Tap the star button by the map to spend it in any tree: Valor (knight), Grave (undead summoner), Thorn (ranger) or Ember (lantern paladin). Each tree has 20 rows with 3 to 6 choices in each. Every 10 levels you can evolve a basic skill in the Evolve tab. The tree with the most points sets your weapon. Resetting talents is free.</li>
+    <li><b>Target:</b> tap a creature or a villager. The big button attacks, and walks you over if you're too far.</li>
+    <li><b>Jump:</b> the Jump button on the right side of the screen. The Talk button shows at the bottom middle when you are next to someone. On a keyboard, press Space to jump and R or Enter to attack.</li>
+    <li><b>Abilities:</b> each of the four round buttons holds five abilities. Tap it for the main one, or hold it and swipe up, right, down or left for the other four. Gold dots on a button show which swipes are filled. In the talents screen, tap a learned ability and then a spot to move it. The red flask is a health potion.</li>
+    <li><b>Quests:</b> a gold scroll above a villager means they have a quest. A green seal means you can hand one in. Tap them to talk.</li>
+    <li><b>Loot:</b> creatures drop coins and gear. Open the bag to equip better gear and sell junk to Tobbin the smith.</li>
+    <li><b>Watch out:</b> when the screen edges glow red, a big attack is coming. Step out of the red ring.</li>
+    <li><b>Keyboard:</b> WASD to walk, drag to look, Tab to target, R or Enter to attack, Space to jump, 1 to 4 for abilities, Q for a potion, E to talk.</li>
+  </ul>
+  <div class="btnrow"><button class="btn" data-close>Got it</button></div></div></div>
+<div class="sheet" id="death" hidden><div class="card" role="dialog" aria-modal="true" aria-label="You fell"><h2>You fell</h2><p id="deathTxt">The vale isn't kind to the careless. Your lantern still burns.</p><div class="btnrow"><button class="btn" id="bRevive">Return to Hollowmere</button></div></div></div>
+<div id="err" hidden></div>
+<script>%%JS%%</script>
+</body>
+</html>

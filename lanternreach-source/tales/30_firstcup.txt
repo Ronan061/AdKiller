@@ -1,0 +1,26 @@
+== firstcup | The First Cup | ds0_0
+@ 31 | saffa | Water on the Dead Road
+C keg Examine 4 dunes : Full water skins examined
+> There's a law out here that's older than Dunehold. The first cup goes to the stranger. It doesn't matter if he's a thief, and it doesn't matter if it's your last one. But somebody's gone further than the law. They leave full water skins along the dead road, every week, and they don't sign them. I don't like a mystery on my road. Look at four of them, and check for poison.
+~ Examine four of the water skins in the dunes.
+< It's clean water, and it's good leather. And each one's marked with a little cup scratched into the stopper. That's forty skins a month. Nobody gives away that much water out here. So somebody's either a saint or a smuggler, and I've only ever arrested one of those.
+@ 32 | saffa | Someone Who Can Afford It
+T oren : Every caravan master has drunk from one of those, and we don't talk about it. Not because it's a secret. It's because of the shame. You only find one when you've already made a bad mistake. But I'll tell you this: the leather is from Palmwell. I know the stitching.
+K raider 6 : Dustveil Raiders stopped from cutting the skins
+> The Dustveil Raiders have started to cut them open. A traveller who's dying of thirst will pay anything, you see. So stop them for me, and ask Oren where the skins are made. He knows leather like I know trouble.
+~ Stop the Dustveil Raiders, and ask Oren Saltwhistle about the skins.
+< It's from Palmwell. Then it'll be Nadira, who keeps the well, or else it's that young fisherman. It has to be somebody good. I'll tell you who it isn't. It isn't that robber of a tinker, Yusel. He charged me for LOOKING at a rug.
+@ 33 | saffa>yusel | Two Good People and a Tinker
+T nadira : I wish that it was me. No. Somebody buys forty skins of water from the well each month, and pays the full price. I'm not allowed to say who. But he argues about the price every time, and then he pays double, and he says it's a mistake.
+T tobi : It's not me! I wish it was, though, people would like me more! But I see someone go out with a mule at night, past the reeds. He's got bells on his coat, and he holds on to them so that they don't ring. Who do we know with bells on his coat?
+> Go to Palmwell, and ask Nadira and Tobi. Be nice about it. If it's one of them, I'd like to shake their hand. And if somebody with bells on his coat tries to sell you anything on the way, keep walking.
+~ Ask Nadira and Tobi in Palmwell about the water skins, then see who is wearing bells.
+< Bells? A lot of people wear bells. ... How much do you want, to forget it? ... You don't want money? Then you're the most dangerous customer I've ever had. Sit down. Not on that one, it's for sale.
+@ 34 | yusel | Honest Water
+U keg Lay down 4 dunes : Water skins laid along the dead road
+K sandmaw 1 : Old Sandmaw
+> I was seven. My people left me behind on the dead road, because there were four of us children, and water for three. I walked for two days, and then I found one skin of water, hanging on a post. I never found out who had put it there. So I put one back. Then another one. And if people hear that I'm kind, they'll never pay my prices again, and THEN who pays for the water? Old Sandmaw is lying across the road now. Move him for me, and hang these up. And you've seen nothing!
+~ Defeat Old Sandmaw, and lay four water skins along the dead road.
+< All four? Good. Here's your pay. I've taken off a small fee for the bells. ... And you didn't tell Saffa? She'd have to be polite to me! We'd both hate it! ... You know, I always wondered if whoever left that first one was a good man. I like to think that he was a terrible one. It gives us all a chance.
+* c 5 The Stopper with a Cup on It
+

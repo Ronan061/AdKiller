@@ -1,0 +1,31 @@
+== xrb | Everything in the Mire Is Dancing | - | rotroot
+@ 23 | elsie | In Time
+K gloomtoad 5 : Gloomtoads made to miss a beat
+U mushroom Listen to 4 cobb_pool : Mushrooms listened to
+> Don't laugh. The toads are all hopping in time! I noticed because I always sing when I punt, and I kept falling into their beat instead of mine. Hop. Hop, hop. Hop. I hit one with my pole, and it said sorry and got straight back in! Something must be giving them the beat. Go to the pool and see whether you can put them off. And listen to the mushrooms while you're there. I know how that sounds.
+~ Knock five Gloomtoads out of step in the pool east of Murkholm, and listen to the mushrooms there.
+< The mushrooms are doing it, too? Then it isn't the toads at all. It comes up out of the ground! Hop. Hop, hop. Hop. Oh, now I've gone and got it in my foot.
+@ 24 | elsie | Seventy-Two to the Minute
+K shambler 5 : Fenrot Shamblers stopped in mid-step
+T tull : Tap it out for me, on the table. ... Do it again. ... Warden, that isn't a dance. It's a heartbeat. There's a little skip in it, and I know that skip. I slept in the next bed to it for nineteen years. That's Brother Anselm. He kept the lamps here before me, and he had a bad heart. Six years ago he walked out into the mire, to "give the land something to live for". We buried an empty box.
+> I followed some of those rotten shamblers, from a long way off. They walk in time as well! There's a little skip in the beat, and when it comes, they all stumble at once. It would be the funniest thing I ever saw if I could stop shaking. Stop a few of them for me, and feel the beat for yourself. Then tap it out for Brother Tull. He rings the bells, so he's good with rhythm.
+~ Stop five Fenrot Shamblers near Reedwatch, then tap out the beat for Brother Tull in Murkholm.
+< It's a man's heart? The whole mire is walking about on one poor man's heart, the toads and the trees and the rotten things and all? And it's been like that for six years? ... I sang to that beat, Warden. I did harmonies.
+@ 24 | elsie | The Fungal Behemoth
+= dg_rotroot_1
+> His heart is under the western mountain, in the Rotroot Warrens. I can feel it in my pole when I push off. Tull says that we need to do two things to stop it, and you ought to hear about them both before you go in. The first is the drum. There's a great big mushroomy thing in the Spore Gardens, and it stamps out the beat, so that everything else knows when to step. If you stop the drum, the rest won't know what to do with their feet.
+~ The Fungal Behemoth stamps out the beat in the Spore Gardens of the Rotroot Warrens.
+< They all stopped! Every toad in the pool! They looked at each other, Warden, and they were so EMBARRASSED!
+@+ 25 | tull | The Rotroot Heart
+= dg_rotroot_3
+> The second thing is Anselm. He asked the land to take him and use him, and I'm sorry to say that it did. He has grown into the very end of that place, and everything that rots gets up and walks for as long as his heart beats. I don't believe he knows. He was a gentle man, Warden. He used to put spiders out of the window in a cup. He would want it to stop, and I'm asking on his behalf.
+~ Still the Rotroot Heart, at the very end of the Rotroot Warrens.
+< I felt it stop. I was trimming the lamp, and all of a sudden it was so quiet. ... He never could finish a hymn, you know. He always ran out of breath in the last verse. I've just sung it for him.
+@ 26 | tull>elsie | With a Little Skip in It
+U lamp Light 1 causeway : Brother Anselm's lamp lit
+T cobb : That bell just missed a beat. Tull never misses a beat. ... No, there it goes again. One, and a two-and, and one. He's doing it on purpose! Do you know, it's rather nice. It sounds like somebody coming home with a stone in his boot.
+> I should like to put a lamp on the causeway, at the place where Anselm walked off it. While you light it, I'll ring the hour, and I'm going to ring it his way, with the skip. Ask Cobb whether it sounds all right from the water. And then would you tell Elsie that she may sing in any time she pleases? It's quite safe now.
+~ Light a lamp for Brother Anselm on the causeway, ask Cobb how the bell sounds, then tell Elsie Wain.
+< In any time I like? ... It's no good. I've still got his in my foot. I think I'll keep it. Hop. Hop, hop. Hop. Mind the step, Brother.
+* c 4 Anselm's Skipping Bell
+

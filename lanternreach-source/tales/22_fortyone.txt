@@ -1,0 +1,24 @@
+== fortyone | Yan, Tan, Tethera | hides
+@ 9 | corwin | One Too Many
+C wool Collect 5 downs : Tufts of odd wool collected
+> I have forty sheep, and every night I count forty-one. I've tried it forwards, I've tried it backwards, and I've tried it after a good sleep. We count the old way up here: yan, tan, tethera, one pebble from this pocket to that one for every sheep. And there's always one pebble too many. Have a look at the wool on the thorn bushes, and tell me if any of it's strange.
+? Isn't an extra sheep a good thing? : You'd think so. But they all have names, you see, and I don't know what to call him.
+~ Collect odd tufts of wool from the thorn bushes on the downs.
+< This tuft has a thread in it. A sewing thread! Sheep don't sew. So one of my flock is wearing his wool instead of growing it. That means there's a person in the middle of my sheep, and he's been there for two weeks. He must be very good at it.
+@ 9 | corwin | Pies and Pennies
+T hedda : Yes, a pie goes missing every night! But there's a copper on the sill every morning. He pays, he wipes his feet, and he brings the dish back CLEAN. If that's a thief, I'd like to swap him for some of my guests.
+> I haven't said a word to him. If you frighten one of them, they all run. But he must be eating something, and it can't be grass. Ask Hedda down at the inn. If food goes missing in Wayrest, she knows about it to the crumb.
+~ Ask Hedda if any food has gone missing in Wayrest.
+< He pays for his pies with coppers. Do you know who carries nothing but copper? The Coppercut Bandits. That's how they got the name. So he's one of theirs, and he's run away from them, and he's hiding with my sheep. ... It was cold last night. I left a blanket out. I said out loud that it was for the sheep.
+@ 10 | corwin | Wolves Without Fur
+K bandit 6 : Coppercut Bandits sent home
+> Three men came by today and asked me if I'd seen a lad called Wat. They said that he owes them four years of work. Nobody owes four years at fifteen. They're camped out by the quarry road. I'm not a fighter, but I've kept wolves off this flock for thirty years, and that makes him part of the flock. Would you see them off for me?
+~ Drive off the Coppercut Bandits who are looking for the boy.
+< They've gone? Then I'll tell him. I'll do it the usual way. I'll sit down by the fire, and I'll tell it to Dorothy, loud enough for him to hear.
+@ 11 | corwin | Forty and One
+T perrin : A boy came to me and asked how much a cart ride to the coast would be. I told him. He thought about it for a while, and then he said, "And how much would a sheepdog be?" I don't think that he wants the cart, Warden.
+> He's talking to me now. He came out of the wool on Tuesday, and he said sorry to every single sheep. I told him that he's free to go anywhere he likes. Now I'm worried that he'll go. He went down to see Perrin about a cart this morning. Could you find out? I can't ask him myself. I'd go red.
+~ Ask Perrin Wain whether the boy wants to leave.
+< A sheepdog? He asked about a SHEEPDOG? ... Then he's staying. I counted last night. Yan, tan, tethera, all the way round, and there was a pebble left over, as always. I've given it to him. He keeps it in his own pocket now.
+* c 3 The Forty-First Pebble
+

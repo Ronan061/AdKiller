@@ -1,0 +1,26 @@
+== oneboot | Sixty-Two Boots | toads
+@ 12 | tamsin | Left Behind
+C boot Pull out 4 fen_mud : Lost boots pulled out of the mud
+> People think that a guide's job is to know the path. It isn't. It's to know what to leave behind. When the bog has your foot, you give it the boot, and you live. I go back for the boots later. I've got sixty-two on a shelf at home, all washed. There are four new ones out past the lamp. Would you get them for me? You're lighter than I am.
+? Why do you keep them? : Because somebody walked home on one foot that day. I'd like them to know that it was the right choice.
+~ Pull four lost boots out of the mud in the Drowned Fen.
+< Thank you. Look at this one, it has a bell on it. That's from a dancer, or from a very worried mother. I'll give it a good scrub. Come back when they're dry, and we'll see who they belong to.
+@ 13 | tamsin | Finders, Keepers, Returners
+T wenna : That's mine! I lost it eleven years ago, and I've been telling people that a pike ate it. Give it here. ... She POLISHED it. That silly girl. Tell her that it still pinches. And tell her that I said thank you, but say it quickly.
+T corwin : Oh, the one with the bell! That's Dorothy's. She was a very small lamb, and she would keep wandering off, so we made her four little boots. I thought that the bog had got her that day, but she came home with three.
+> Two of them have marks that I know. This one smells of cloves, so it's Wenna's. And the one with the bell has "Downs" stitched inside, so ask the shepherd, Corwin Hale. I never charge for it. I'd just like to know how the story ended.
+~ Take the boots to Wenna in the fen and to Corwin Hale at Wayrest.
+< A LAMB! I had it down as a dancer! ... That's fifty-nine on the shelf now, then. You know, I don't think I've ever told anybody how it feels when one of them goes home. It's as if the path gets a bit wider.
+@ 13 | tamsin | The Oldest One
+C boot Dig out 1 fen_lamp : A very old boot dug out by the lamp
+K wisp 4 : Marsh Wisps chased from the old path
+> There's one that I've never gone back for. It's by the old lamp, and it's been there for twenty years. The wisps hang about there. I tell people that's why. It isn't why. Would you go? You don't need to ask me about it until you've got it.
+~ Dig out the old boot by the fen lamp, and chase off the Marsh Wisps.
+< That's hers. It's my mother's. She was the guide before me. I was six, and I stepped off the path, and she threw me back onto it. That took both of her feet. ... She was holding me up over her head, Warden. She was still telling me which way was home.
+@ 14 | tamsin | The Shelf by the Door
+U post Put up 3 fen : Boot posts put up along the path
+> I've been hiding that shelf, as if it was a sad thing. It's fifty-nine people who got home! So I'm going to put the boots on posts, along the safe path. If you can see a boot, you're on the right way. Help me put up the first three. Hers goes at the front.
+~ Put up three boot posts along the safe path through the fen.
+< It looks completely mad. Fifty-nine boots on sticks! But a carter came through this morning, all by himself, in the fog, and he never put a foot wrong. He asked me who made the path. I said that my mother did. "Left foot, right foot," she used to say. "And don't stop to look at me."
+* a 3 Waders of the Wide Path
+

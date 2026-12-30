@@ -1,0 +1,32 @@
+== xma | The Spring Tax | - | mudwallow
+@ 25 | maudrey | Knots in a Cord
+L bogfolk 3 0.45 Knotted cord : Knotted cords found on the raiders
+C crate Check 3 murk_edge : Plundered stores checked
+> Every spring the Blackmire Raiders rob us, and every spring we say, "Those wicked raiders." But look at what they did this time. They took all the grain and left the silver. Raiders don't leave silver, Warden. I think that they're shopping for somebody else. There's an old troll under the eastern mountain. Folk call him Gloomtooth. Look at what's left in our stores, and see what the raiders carry on them.
+~ Check the plundered stores around Murkholm, and take knotted cords from the Blackmire Raiders.
+< There's one cord for each village, and a knot for every sack. This is Reedwatch. This is Murkholm. This is the abbey. And this long one is for the raiders themselves. So they're paying as well! They've been robbing us because he's been robbing them. That troll has never once had to get his own feet wet.
+@ 26 | maudrey | What the Reeve Signed
+T cobb : The troll's tax? Of course I know about it. Everyone over fifty does. The year I was nine, he didn't ask for grain. He asked for "two small ones". That night the old Reeve went out to him by herself. She came back in the morning, and he never asked for a child again. It was only grain after that, and she never told us how she did it. She was called Maudrey, too. She was our Reeve's granny.
+T nessa : I do the town's books. There's a line in them every year that I'm not meant to ask about. "Forty sacks, by the east post, at night." Nobody stole that grain, Warden. We delivered it. It's in our Reeve's own handwriting. I've been waiting eleven years for somebody else to notice.
+> I know more about Gloomtooth than I've told you. I... No. I can't say it. Ask Cobb about the year that he was nine. Then ask Nessa what's in the town's books. After that, come back here, and you can think whatever you like of me.
+~ Ask Cobb Marsh and Nessa Brack about the tax.
+< So now you know. My grandmother made the bargain, my mother kept it, and so did I. We give him forty sacks in the night, we go hungry until May, and he leaves the children alone. I let everybody blame the raiders. But look at this year's cord, Warden. There's a new knot in it. It's a small one. ... I'm done paying.
+@ 26 | maudrey | Into Mudwallow Caverns
+= dg_mudwallow_0
+C crate Take back 5 mudwallow.5 : Tribute sacks taken back
+> The way into his caves is at the north foot of the eastern mountain, past the beetle flats. I have two things to ask of you, and I'll ask them both now, while I'm still angry. His mudlings fetch and carry for him, so break ten of them. And fifty years of our grain must be down there somewhere, in the place they call the Wallow. Bring back whatever we can still eat.
+~ Enter Mudwallow Caverns. Break ten mudlings, and take back the tribute from the Wallow.
+< He didn't even eat it. Did you see that? These sacks have gone to mould, and the knots are still tied. We went hungry for fifty years, and he left it lying there. He didn't want the grain, Warden. He only wanted us to bring it.
+@+ 28 | maudrey | Gloomtooth the Bog Troll
+= dg_mudwallow_3
+> The second thing is Gloomtooth. He's in his den, at the very bottom. The raiders, the mudlings and the grubs all wait on him, and I don't believe he's stood up in fifty years. When he does, watch for the red ring on the ground. Tell him that it's from the Maudreys, all three of us. Tell him that this is the last delivery.
+~ Gloomtooth waits in his den, at the very end of Mudwallow Caverns.
+< Then this will be the first spring in fifty years that nobody in Murkholm goes hungry. I've told them everything, Warden. I stood on a crate and read out the whole book, every year of it. And do you know what they said? They said, "We know, Maudrey. We were waiting until you were ready."
+@ 28 | maudrey | Who Do We Pay Now?
+K bogfolk 5 : Raiders who had not heard the news told firmly
+T iska : Four of them came up to my gate with their hands in the air. They wanted to know who the new troll is. I said that there isn't one. They said, "Then who do we bring it to?" And I said, "You keep it." You should have seen their faces, Warden. One of them sat down in the road. I've given them all tea. I don't know what else you do.
+> The raiders have been paying that troll since their grandfathers' time, too, and nobody has told them how to stop. Some of them don't believe that he's gone, and they're still robbing us for him. Be firm with those. The others have turned up at Reedwatch, and they won't go away. Ask Iska what she wants to do with them.
+~ Convince the last of the Blackmire Raiders, then see Iska Reed at Reedwatch.
+< She gave them tea? Well, that's more than I'd have thought of. Tell them there's a market here on Saturdays. They bring us something, and we give them something for it. It'll seem a strange idea at first. It did to me.
+* a 4 The Third Maudrey's Spine
+

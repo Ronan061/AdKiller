@@ -1,0 +1,32 @@
+== xda | The Tide in the Bog | - | drowned
+@ 27 | cobb | High Water
+U stones Read 4 mire_w : Tide marks read
+L bogfolk 3 0.45 Coral token : Coral tokens taken from the raiders
+> I've fished these pools for thirty years, and there's never been a tide. It's a bog, Warden! It doesn't go anywhere! But look at my mooring post. It's wet up to here at noon and dry again by supper, and every day the water comes a bit higher. And now the raiders have started wearing seashells. Where would you even get a seashell? Read the marks on the stones for me, and find out who's giving them that jewellery.
+~ Read the tide marks in the pools west of Murkholm, and take coral tokens from the Blackmire Raiders.
+< It's come up by a hand since Monday. And there's writing on these shells. "The sea is coming. Murgle has promised." Who's Murgle? And who asked for a sea?
+@ 28 | cobb | Murgle Has Promised
+C letter Collect 3 aby_bank : Wet sermons collected
+T iska : I've heard him out on the water at night. He has a big, wet voice. "No more mud, brothers! No more being poor! I will bring in the sea, and you will all have boats!" They cheer for him. Then he picks out ten or so and takes them down through the whirlpool to "see the ships". I count everybody, Warden. Not one of them has come back up.
+> There's a whirlpool in the big mere now, right in the middle of the bog. It swallowed my boat, with my kettle in it! And there are wet papers floating about by the abbey, with some kind of preaching on them. I think they're from this Murgle. Fetch me those. Then ask Iska what she's seen from the watch. I'd go myself, but I haven't got a boat.
+~ Collect the wet sermons near the Drowned Abbey, then ask Iska Reed what she has seen.
+< The water comes in, and it goes out, over and over. And people go down there and don't come back. Warden, that isn't a tide. That's breathing! There's something down there that's big enough to move a whole bog when it breathes. Murgle isn't bringing anybody a sea. He's bringing that thing its dinner.
+@ 28 | cobb | Tidecaller Murgle
+= dg_drowned_1
+C relic Gather 4 drowned.3 : Raiders' belongings gathered
+> You can get in through the whirlpool, in the middle of Blackmire, south-west of the crossroads. Hold your nose. I have two jobs for you down there. The first is that preacher. He's in the Eel Pens. He promised poor people a boat, and he fed them to a fish. I've known some bad fishermen, Warden, but that's the wrong way round. And bring back what those lads left behind. Somebody may ask for it.
+~ Go down the whirlpool into the Drowned Depths. Defeat Tidecaller Murgle in the Eel Pens, and gather what the raiders left in the Coral Gallery.
+< It's mostly boots. And look, this one brought a little fishing rod. He made it himself. He never even used it. It's still got the... I'm all right. It's the damp.
+@+ 30 | cobb | The Leviathan of the Mire
+= dg_drowned_3
+> The second job is the thing that's breathing. It's at the very bottom. The old eelers called it the Leviathan, and they'd never say that name over the water. The harder it breathes, the more of the mire goes under. After another month of this, Murkholm will be a reef. When it gathers itself up, watch for the red ring. And Warden? I've been a fisherman all my life. When you come back, could you tell me how BIG it was?
+~ The Leviathan waits in the deepest hall of the Drowned Depths.
+< The whirlpool has gone quiet. I can hear the frogs again. ... So how big was it? Go on. Show me with your arms. ... No. Go outside and show me.
+@ 29 | cobb | Everything That Went Down
+C crate Fish out 5 mire_w : Things the whirlpool gave back fished out
+T iska : There are six men sitting on my bank with shells round their necks, looking at the water. They keep asking me when the sea is coming. I didn't know what to say. So I said, "I hear that Cobb Marsh needs a crew." Forgive me. It just came out.
+> The whirlpool has coughed it all up! Everything it ever swallowed! There are hats, and nets, and half a church door! Go round the west pools before it all sinks again. And look out for a blue boat with a kettle in it. Then go and see Iska. She's been shouting something at me from over there, and I can't make out a word of it.
+~ Fish out what the whirlpool gave back in the pools west of Murkholm, then see Iska Reed.
+< MY KETTLE! It's still got tea in it! ... Wait. A crew? Me? Six of them? They don't know one end of an eel from the other! ... Did you say that one of them asked about a rod he'd made? Well. He can start on Monday. Somebody will have to tell him about whirlpools.
+* w 5 The One That Nearly Got Away
+

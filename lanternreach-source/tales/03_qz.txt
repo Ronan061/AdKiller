@@ -1,0 +1,38 @@
+== qz | Stone Number Zero | orders
+@ 11 | lise | The Stone That Was Not Counted
+U stones Study 3 quarry : Unnumbered stones studied
+> I've numbered every stone in this quarry, from one to four thousand and twelve. It took me six years, and I'm great fun at parties. This morning I counted them again, and there are four thousand and thirteen. Stones don't have children, Warden. One of them is new, or I've been missing it for six years. Would you look for stones without a painted number and tell me what you find?
+? Perhaps you miscounted. : I'm going to pretend that the wind said that.
+~ Look for stones without a painted number down in the quarry.
+< The first one is a boulder that rolled in, and the second one is Odo's lunch table. But the third! It's cut square and polished, and it's covered in lines where something has been chiselled off. It's been standing in the middle of my quarry the whole time. I've walked around it every day for six years, and I never once wondered why.
+@ 11 | lise | Three Hundred Scratches
+C chisel Find 4 quarry : Pieces of the chiselled tool set found
+K beetle 5 : Ironshell Beetles kept off the stone
+> I cleaned that stone, and there were names on it. There were three hundred of them, and somebody has scratched out every single one. It wasn't done in anger, either. The work is far too neat. It was somebody's job. If I had the tools they used, I could tell you when it was done, but the beetles have dragged them all over the pit. Could you find the pieces? Beetles have no respect for evidence.
+~ Search the quarry floor for old tools. The beetles have been at them.
+< These have the lampwrights' mark on every handle. So the people who made the lanterns also made this stone, and they carved it with the name of everybody who gave one. Then they came back and scratched the names off again. Do you see why, Warden? By morning they'd forgotten who those people were. They thought they had made a mistake.
+@ 12 | lise>pike | The Foreman's Opinion
+T odo : A big square stone? The old lads called it the Sorry Stone. Every morning on the way down you touched it for luck, and you said "sorry". Nobody knew what we were sorry for. I did it for thirty years. I bumped my head on it every time, too, so I usually said it twice.
+> Foreman Pike wants to break up that stone and sell it for the wall at Wayrest. I told him it's priceless, and he said that everything is priceless until somebody asks. Please talk him out of it. Speak with Odo first, because he knows the old stories about it. I'd go to Pike myself, but the last time we argued about a stone we didn't speak until spring.
+? What was wrong with that stone? : He called it "greyish". It was slate, Warden. Slate!
+~ Ask Odo Brisk about the old stone, then talk to Foreman Pike.
+< That's sentimental rubbish! We're a quarry! We sell stones! That's the one thing we do! ... The Sorry Stone, you say? My old dad used to touch that on his way down. ... Fine. It stays. But if anybody asks, I told you it was too heavy.
+@ 12 | pike | Who Paid Knox?
+L bandit 1 0.3 Grey-inked note : A grey-inked note found
+T mags : A tall gent in grey gloves? He came by and asked whether my traps hurt. I said that was rather the point. So he bought six of them, my whole stock, and later I found them down the shaft with the springs taken out. There was a card on top. It said, "With thanks. They have families." They're rats! But I haven't slept well since.
+> Bandits have been robbing my carts, and they always know which lantern on the road is going to be dark. SOMEBODY is telling them. I think it's that polite fellow in the grey gloves. He called me "good foreman", and I have a feeling he meant it. Search Knox Varrow's bandits for proof! Then ask Mags. She sees everybody who comes and goes.
+~ Search the Coppercut bandits for a note, then ask Mags Tallowby.
+< It's a letter to Knox. "Mister Varrow, I will not be telling you when the lights go out, and please stop following me about. Stealing from people in the dark is not what this is for. Also, you have something in your beard." Ha! So he's not in on it. They just follow him and rob whoever's left in the dark. All right. I like him a little.
+@ 13 | lise | Reading a Scratch
+C ore Chip 6 quarry : Lumps of soft chalk chipped out
+K beetle 6 : Ironshell Beetles driven back
+> I think I can read the names on that stone, even though they've been scratched out. When you carve a letter, you bruise the stone underneath it. If I rub chalk over the place, the bruise will show. It's the most exciting thing I've ever said out loud, and Pike fell asleep. Would you chip me some soft white chalk from the seams in the quarry? I want to read all three hundred.
+~ Chip soft chalk out of the quarry seams and keep the beetles busy.
+< It works! Bettany Hale. Osk. Ulla. Sunniva. Merrick. Tomas the Younger, and Tomas the Even Younger. I'll need months to do them all. But look at the one at the very top. It was cut much deeper than the others, over and over, as if somebody came back every year to do it again. It says "Lark Quenn", and there's a tiny candle next to it. Who do you suppose was still coming back, long after everybody had forgotten her?
+@ 14 | lise>pike | Four Thousand and Thirteen
+U stones Set 1 pikecamp : The stone raised at Pike's Camp
+> A stone with three hundred names on it shouldn't stand down there in the dark with the beetles. I asked the diggers, and every one of them wants to help haul it up, even the lazy one. Would you raise it at Pike's Camp, where the carts go by and everybody can read it? Then tell Pike it's done. Break it to him gently. He doesn't like to be seen having feelings.
+~ Raise the stone at Pike's Camp, then tell Foreman Pike.
+< I only came out to check that it was straight. It's straight. There's dust in my eye. It's a QUARRY, there's ALWAYS dust! ... It says "Merrick" here. That's funny. Redhand, the bandit chief, used to talk about a Merrick. He was a good man in a pit, Redhand, before he went bad. Take this and go away.
+* w 3 The Surveyor's Correction
+

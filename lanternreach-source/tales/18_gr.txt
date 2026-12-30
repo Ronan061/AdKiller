@@ -1,0 +1,27 @@
+== gr | Gerald | c_traps
+@ 22 | cobb | The One That Keeps Getting Away
+C trap Check 4 mire_w : Suspiciously empty traps checked
+> I want to talk to you about Gerald. Gerald is an eel. He's as long as this boat, and he's been out of every trap I own. He doesn't just get out, either, Warden. He closes the trap behind him. Last week I found one that had been cleaned! I set four new ones in the pools to the west. Go and see whether he's been in them. And don't say my name out loud over the water. He knows it.
+? How do you know it's the same eel? : He has a scar over one eye, and a bad attitude.
+~ Check the eel traps in the pools west of Murkholm.
+< So all four are empty, and all four are shut. And what's that in the last one? It's a carrot. I use carrots for bait, Warden. He ate the bait in the other three, and he's left me one. He's TIPPING me!
+@ 23 | cobb | Professional Help
+T maudrey : Do you mean Gerald, Cobb's eel? Warden, everyone in this town knows about Gerald. Last spring a child fell in off the planks, and something long and dark pushed her up against the ladder. Cobb was asleep. We never told him. He has so little, and he does so enjoy being angry. So no, he can't have the net. And ask him this from me: has he thought about what he'd do afterwards?
+L bogfin 4 0.6 Fat bogfin : Fat bogfins for bait
+> Carrots won't do. He's laughing at my carrots. I need better bait, something with dignity. Get me some fat bogfins. And ask Reeve Maudrey whether I can use the big net, the one we keep for weddings. With that and a good fat fish, he won't stand a chance.
+~ Get fat bogfins for bait, and ask Reeve Maudrey for the big net.
+< She said no? And what does she mean, have I thought about what I'd do afterwards? Afterwards I'd have won! Then I'd go home. And I'd have my tea. ... And in the morning I would... I'd get up, and... Give me that bait, Warden.
+@ 24 | cobb | Mano a Eel
+K gloomtoad 5 : Gloomtoads cleared from the duelling pool
+U herb Stir 1 cobb_pool : The deep pool stirred
+> It's tonight. Gerald and me, in the deep pool, with my own small net. I've sent him a message. I wrote it on a turnip. You clear out the gloomtoads, so that it's a fair fight. Then stir the water, so that he knows we're there, and stand back. If I don't come home, tell my mother that it was a whale.
+~ Clear the gloomtoads from the pool east of Murkholm, and stir the water.
+< I had him. I had the net right over him, Warden, and he looked at me with his one good eye. And I thought, "You're the reason I've got up in the morning for twenty years." So I let him go. I've never felt such a fool. Then he swam round my boat three times. I think he was checking that I was all right.
+@ 25 | cobb>maudrey | Eel Be Seeing You
+C trap Pull up 4 mire_w : Eel traps pulled up for good
+T elsie : Cobb is retiring? But what will he do for work? ... Boat tours? "See Gerald, two coppers"? Oh, that's clever! I'll bring the people in my punt! Can I be the one who says "look, over there"? I've always wanted to be the one who says "look, over there"!
+> Pull up my traps, Warden, all of them. I won't have some amateur catch him by accident. People might pay to see an eel like that, so I've been thinking about boat tours. Talk it over with Elsie Wain, because she's got the punt. And tell the Reeve that I know about the little girl. This town talks louder than it thinks it does. Tell her I'm glad that he was there.
+~ Pull up the eel traps, talk to Elsie Wain, then tell Reeve Maudrey.
+< So he knew? And he went on hunting that eel all this time? ... You know, I saw Cobb out on the planks this morning, before it was light. He was talking to the water, and he had two cups of tea. I'm going to write it in the town book. "Gerald. Resident."
+* w 4 The Dignified Net-Hook
+

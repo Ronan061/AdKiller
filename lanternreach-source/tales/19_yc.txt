@@ -1,0 +1,20 @@
+== yc | Buyer Beware | ds3_2
+@ 33 | yusel | The Miracle Lamp
+T tobi : The Miracle Fish Lamp? Oh yes, I bought one. It cost me four gold! You put it in the water, and it goes out, and there you are in the dark with the fish. He never said that it finds the fish for you. He just said that it finds them. And it did. It's down there with them right now.
+> Warden! My best customer! I'm having a small difficulty with returns. I mean that people keep returning, and they're shouting. But my goods are perfectly good goods! Go and ask Tobi. He bought my Miracle Fish Lamp, and I'm sure he's a happy customer. Is he a happy customer? Please find out whether he's a happy customer.
+~ Ask Tobi Ferrow about the Miracle Fish Lamp.
+< "It's down there with them right now." You see? He says that it works! ... You're making a face at me. My wife makes that same face. Very well. I may have been a little creative.
+@ 34 | yusel | Everything Must Come Back
+C crate Take back 5 oasis_e : Faulty goods taken back
+K kite 4 : Carrion Kites wearing merchandise seen off
+> I'm going to be honest with you. Don't tell anyone. I sold people rain catchers, in the desert. I sold them "invisible rope". And I sold a sun hat that is, if I'm truthful, a window. They threw it all out along the road, and now the kites are wearing it. I want to put this right. Fetch everything back for me, before somebody from the guild sees a bird in one of my hats.
+? You sold invisible rope? : It was very popular. People kept coming back to say that they couldn't find it.
+~ Gather up Yusel's faulty goods around the oasis, and see off the kites that are wearing them.
+< The window hat! I'd know it anywhere. You know, on that bird it actually looked quite good. I could sell it as... No. No! Honest Yusel. New Yusel. This is harder than people make it look, Warden.
+@ 35 | yusel>nadira | Honest Yusel
+T mara : He wants a slogan with no lies in it? Oh, how interesting! "Yusel's Shop: There Are Things in It." That's true. "You Will Leave With Less Money." Also true! What about "It Is Probably a Bowl"? I'd go in for that one. I'd want to see.
+> I need a new sign for my shop. The old one says "FINEST QUALITY", and I've decided to live without it. Ask Mara for some good words, but they have to be true. Then ask Nadira if I may hang it up next to the well. She once told me that I could, on the day I sold somebody an honest bowl. Well, Warden, this morning I sold somebody an honest bowl.
+~ Ask Mara Quill for an honest slogan, then see Nadira.
+< "It Is Probably a Bowl." I laughed so hard that the well asked me what was wrong! Yes, he can hang it up. ... Do you know, there was a queue at his door before noon? It turns out that people will cross a desert for one honest man. And it was a bowl, Warden. I bought two of them.
+* c 5 Certificate for One Honest Bowl
+

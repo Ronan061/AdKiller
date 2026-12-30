@@ -1,0 +1,31 @@
+== xmb | Thumbprints | - | mudwallow
+@ 25 | nessa | Somebody Leaves Things
+C relic Pick up 4 murk_edge : Little clay figures picked up
+> Every few nights somebody leaves a present on my step, and it's always made of clay. I've had a duck, and a cup with no bottom, and last night there was a little man, waving. I thought that children did it. But the footprints go down to the water, Warden, and they aren't feet. They're just blobs. There are more of these figures out by the posts. Would you bring them to me? Be careful with them. Somebody went to a lot of trouble.
+~ Pick up the little clay figures left around the posts of Murkholm.
+< They all have the same thumbprint on the bottom, and there's a scar across it. I know that thumb. He cut it on my mother's bread knife when he was seven. This is my brother's work, Warden. But Jossen has been dead for twenty years.
+@ 26 | nessa | The Potter of Hollowfen
+C stones Dig up 3 hollow_bank : Pieces of the old kiln dug up
+T tull : Jossen Brack? Yes. The troll wanted a potter, so he took the lad out of Hollowfen, on the same night that the village sank. They say that Jossen made him a golem, out of all the mud and all the front doors of that village. I used to tell people that he must have been wicked. I've been sorry about that for some time. You know, a potter often writes inside the kiln door, where nobody else will look. I'd look there.
+> Jossen and I had our kiln at Hollowfen, before the village sank. I've never known what happened to him that night. If there's anything left on that bank with his mark on it, I want to see it. And ask Brother Tull what he remembers. He taught Jossen to write. I've sold that man a bowl every week for twenty years, and I've never dared to ask him.
+~ Dig up what is left of the old kiln on the bank near Hollowfen, then ask Brother Tull about Jossen.
+< There's a letter on the inside of the door. "N., if you find this. He thinks I am making him a soldier. I am making a door. There is a queen down there, a grub as big as a barn, and she eats the ground from under people. That is what sank us. My golem will stand in front of her and never let her past. Do not be sad. It is my best work. J."
+@ 26 | nessa | The Mud Golem
+= dg_mudwallow_1
+C relic Gather 4 mudwallow.2 : Pieces of Hollowfen's doors gathered
+> Something has gone wrong with Jossen's golem. The posts under our town are sinking, so it isn't holding that grub back any more. A golem has its orders written down inside. If the grubs have eaten the words, it'll do whatever the troll tells it. It's in the Grub Pits, in Mudwallow Caverns. Put it to rest, Warden. Be gentle, if you can. It only does what it's told. And please bring me some of the doors that it's made of. One of them was ours.
+~ Defeat the Mud Golem in the Grub Pits of Mudwallow Caverns, and gather pieces of Hollowfen's doors.
+< That one. The blue one. It has my height marked up the side, and his. He was always taller. Until there, look. Until there.
+@+ 27 | nessa | The Grub Queen
+= dg_mudwallow_2
+> The second thing I'm asking is for him. The Grub Queen is further in, in the Golem Forge. She ate the ground from under forty houses in Hollowfen, and now she's started on ours. That horrible troll scratches her behind the ears. My brother held a door against her for twenty years after he was dead, Warden. Go and finish it for him.
+~ The Grub Queen lies in the Golem Forge of Mudwallow Caverns.
+< The posts have stopped creaking. I was standing in the shop, and everything just settled. A bowl slid back to the middle of the shelf, all by itself. I said, "All right, Joss. You can put it down now."
+@ 27 | nessa | It Only Sweeps
+C stones Gather 3 mire_w : Lumps of good clay gathered
+T elsie : There's a little mud man on my punt! He was there when I got up. He's bailed it out, he's coiled the rope, and now he's standing at the front and waving. I've named him Second Mate. He doesn't seem to want any pay. Is he ours? Can he be ours?
+> I know now who left me those presents. They're little mudlings that my brother made from the clay he had left over. They never belonged to the troll at all. They've been trying to come home for twenty years, and they're all cracked, poor things. If you fetch me some good clay from the west pools, I can mend them. One of them went off with Elsie, I believe. Would you ask her whether it's behaving?
+~ Gather clay from the pools west of Murkholm, and ask Elsie Wain about the little mud man.
+< Mine sweeps. That's all it does. It sweeps the same bit of floor all day long. Joss was just like that! And last night I heard it humming. I don't make bowls as well as he did, Warden. But I've put my thumbprint on the bottom of every one since. Here. This one has yours.
+* c 4 A Bowl With Your Thumbprint
+

@@ -1,0 +1,45 @@
+== wl | What the Well Remembers | ds3_0
+@ 33 | nadira | Who Is It?
+C keg Fill 4 oasis : Jars of well water drawn from the springs
+T mara : A talking well! How marvellous. How horrible. How marvellous. Water carries sound, you see, and stone holds on to it. If people shouted down a well for a thousand years, I suppose it might start to join in. So the real question is what they've been shouting. I must look into that. And would you ask it what it had for breakfast? That tells you so much about a person.
+> This well has given us water for a thousand years, and it has never said a word. Then our lantern began to fade. The water turned salty, and the well started to speak. Now only the children will go near it. I want to know where the salt gets in. Draw me some water from every spring around the oasis, so that I can taste it. And ask Mara what she makes of the voice. Bring a chair. She thinks at length.
+~ Draw water from the springs around the oasis, then ask Mara Quill about the voice.
+< This one is salty, and so is this one. This one is sweet. And the last one tastes of goodbye. I'm sorry, but I don't have a better word for it. I've been in charge of water for a long time, Warden, and that is what a goodbye tastes like.
+@ 34 | mara | A Thousand Years of Goodbyes
+C stones Copy 4 oasis_e : Old well stones copied
+K kite 5 : Carrion Kites scared from the stones
+> There's a very old custom here, and nobody can tell me where it comes from. When somebody leaves Palmwell for good, they say their name down the well. Isn't that lovely? But why do they do it? I think the old carved stones around the oasis explain it. Would you copy them for me? And shoo the kites away. They keep stealing my pencils, and I believe they're nesting in my second hat.
+~ Copy the carved stones around the oasis and keep the kites off them.
+< "Tell it to the water, and the water will tell it back." This is five hundred years older than the lanterns, Warden! These people kept names simply by saying them, over and over, and nobody ever had to be forgotten. The lampwrights didn't invent anything. They copied half of this, badly and in a hurry. As a scholar I'm appalled. As a scholar I've also done exactly that.
+@ 34 | nadira>tobi | Something in the Pipes
+K snapper 6 : Reedsnappers cleared from the inlet
+C relic Haul out 3 oasis : Sun-stamped plugs hauled out
+> Our well remembers everybody who ever said goodbye to it. If I were a man who stole names, I'd want to shut it up. And now Tobi says there's something hard and round stuck in the inlet, and that it isn't a fish. He knows because he tried to cook one. Clear out the snappers, pull out whatever is in there, and show it to Tobi.
+~ Clear the snappers from the oasis inlet and haul out whatever is blocking it.
+< See? I told you it isn't a fish! I boiled one for two hours. Look, it's got a little sun stamped on top. That's the mark of those temple people! But listen, now that it's out, the water's running. It's laughing! And I know that laugh, Warden. That's my uncle. He left when I was six. He said he was going out for bread.
+@ 35 | yusel | One Careful Owner
+L sanddead 3 0.5 Sun-stamped collar : Sun-stamped collars found
+T rafi : That crate? I carried it from the temple road down to Yusel. A man in a robe paid me. He never asked my name, which is rude. Then he told me that soon it wouldn't matter, which is even ruder. I'm the youngest of the Wains, and people have been forgetting my name since the day I was born. It's Rafi. Write it down.
+> I'm an honest trader, mostly. A man sold me a crate of brass collars, very cheap, and I thought they were for camels. Then I tried one on. Don't ask me why. For about an hour I didn't know who I was. It was very peaceful, but my wife had to fetch me home, and I introduced myself to her. I think Solenne uses them, Warden. The Sandbound Dead wear them, too. Get me a few so I can see how they work, and ask Rafi who sent that crate.
+? You introduced yourself to your wife? : She said it was the best conversation we've had in years.
+~ Take sun-stamped collars from the Sandbound Dead in the Bonefield, then ask Rafi Wain about the crate.
+< So that's how he does it! It isn't a spell at all. It's a collar. It takes your name and leaves you your legs, and then you walk wherever he wants. And I sold two of these to a nice lady with a goat. I'm going to buy them back at four times the price, and I won't even complain. Look at me, Warden. I'm growing as a person.
+@ 35 | mara>nadira | The Bones Had a Name
+C mound Dig up 4 bonefield : Pieces of the great name-stone dug up
+K marrow 5 : Marrow Crawlers driven off the dig
+> You've seen the giant bones in the west. I've always asked what died there, and I should have asked who. There's one word that the well keeps repeating, and it's far too big to be a person's name. I think it belongs to those bones. An old name-stone lies broken under the Bonefield. Would you dig up the pieces and take them to Nadira? The well can read it to us.
+~ Dig up the broken name-stone in the Bonefield, then bring it to Nadira.
+< Hush, and listen to it. ... "Ashmaw's brother." We always thought there were four Old Hungers, Warden. There were five. One of them lay down in the desert to die, and people came and sat with him. They told him his name, over and over, until he wasn't hungry any more. Nobody killed him. They kept him company.
+@ 36 | nadira | Speak Up
+U lamp Light 2 oasis : Well lanterns lit with a story
+K basilisk 5 : Oasis Basilisks kept from the gathering
+> Everybody in Palmwell is coming to the well tonight, and each of us will say one name. It can be somebody who left, or somebody who died, or somebody who went out for bread. If the well can keep names without burning anyone, then so can our lanterns. Even Yusel is coming, and he's closing the shop! Light the two lanterns for us and keep the basilisks away. Last year one of them ate the drum.
+~ Light the two lanterns by the oasis and keep the basilisks away.
+< It went on until dawn, and the well said every one of those names back to us. Then it said one that nobody had given it: "Alder Quenn." He must have stood here years ago and said goodbye to himself, just in case. That's what the custom is for, Warden. He doesn't think he's coming back.
+@ 36 | nadira>garrick | Sweet Water
+T tobi : I caught a fish, a proper sweet-water one! I named him Uncle, and then I put him back in. And the well said "Bread," and I heard that laugh again, and I had to go and lie down in the reeds. It's a very good day, Warden. It's a bit much, but it's a good one.
+> The water is sweet again, and all of Palmwell will stand with Dunehold. Look in on Tobi before you go, because he's weeping on a fish. Then take a message to Redcliff for me. Since this morning the well has been repeating one name, and it isn't one of ours. It says "Merrick Redhand". The only other Redhand I know is Garrick, the foreman there. Ask him who Merrick is.
+~ See Tobi Ferrow, then travel to Garrick Redhand at Redcliff Post.
+< Merrick? No, I don't know any Merrick. I'm an only child. I had a very quiet childhood. It was just me and my bunk bed. ... Why did I have a bunk bed?
+* c 5 A Name Said Twice
+

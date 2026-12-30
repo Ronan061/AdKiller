@@ -1,0 +1,44 @@
+== xca | The Pleasure of Your Company | - | crypt
+@ 21 | doran | Dinner Is at Midnight
+C letter Collect 4 barrows : Perfumed invitations found
+K wight 4 : Barrow Wights laid down
+> People here have been getting letters. They're on good paper, with a little perfume, and they say, "Lord Casimir Vael requests the pleasure of your company at dinner." And then the people go, Warden! They walk over a mountain in the snow, in their nightclothes, smiling, and they don't come back. Casimir is a vampire, and I've hunted him for eleven years. More of his letters have blown into the snow by the Hushbarrows. Find them before somebody reads them.
+? What happens if you read one? : You feel that it would be rude not to go.
+~ Find the invitations blown into the snow around the Hushbarrows. Try not to read them.
+< There are four more here. One is to a baker, one is to a midwife, and one is to "the tall boy at the mill". And look, each one is in a different hand. He doesn't write them himself, Warden. He makes his guests write them, to the people who miss them. That's why everybody goes.
+@ 22 | doran | In Her Own Hand
+L zealot 1 0.35 Undelivered letter : An undelivered letter found
+T ylva : He wants me to read it to you, because he can't bear to do it himself? Give it here. "My dearest Doran. It is warm here, and there is music. You always worked too hard. I have kept your chair. Come and have dinner. Your Elspeth." ... Oh, my dear. Who is Elspeth? No. I can see who Elspeth is.
+> There's a letter for me as well. I know there is. In eleven years he has never sent it, and I think he's been saving it up. The Rimecult carries his post, because they'll do anything for a warm drink, so one of the zealots will have it. Find it. But don't give it to me, Warden. I mean that. If I read it, I'll go. Take it to Ylva at the barrows, and tell me only who wrote it.
+~ Find the letter meant for Doran on a Rimecult Zealot, then take it to Keeper Ylva at the Hushbarrows.
+< It was Elspeth, wasn't it? You needn't say anything. She was the midwife in our village, and she was my wife. One night she got a letter from her dead sister, and she put on her good shoes and went. I didn't become a hunter to rid the world of evil, Warden. I only wanted to find out where she was having dinner.
+@ 22 | doran | The Thralls at the Door
+= dw_thralls,dw_collars,dw_dust
+> We'll accept his invitation. You'll go in, and I'll hold the door, so that nothing gets out behind you. I have four jobs for you in the Duskwine Crypts. I'll give you all of them now, because I can't talk about this twice. The first is his guests. They stand in the first hall with collars round their necks, and nothing can bring them back. I've been trying to find a way for eleven years. Be quick with them, and bring me the collars.
+~ Lay eight Duskwine Thralls to rest in the Hall of Candles, and bring back their collars.
+< It was a mercy, what you did. ... There are names inside these collars. I never knew that. He made them wear their own names on the inside, where only they could feel it. Let me have a moment with these, Warden.
+@+ 23 | doran | The Frozen Cellars
+= dw_cellars,dw_fangs,dw_silk,dw_wine
+> The second job is his kitchen. The young vampires sleep in the wine cellars, in barrels full of ice. Wake them up the hard way, and bring me their fangs. Then break the barrels and let them run out, because that was never wine. And bring me some of the red silk they wear. Somebody is selling it to them, and I'd like to know who.
+~ Kill the vampires in the Frozen Cellars, take fangs and crimson silk, and spill five barrels.
+< That's seven fewer of them, and the rest can go thirsty. And this silk comes from the desert, in the far south. So a dead man has had his own tailor for two hundred years. I can't even get one to answer my letters.
+@+ 23 | doran | Gallery of Masks
+= dw_masks,dw_ossuary,dw_eyes
+> The third job is his eyes. There's a gallery down there with a mask on the wall for every vampire who ever slept in the crypt. Stone gargoyles keep watch over it, and I think he can see out of them. Break them, and bring me the eyes. I don't want him to see you coming. I want him to think that his guest is late.
+~ Destroy the Crypt Gargoyles that watch over the Ossuary and the Gallery of Masks, and take their eyes.
+< You make breaking gargoyles look easy. ... Tell me one thing. Was there an empty nail on that wall, with a name card under it? Ah. No, don't tell me the name. I'd rather not know whether it was hers or mine.
+@+ 24 | doran | Lord Casimir Vael
+= dw_casimir,dw_garnets
+> The last job is our host. Lord Casimir walks the gallery every night. His blood mages feed him through pieces of garnet, so take those from them first. Then go up and give him my regrets. And there's one thing I don't understand. On the night the lantern at the door went out, he was the first one up the stairs, and he was already dressed for dinner. It's as if somebody had told him the hour.
+~ Take garnet shards from the blood mages, then find Lord Casimir Vael in the Gallery of Masks.
+< Casimir is dust? Good. Did he have anything on him? ... It's a note. "The lamp will be out by midnight. I ask only that your people sleep, and trouble no one." It's signed with a little half moon.
+
+So somebody put that lantern out for him, and they thought they were doing a kindness. Ysmay will want to hear this.
+@ 24 | doran | A Chair for Elspeth
+C flower Gather 4 barrows : Winter flowers gathered at the barrows
+T ylva : I have a place for them, in the third row, out of the wind. It has a view. There are twenty-two names in those collars, and I've read out every one. He only asked me about the one. She was there, Warden. She was in the first hall. Tell him that it was quick, and that she had her good shoes on. You needn't say any more than that.
+> I was going to go on hunting, because there's always another one. But last night I put those twenty-two collars on my table, and then I noticed that I'd cooked for two. I'd like them all to be buried properly. Take them to Ylva, and ask her if there's any room at the barrows. And would you pick some flowers up there? Anything that grows will do. Elspeth wasn't particular.
+~ Gather winter flowers at the Hushbarrows, and ask Keeper Ylva to find a place for the thralls.
+< She had her good shoes on. ... Yes, she would have. Thank you. Sit down, Warden. It's only stew, and I'm a dreadful cook. She always used to say so. There. That's dinner. That's all I ever wanted out of it.
+* w 4 Doran's Regrets
+

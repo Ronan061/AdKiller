@@ -1,0 +1,136 @@
+maren [sv_8] I say good night to Lark every evening. This morning my shoes were lined up by the door. I didn't line them up.
+pip [sv_2] Two polite men in grey! One says sorry and one says thank you. If a third one turns up and says "after you", I'm moving to Wayrest.
+pip [sv_6] I've worked out how to be a detective. You look at a thing for ages, and you go "Hmm." Watch. Hmm. ... It's a bucket.
+tobbin [sv_5] I count the people in that painting every morning now. Ten. Ten. Still ten. Good morning, all.
+ysolde [sv_2] It was a good sandwich. That's all I have to say. He had cut the crusts off.
+hedda [gw_7] I put in more pepper. There. Are you happy now, Grandmother? ... She's never happy. It's wonderful.
+corwin [gw_6] I tell Bettany about my day. She was always the funny one. I leave a gap where she would have said something rude.
+pike [qz_6] I touch the stone when I walk past. For luck. If you tell the lads, you'll be IN it.
+lise [qz_5] Two hundred and eighteen names read. I say them out loud while I work. The beetles have stopped to listen.
+wenna [gj_6] I told Osk about you. He says that you have a face like a potato. It's the nicest thing he says about anybody.
+tamsin [gj_6] She hums now. Wenna. It's terrible. I wouldn't stop her for the world.
+aldous [ec_6] I play her at cards every night. Two chairs, two hands. I lose. I don't know HOW I lose, but she's delighted.
+brann [ec_1] I made a new left arm for that chair. Oak. Let us see her laugh THAT one off.
+greta [ec_6] Ulla's chair was pushed back this morning. Boots on my hearth again, I expect. Mud everywhere. I haven't wiped it up.
+halvard [ec_6] I don't eat the forty-first bowl any more. I miss it, Warden. I got TWO suppers for thirty years.
+brannoc [ec_3] I have ordered onions for the feast this year. Proper ones. So that I have an excuse.
+tova [tg_7] They skate at night. Three of them. I leave out some hot tea on the ice, and in the morning it is gone.
+hesk [tg_8] Ylva says that I snore. I say that SHE snores. We've asked the ice, and it says both of us.
+mott [tg_5] I found another parcel out the back. "For whoever is reading this." I don't LIKE it, Warden. I put it back.
+ylva [tg_8] Did you know that Hesk hums when she's wrong? She has been humming since Tuesday.
+ostrava [np_7] I keep the cards. In order. By how much they annoyed me.
+runa [np_7] That file he left me sings when I use it. Skipping songs. I catch myself hopping.
+quenn_gate [] They asked me whether I was Dawnward or Duskward. I said that I was the one with the broom.
+quenn_gate [] I do like your boots. Somebody has mended them with a great deal of love. Was it you?
+quenn_gate [] The guards asked me to escape, as a drill. I got as far as the kitchens, and I did the washing up.
+quenn_gate [] I have never got the hang of being a criminal. One feels one ought to have a cloak.
+nessa [bb_6] About those candles. I haven't told anybody. And I don't feel any DIFFERENT, so stop looking at me like that.
+tull [bb_6] They say "Present" every night now. One of them says "Present, unfortunately." I think that is Brother Pell.
+iska [bb_6] Sixty-one candles out there, every night. I wrote it in my report this time. I underlined it.
+orvel [bb_6] The house is so noisy now. Sixty-one of them, and not one of them will wipe his feet. I'm so very happy.
+halim [cv_5] I leave a little lamp for the moths, over there, so that Yusuf can have some peace. He was right. They ARE horrible.
+nadira [wl_7] The well told me a joke this morning. It was a thousand years old. It was about a goat. It still WORKS.
+tobi [wl_7] Uncle Bread says hello. I mean the well does. I mean, he does. You know what I mean.
+mara [wl_5] He wasn't killed. He was kept company. I've had to throw away six hundred pages, and I've never been so pleased.
+garrick [rh_5] Merrick came to supper. He stole a spoon. I've never been so happy to be robbed.
+saffa [an_4] Every bed in my barracks is full. I went round and I counted them, twice. And then I counted them once more, for me.
+oren [an_4] Nadia is STILL embarrassed. I say "I shouted down a temple for you." She says "Everyone HEARD, father." YES!
+osric [an_4] The drum has been mended. Nobody will say who did it. There was a CARD on it.
+lin [an_5] She sang all night long. Verse eleven is about YOU now, Warden. I am so sorry. It rhymes with "wardrobe".
+quenn [] I packed for the end of the world, and I forgot sandwiches.
+quenn [] I have been to every town in the land, and I have never been to a party in one. Does one bring a chair?
+maren [ls_6] Do you know what he wrote on my card? "Lovely hat." Three hundred years of practice, that man.
+pip [ls_6] Alder checks my posts with a little spirit level. He never says that they're crooked. He just says "Ah."
+ysmay [ls_6] The lantern feels different now. As if there is somebody in it who WANTS to be up late.
+tamsa [ls_5] I had no dream at all last night. Forty years! I slept like a stone. I did not know what to do with the morning.
+quenn [ls_4] Do you know that I have laughed twice today? I made a note of the times.
+quenn_home [] I dropped a lantern this morning, and Pip laughed so much that he had to sit down. I had forgotten that dropping things is funny.
+quenn_home [] I still write her name every morning. I do not need to. I like how it looks.
+quenn_home [] Elder Maren lets me choose the stationery.
+quenn_home [] I am learning to be late for things. Yesterday I was late by a whole minute. It was thrilling.
+tobbin [sr_5] I had an order from the goose. By post. He wants a VISOR.
+wenna [sr_5] SIR Reginald is in the bath. No, you can't see him. He has his helmet on, and nothing else.
+hedda [st_5] Greta wrote. "Turnips enclosed. Your handwriting is as bad as your dumplings." I have had it framed.
+greta [st_5] The menu says "Hedda and Greta's". She let me do the lettering. "Hedda" is in VERY small lettering.
+jory [wr_5] We had the dinner. Perrin fell in the oasis. He says that he was pushed. He was.
+perrin [wr_5] I made a cake for the dinner. It survived the oasis better than I did.
+oskar [wr_5] I sat next to Rafi at the dinner. Do you know, he's the funniest one out of all of us? Nine years, and nobody told us.
+gunnar [wr_2] The ferret has a hat of his own now. He is on the payroll.
+elsie [wr_3] I got my door knob back! I went in through the door! I have missed my own HALLWAY!
+tamsinw [wr_5] I talked all evening at the dinner. I don't know what came over me. I think it was the cake.
+rafi [wr_5] They ask me things now! ALL the time! "Rafi, where is the salt? Rafi, what do you think?" I think I liked it better outside. ... No, I don't.
+pike [tc_4] They call me The Crescent. I pretend that I don't like it.
+odo [tc_3] I was a judge for a day. I let everyone off. It's a lot more restful than digging.
+maudrey [gr_4] Gerald came to the town meeting. Under the floor. He agreed with me on the drains.
+cobb [gr_4] Six people on the tour today! Gerald came up right on time. He BOWED. He has never once bowed to me.
+yusel [yc_3] Honest Yusel! This rope is all right! This hat is a bit big! That bowl has a CRACK in it! ... I feel so ALIVE!
+hulda [bf_3] I call him "Papa" when he's losing at arm wrestling. He goes completely to pieces.
+bjarn [bf_3] Did I ever tell you how I lost these fingers? ... It's a short one, really. It was cold, and she wasn't.
+ysolde [wolfcub_4] Button caught her first mouse. Then she apologised to it. I don't know where she gets it from.
+corwin [fortyone_4] Wat counts them now. He gets forty every time. I haven't told him that he's leaving somebody out.
+pike [normalvoice_4] I'm practising my QUIET voice! This is IT! ... The pony says that it's coming along.
+pell [normalvoice_4] My dad wrote back! It's three pages, and it's all in small letters! One bit just says "water", and it's underlined!
+tamsin [oneboot_4] Follow the boots. If you see a boot with a foot in it, that's a person. Say good morning.
+dagny [nose_4] He says I'm humming again. I'm not humming. ... What was the tune?
+dagny [nose_4] We've put a sign up: "Baked by Dagny. Smelled by Pell."
+pell [nose_3] I get paid in buns now! I asked for it! It's in my contract! I wrote the contract in jam!
+halvard [quietcrop_4] Regulation did the night watch. No incidents. She ate one.
+ulf [quietcrop_4] The goat came to visit. She ate a sign that said "Do not feed the goat".
+signy [blankline_4] A child asked me who Somebody was. I said, "That's what makes it a good name."
+tobbin [ashbys_4] Mott sent me a box of gloves. BOTH hands! I had to sit down.
+mott [ashbys_4] Ashby and Ashby! He's the second one. It's alphabetical. ... Yes, I know that it's the same name.
+tull [othervows_4] Somebody asked me for a promise today. I said, "Let me think about it." I've been giddy ever since.
+yusel [firstcup_4] I'm a thief, a cheat, and a scoundrel, and I'd thank you to keep telling people so.
+osric [mending_4] Sewing circle, after supper. Bring a needle. That's an order. ... It's a request. It's an order with cake.
+lin [mending_4] They argue about thread now. Eleven grown soldiers. I've never been so happy to be interrupted.
+noor [darkminutes_4] Marrash brings the oil up now. He waves from every landing. There are six landings.
+marrash [darkminutes_4] I rang the bell at sunset exactly. Then I ran up six flights of stairs. I am too old for it. I shall do it again tomorrow.
+rasha [darkminutes_4] My last caravan came in at dusk, and the lamp came on just as they reached the bend. Forty people CHEERED! At a lamp!
+pimm [bluepigeons_4] A blue pigeon sat on my head this morning. I didn't move. Neither did she. We had a lovely day.
+ashka [bluepigeons_4] That one isn't mine. She's only sitting on my shoulder. She can leave whenever she wants to. ... Don't startle her.
+bebo [bluepigeons_4] Clementine's got two dinners, two beds and two names now. Ashka calls her "You Again".
+dalia [redpane_4] I ordered six more windows. On the one hand, that's too many. There's no other hand. I just like them.
+zafir [redpane_4] Tap your cup for me. ... That's a B flat. Lovely cup. I wouldn't wash it with hot water, though.
+dagny [] It's half past the rye. That's nearly quarter to the buns.
+dagny [] You can have a fresh one that's hot, or an old one that's cheap. The cheap one's also useful as a doorstop.
+dagny [] I get up at two in the morning. I've never seen what the rest of you do with an evening.
+dagny [] Down here we say "Fire keep you" for hello, and for goodbye, and for "that's my foot".
+ulf [] Shh. The little ones have only just gone off to sleep.
+ulf [] That's Bernard, that's Agnes, and that's soup. We don't tell Agnes about the soup.
+ulf [] I went outside once. There was no ceiling. I didn't care for it at all.
+ulf [] People ask me if it's lonely, living with mushrooms. There are nine thousand of us.
+signy [] I don't make speeches. I've said so many times, and at some length.
+signy [] There was a man called Bjornbjorn Bjornson. I had to order more wall.
+signy [] People bring candles. I bring a scraper. We each show our love in our own way.
+signy [] Do check the spelling of your own name now and then. You'd be surprised.
+pell [] That clanking? That's just pipe four saying hello! If it ever STOPS clanking, run!
+pell [] I've got eleven wrenches, and I've named them all, and I've lost nine! Not the good ones! Well, two of the good ones!
+pell [] Hot air goes up, cold air goes down, and I go home covered in soot! It's a perfect system!
+pell [] Did you know that this whole city's warm because of ONE fire? And about four thousand bits of pipe? And me?
+dalia [] On the one hand, I love both sides of this city. On the other hand, the east side still has my ladder.
+dalia [] People ask me if the bridge is safe. I tell them yes. Then I jump up and down on it. Then they stop asking me things.
+dalia [] Would you like to know a secret? I'm afraid of heights. I took this job to get over it. That was nineteen years ago.
+zafir [] Glass is only sand that's had a very exciting day.
+zafir [] I had an apprentice once who sneezed at the wrong moment. We sold it as a duck.
+zafir [] Never lend a glassblower your trumpet.
+noor [] I've never seen the market open. They tell me it's loud.
+noor [] It takes eleven cans of oil every night. This isn't one of the old lanterns, you see. This one goes out if nobody looks after it.
+noor [] I can hear the whole city fall asleep from up here. The east side snores.
+marrash [] The shadow does not hurry, and it is never late. I have tried to raise three sons like that.
+marrash [] A cloudy day is a day off. I have had four.
+marrash [] Somebody hung their washing on the Dial last week. For two hours it was officially trousers.
+pimm [] I came here for a drink of water once. That was forty years ago. It was very good water.
+pimm [] There are a hundred and twenty steps down to the bottom. I've counted them by watching other people.
+pimm [] My knees tell me that it's going to be dry tomorrow. We're in a desert, so they're usually right.
+rasha [] Eat! Nobody ever got lost on a full stomach! ... That isn't true at all, but eat!
+rasha [] I've buried two husbands and one camel. I miss the camel on Tuesdays.
+rasha [] The rule of the house: first you eat, then you sleep, then you lie to me about the price.
+ashka [] Monday is yellow, Tuesday is red, Wednesday is blue. You can see from my elbows what week it is.
+ashka [] Somebody asked me for a black that doesn't fade. I told him to try being a widow.
+ashka [] I don't like pigeons. Write that down.
+bebo [] They always find their way home. I can get lost between the bed and the door.
+bebo [] Pigeon post is quicker than a horse, and it eats less. The horse is politer.
+bebo [] This is Gerald. He's delivered four hundred letters. This is Kevin. He's delivered one. It was the wrong one.
+hadi [] I've driven this road for thirty years. The cart knows the way. I only come along for the conversation.
+hadi [] They built the city up there and the road down here. I'm not saying that it was a mistake. I'm saying that nobody asked a carter.
+hadi [] There's a boy who drops date stones off the bridge. He's hit my hat eleven times. I'm quite proud of him.

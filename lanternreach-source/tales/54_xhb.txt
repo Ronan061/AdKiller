@@ -1,0 +1,34 @@
+== xhb | A Spoonful of Amber | - | hive
+@ 34 | garrick | The Best Honey in the World
+C keg Collect 4 redcliff : Pots of amber honey collected
+T vey : You are humming, Warden. The whole post is humming, and it is all on one note. And Garrick has not sworn since Tuesday. I followed a beetle that had been at one of those honey pots. It walked in a circle for an hour. Then it walked south, in a perfectly straight line, and it was smiling. I did not know that they could. Go and take that spoon away from him.
+> Warden! Come in! Have some honey! The lads found it at the bottom of shaft four, in big yellow lumps, and it's WONDERFUL. I haven't had a cross word with anyone all week. Mmmm. Are we getting any work done? Do you know, I haven't checked. Mmmm. Some of the pots have rolled off somewhere, so would you bring them back? And have a spoonful! No? Then there's more for me. Mmmm.
+~ Collect the pots of amber honey around Redcliff Post. Do not eat any. Then speak with Vey Sandstep.
+< What do you mean, "put down the spoon"? You put down the... Ow. OW! Oh, my HEAD. ... What day is it? Where are my boots? And why are there blisters all over my hands?
+@ 35 | garrick | Shaft Four
+L shardling 4 0.6 Amber-crusted pickaxe head : Pickaxe heads pried from the shardlings
+C crumb Follow 4 redcliff : Drops of honey followed
+T lin : I have seen that smile before, Warden. It was on my own face. You feel warm, and somebody kind tells you to dig, so you dig. But what are they digging toward? Has anybody asked them? In my experience, that is the question that you must not leave until the end.
+> I have forty men with blisters, and not one of them remembers picking up a pick. And eleven more are missing! Shaft four ought to be thirty paces deep. I measured it this morning, and it's three HUNDRED, and it runs straight south. My lads never dig straight! Find their tools, and see where that honey is dripping. And ask Lin at Ashcamp. She knows all about being happy for no reason.
+~ Pry the miners' tools from the Mesa Shardlings, follow the trail of honey, then ask Lin Asharra at Ashcamp.
+< They've been digging in their sleep, straight toward the scorpions' hive under the mountain. The bugs didn't have to come and get us, Warden. We've been digging them a road to our own beds! Something in that hive puts it in the honey. It isn't feeding us. It's SEASONING us!
+@ 35 | garrick | The Hive Guardian
+= dg_hive_1
+C badge Find 4 hive.2 : Miners' helmets found
+> My eleven lads must have walked right into that hive. I have two jobs for you, and I'll say them both at once, before I want another spoonful. The first is the big beast at the gate, in the Comb Halls. It lets people IN, but I'll bet that it doesn't let them out. Knock it down. And look for my men's helmets. If you find a helmet, then shout. Somebody may shout back.
+~ Defeat the Hive Guardian in the Comb Halls of the Stingdeep Hive, and look for the miners' helmets.
+< Nine of them came up the shaft at supper time! They were all sticky, and none of them would look at me, and I shouted at every single one! I've never been so happy. No, I mean really happy. The ordinary sort, with a headache.
+@+ 36 | garrick | Venomweaver
+= dg_hive_2
+U keg Smash 4 hive.3 : Venom vats smashed
+> The second job is whatever cooks that honey. Vey calls it the Venomweaver, and says that it spins the stuff, like toffee. It sits by the Guardian's Gate. Every beast in this canyon has been eating it. That's why the kites scream, and the scorpions march, and my men hum. Smash its vats, and then smash IT. And for pity's sake, don't lick your fingers.
+~ Smash the vats in the hive, and defeat Venomweaver at the Guardian's Gate.
+< The humming has stopped. I didn't even notice that it was still going on until it wasn't. ... It's very quiet, isn't it? Everyone feels terrible. MARVELLOUS! Back to work!
+@ 36 | garrick>vey | Ordinary Tuesday
+T osric : Two of your miners walked into my camp and saluted me. They'd missed the turning. They said that they were "following the warm". I gave them water, and I shouted at them until they cried, and then they thanked me. They're good lads. I've sent them home. Tell Garrick that he has all eleven.
+C goldherb Pick 5 canyon : Bitter herbs picked
+> We're still two men short, but Osric sent word that he has something of mine at Ashcamp. Go and see what it is. And on the way back, pick me the most horrible, bitter herbs that you can find. My lads say that nothing tastes of anything since the honey. So I'm going to make them a tea so foul that they'll remember they have a tongue! Give the first cup to Vey.
+~ Ask Captain Osric at Ashcamp about the last two miners, pick bitter herbs in the canyon, then take a cup to Vey.
+< ... That is the worst thing that I ever had in my mouth. It is like licking a gate. ... Is there more? You know, I think that he is on to something, Warden. The honey tasted as if nothing would ever go wrong again. This tastes like morning.
+* c 5 The Bitter Cup
+

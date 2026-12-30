@@ -1,0 +1,25 @@
+== bluepigeons | Blue Pigeons | -
+@ 30 | ashka | Somebody Has Been in My Blue
+C feather Pick up 5 ss_dye : Blue feathers picked up
+> I'm a dyer. I make the best blue in the desert, and it takes me nine days. Somebody's pigeons have been bathing in it. I know that it's pigeons, because there are blue feathers all over my yard. Pick some up for me. I want proof. I'm going to put it on a certain person's table, while he's eating.
+? Is it bad for the pigeons? : No. They look wonderful. That's what makes me so angry.
+~ Pick up the blue feathers around Ashka's dye vats on the Lamp Terrace.
+< That's my blue, all right. Now look closely. The feathers are blue right down to the skin. A bird that falls in only gets wet on the outside. So these birds didn't fall in. Somebody DIPPED them.
+@ 30 | ashka>bebo | A Very Calm Conversation
+T pimm : Bebo? He comes by here before sunrise, with a basket under his coat. The basket says "coo". I asked him what was in it. He said, "Bread." I've sat next to this well for forty years, and I've never met bread like that.
+> Bebo keeps the pigeons, down on the Quay. He carries the whole city's letters with them. Ask Pimm first, by the Deep Well. He never moves, so he sees everybody who goes past. Then go to Bebo, and ask him why he's dipping birds in my work. Ask him calmly. I'd do it myself, but I wouldn't be calm.
+~ Ask Pimm at the Deep Well about Bebo, then speak with Bebo on the Quay.
+< She KNOWS? Oh no. Oh no. Is she calm? She's worse when she's calm! ... All right. Yes. I dip them. But I've got a reason! White pigeons get shot down. Blue pigeons don't. I found that out by accident, when Clementine fell into a bucket. She was the only one who came home that week.
+@ 31 | bebo>ashka | Who Shoots a Pigeon?
+K raider 7 : Dustveil Raiders defeated
+C letter Get back 4 dunes : Stolen letters recovered
+> It's the Dustveil Raiders! They shoot my birds, and then they read the letters. So they know when every caravan's leaving, and which way it's going! But you can't see a blue bird against a blue sky. Beat the raiders, and get back the letters that they've stolen. Then take them to Ashka. Maybe she'll be less cross if she can see what the blue is FOR.
+~ Defeat the Dustveil Raiders, get back four stolen letters in the Red Dunes, and take them to Ashka.
+< This one's from a woman in Palmwell, to her son. This one's a caravan's whole route. ... There were thirty people in that caravan. So that's what he's been stealing my blue for. He could have ASKED. I'd have shouted, and then I'd have said yes. That's how it works with me. Everybody knows that.
+@ 32 | ashka>bebo | The Right Blue
+U banner Hang up 3 ss_perch : Blue cloths hung on the perches
+> His blue's all wrong. He only dips them once, so they come out patchy. A patchy bird looks like a very small cloud with a problem. I've mixed a proper sky blue, and it won't wash out. Hang these three cloths by his pigeon tower on the Quay. Then the birds will learn that blue means home. And tell him that Clementine needs a second coat. ... Yes, I know which one's Clementine. She visits me. Don't make a thing of it.
+~ Hang three blue cloths by the pigeon tower on the Quay, then tell Bebo that Clementine needs a second coat.
+< She made this for them? She calls them flying rats! ... And she knows Clementine? ... So THAT'S where Clementine goes on Thursdays. She always comes home fat. Warden, I think my pigeon has got two families.
+* a 5 Gloves of the Second Coat
+

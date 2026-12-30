@@ -1,0 +1,31 @@
+== xbb | A Crown Three Sizes Too Big | k_diggers | burrow
+@ 13 | odo | Property of the Harvest Play
+C badge Pick up 3 quarry : Dropped crown jewels picked up
+T tobbin : Where did you get this? It's glass. I know, because my grandfather cut it. He made a crown for the Hollowmere harvest play! It's only brass, and there's a dent where the donkey sat on it. It went missing the year that I played third turnip. You aren't telling me that somebody is wearing it?
+> There's a king down in the Gilded Burrow, and my lads are terrified of him. They say that his crown is solid gold, and that it was forged in the deep before there were men. But this morning I found a jewel that fell off it, and there's a price on the back. See if he's dropped any more around the quarry. Then take them to Tobbin, the smith in Hollowmere. He knows metal.
+~ Pick up what the Rat King dropped around the quarry, then ask Tobbin Ashby in Hollowmere.
+< It's from a play? So the terror of the deep is wearing a costume, with a dent in it from a donkey? ... I won't tell the lads. They were so proud of being frightened of him.
+@ 14 | odo | Chests in the Dark
+= k_hoard,k_coins
+> Play crown or not, he's a real thief. Last week he emptied our strongbox, and he put two of my lads in the healer's tent. I have three jobs for you in the Burrow. The first is to get our wages back. There are five stolen chests in the Hoard Cellar, with the quarry's mark on them. And the hoarders are carrying our coins. They've been bitten, but they still spend.
+~ Bring back five stolen chests from the Hoard Cellar, and six gnawed coins from the hoarders.
+< That's our mark, on all five. The coins have all been bitten to see if they're real. The rats check them better than the bank does. And there's a set of false teeth in this chest. I won't ask.
+@+ 14 | odo | Light the Deep
+= k_braziers
+> The second job is to give us some light. The Rat King tells everyone that he's a giant, and in the dark he looks like one. It's all shadow and shouting. But the old miners left braziers in the chamber in front of his hall. Light five of them. I want his guards to see how big he really is.
+~ Light five braziers in the Crown Antechamber.
+< Did his guards run? Good. You have soot on your nose, by the way. Leave it. It suits you.
+@+ 14 | odo | Long Live No King
+= k_king
+> The third job is the Rat King. His name is Gnawbert. He's as fat as a feast-day goose, and he sits on a throne of stolen junk with a cheese wheel on top. Laugh if you like, but don't let him hit you with that sceptre. It used to be the leg of a bed, and he means it.
+
+And have a look behind the throne for me. They leave the best of their loot there, in the dark, and nobody ever touches it. That isn't like rats. It looks as if they're giving it to somebody.
+~ Gnawbert sits in the Rat King's Hall, at the very end of the Gilded Burrow.
+< You did it! The king is finished, and his crown is yours. Tobbin says he doesn't want it back. He says that it "had a better run down there than it ever did in the play".
+@ 14 | odo>pike | Third Turnip
+= k_pike
+T tobbin : I played third turnip, and I had one line. "Hark, the king comes!" My grandfather was sitting in the front row. I looked at that crown he'd made, and I forgot to say it. That was forty years ago, Warden, and I still think about it. ... Would you mind putting it on? Only for a moment. Thank you. Ahem. HARK! THE KING COMES! ... Oh, that's better.
+> Foreman Pike will want to know that his cheese, his tools and his gold are safe. But go by way of Hollowmere first, would you? Tobbin wrote to me. He asked if he could see the crown one more time. He didn't say why, but he underlined "please".
+~ Show the crown to Tobbin Ashby, then tell Foreman Pike that the Rat King is gone.
+< So the Rat King wore a crown from a PLAY? I had men who wouldn't go to the privy alone! ... I'd have paid good money to see it. The quarry owes you, Warden, and I pay my debts. Here.
+

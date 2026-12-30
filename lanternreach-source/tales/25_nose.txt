@@ -1,0 +1,27 @@
+== nose | Bread by the Forge Bell | beacon
+@ 15 | dagny | Too Much Salt
+T greta : Dagny's bread? It's a brick, dear. It's been a brick since the spring, and before that it was the best in the mountain. Nobody dares to tell her. Last week she put salt in twice, and Oskar cried, and he told her that it was joy.
+C ledger Look at 1 fw_oven : Dagny's order book looked at
+> Morning, or evening, I never know. Down here there isn't any sun, so the whole city tells the time by my bread. First bell of the forge, first loaf. But people have started to buy less, and they won't tell me why. Look in my order book, and ask Greta at the inn. Be quick, I've got forty minutes until the rye.
+? What happens to the first loaf? : It goes into the forge. It always has. The fire feeds us, so we feed the fire. And it's never once complained, which is more than I can say for my customers.
+~ Look at the order book by Dagny's oven on the upper terrace of Frostwatch, and ask Greta what's wrong with the bread.
+< Salt, twice. I see. ... Shut the oven door, would you? I don't want the queue to hear this. I can't smell anything, Warden. There was a fire in the flour store last spring, and I breathed in too much smoke. I've been baking from memory for nine months. I thought that I was getting away with it.
+@ 15 | dagny | What the Healer Said
+T ilse : I've looked at her nose, and I won't lie to you: it may come back, and it may not. But that isn't what's making her ill. She's making herself ill, by hiding it. Tell her to do what every one-eyed archer does. Get a friend to stand on the other side.
+C iceflower Pick 4 ridge : Frost flowers picked for the healer
+> Sister Ilse wants frost flowers from the ridge, for a steam cure. I've been too busy to go. That's not true. I've been too scared. If she says that it'll never come back, then I'm a baker who can't smell bread, and what sort of a thing is that?
+~ Pick frost flowers on the ridge, and speak with Sister Ilse about Dagny.
+< Steam did nothing, except for my hair. But a friend on the other side... You know, there's a lad who eats his lunch by my oven every single day. He's the pipe boy. He told me on Monday that my rye was four minutes over. He was RIGHT. I threw a bun at him.
+@ 16 | dagny>pell | Help Wanted
+K bear 5 : Rimeback Bears cleared off the flour road
+C keg Bring back 3 gate_road : Barrels of flour brought back
+> I'm going to ask him. But first I need something for him to smell! The flour sledge tipped over on the gate road, and there are bears sitting on it. Get three barrels back, and then go and see Pell, he's by the pump along the terrace. Say that I'm looking for somebody with a nose. Say that it's paid. Don't say that I'm nervous.
+~ Bring back three barrels of flour from the gate road, clear off the bears, and make Dagny's offer to Pell.
+< Me? Dagny wants ME? I can smell a leaking pipe through two walls, so I can certainly smell a loaf! I've been wanting to say something about the salt since April! Does she know that she hums when it's going well? Nobody's told her? I'll tell her. I'll tell her everything! Oh, this is going to be the best lunch of my life!
+@ 17 | dagny | First Loaf
+U brazier Feed 1 fw_forge : The first loaf given to the forge
+> He says it's ready. He says that it smells like Sunday. I'll have to believe him, and do you know, I do. You take the first loaf down to the forge today, Warden. The whole street's watching. Throw it well in, and say, "Fire keep you." That's all there is to it.
+~ Give the first loaf to the Great Forge in the middle of Frostwatch.
+< Did you hear them? They CHEERED! There's a queue all the way to the pump! ... He's told me about the humming. I had no idea. He says that I stopped doing it in the spring, and that I started again this morning, at about ten past the rye.
+* c 4 Heel of the First Loaf
+

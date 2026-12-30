@@ -1,0 +1,1 @@
+import { QUESTS, SPAWNS, MOBS } from '../src/data.js'; const at = new Set(SPAWNS.map(s => s.m)); const miss = {}; for (const q of QUESTS) for (const o of q.obj) if (o.m && !at.has(o.m)) (miss[o.m] ||= []).push(q.id); console.log('asked for but nowhere:', JSON.stringify(miss)); console.log('creatures nowhere:', Object.keys(MOBS).filter(m => !at.has(m)).join(' '));

@@ -1,0 +1,32 @@
+== st | The Stew War | venison
+@ 10 | hedda | Second Best
+T perrin : Greta's stew, up at the lodge? Ah. Well. It's very warm, and there's plenty of it. And I've had three bowls on every single visit since I was a boy. No! I mean two! I mean, yours is better, Hedda! Is she listening? Is she behind me?
+> A guest left a note in my inn. It says, "Best stew I have had this side of Frostwatch." This side of Frostwatch, Warden! That means there's a better one in Frostwatch, and that means Greta Hollin. That woman puts turnip in it! I want to know if it's true. Ask Perrin Wain. He eats at every inn between here and the ice, and he's a terrible liar.
+? What's wrong with turnip? : Get out. ... No, come back, I need you. But think about what you said.
+~ Ask Perrin Wain about the stew at Frostwatch Lodge.
+< He eats three bowls of hers? He had two bowls of mine and told me that he was full! Very well. This is war, Warden. I don't mean the kind with swords. I mean the serious kind.
+@ 11 | hedda | The Secret Weapon
+L stag 4 0.6 Prime cut of venison : Prime cuts of venison
+C goldherb Pick 5 downs : Bunches of wild thyme
+> I'm going to make a better stew than Greta Hollin. I need the best venison on the downs, and the wild thyme that grows under the hawthorns. Don't pick it by the road, because the sheep have been at it. I only made this stew once before. My husband took one mouthful and wrote me a sonnet. He made barrels for a living, Warden. He couldn't even spell sonnet.
+~ Take prime venison from the Goldhorn stags, and pick wild thyme on the downs.
+< Smell that. Don't dip your finger in it. Do NOT... Well? You've gone very quiet. Are those tears? Good. It's ready, then. Seal the pot. It's going north.
+@ 15 | hedda>greta | A Declaration of Stew
+K snowfox 5 : Drift Foxes that smelled the stew driven off
+> Take this pot up to Frostwatch and put it down in front of Greta Hollin. Then say exactly this: "Hedda Brightwater sends her regards." After that, take one step back. Every drift fox in the north will smell it, so keep the lid on and your sword out. And don't eat any of it on the way. I'll know, because you'll look happy.
+~ Carry Hedda's stew to Greta Hollin in Frostwatch. Every fox in the north will smell it.
+< She sends her regards, does she? ... Fetch me a spoon. ... Hm. Hmm. That's thyme from under a hawthorn. This is the most beautiful thing I've ever put in my mouth, and I'm going to destroy her.
+@ 16 | greta | The Turnip Replies
+C root Dig up 6 lodge : Frost turnips dug up
+L elk 3 0.6 Elk shank : Elk shanks
+> She thinks turnip is only there to fill you up! That's because she's never met a proper one. Southern turnips are fat, lazy things. A frost turnip has suffered. Put it in with elk shank, leave it for nine hours, and it gives up all of its secrets. I'm going to send Hedda Brightwater an answer that she won't forget. Fetch me the turnips and the elk, and then stand well back from the pot.
+? Is it really worth all this? : Warden, there are two things that keep people alive through the dark. One of them is stew. The other one is having somebody to be better than.
+~ Dig frost turnips on the slopes near Frostwatch, and get shanks from the Rimehorn elk.
+< It's had its nine hours. Halvard only smelled the lid, and he has proposed to me. He's married! His wife is sitting right there, and she says that she understands! Now all I need is somebody who'll tell Hedda the truth.
+@ 17 | greta>hedda | The Judgement of Oskar Wain
+T oskar : I've tried hers, and I've tried the other one. Then I tried both of them again, to be fair. Don't make me choose, Warden! I have to eat at both of those inns! ... All right. I'll tell you. I spilled one bowl into the other. It was an accident, I swear. And I've seen the face of heaven.
+> We need a judge, and there's only one honest judge in this country. That's Oskar Wain, because he has no manners at all. I've given him a bowl of hers and a bowl of mine. Get his verdict, take it to Hedda in Wayrest, and tell her that I send my regards. Use the same face that she told you to use on me.
+~ Get the verdict from Oskar Wain, then take it to Hedda in Wayrest.
+< He mixed them? He... Give me that. ... Oh. Oh! The turnip holds up the thyme. It's like two people singing. Damn that woman. Get me some paper. "Dear Greta. We should talk. Bring turnips. Hedda. P.S. My name goes first on the menu."
+* a 4 Stew-Proof Apron of Peace
+

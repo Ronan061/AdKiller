@@ -1,0 +1,45 @@
+== xta | What the Hulks Are Running From | - | trollhold
+@ 19 | hulda | They Were Not Attacking
+= rf_rumble
+K snowhulk 4 : Snowhulks stopped on the white hills
+C stones Look at 3 white_hills : Claw marks looked at
+> Everybody says that the hulks have gone mad and that they're attacking the road. I've hunted hulks since I was nine, and I don't believe it. They come down off the mountain at a dead run, straight past our goats, and they don't even stop to eat. They aren't attacking, Warden. They're running away. Stop the ones you must, and then look at the rocks up there for marks. I want to know what frightened them.
+~ Stop four Snowhulks on the white hills south of Kettlehearth, and look for claw marks on the stones.
+< Those aren't claw marks. They were scraped with tusks, in rows, and that means a border. Somebody has marked the whole mountain as his own, and whatever won't kneel to him gets chased off. Only one people does that, and it's trolls. But they only do it for a king, Warden, and they haven't had a king in forty winters.
+@ 20 | hulda | Wood for the King
+L frostweb 5 0.6 Silk-wrapped axe head : Woodcutters' axe heads cut out of the webs
+T fenna : That's Per's axe, and that one is Little Anna's. Eleven woodcutters are missing from my camp, and I thought the cold had taken them. But look at the edges. They're blunt, and wood doesn't do that. That comes from cutting ice! Somebody has them down there chopping ice, day and night. What does anybody want with that much ice?
+> People have been going missing from Whitepine, and I think the trolls have them. The big spiders clean up behind the trolls, so whatever got dropped will be stuck in their webs. It isn't a nice job, but cut out what you find. Then show it to Fenna Birch in Whitepine. She'll know who it belonged to.
+~ Cut what is left out of the webs of the Shiverweb Spinners, and show it to Fenna Birch at Whitepine.
+< They're cutting ice for a crown. My old mother had a rhyme about it. "When the troll king wears the winter, no fire burns by dawn." If he puts it on, every hearth on this mountain goes out at the same moment, Warden. His name is Grimrime. He drove the beasts down on us so that we'd all be too busy to look up.
+@ 21 | hulda | Knocking on the Door
+= rf_door,rf_thaw,rf_guard,rf_left
+> We have to go in before he puts that crown on. I have four jobs for you in Rimefang Hollow. Take them all now, because I wouldn't want to walk past those doors twice. The first is his guard. They stand in the Icicle Hall and the Great Thaw, and in the passage up to his throne. Thin them out, or they'll be behind you the whole way.
+~ Enter Rimefang Hollow in the foot of the eastern mountain, and fight your way through Grimrime's guard.
+< That hollow hasn't had such a fright in years. And did you know that two of the woodcutters walked out behind you? Little Anna is six foot four. She has asked for her axe back.
+@+ 21 | hulda | Bath Time
+= rf_pools,rf_spears,rf_warm,rf_wisps,rf_wisps2
+> The second job is on the east side. There are hot springs there, and the spearthrowers bathe in them. I don't want to talk about how I know. Get rid of them, and bring me some of those spears that never melt. Then put out the cold little lights that drift about, and light the old braziers. When our woodcutters come out, they'll need somewhere to get warm.
+~ Clear the Steaming Pools: spearthrowers, their spears, and the glacial wisps. Then light the braziers.
+< Ha! Bath time is over. And look at this spearhead. It wasn't frozen into that shape. Somebody carved it, and only a woodcutter carves like that. It's Per! He's been scratching his initials into the trolls' own spears, the cheeky devil.
+@+ 22 | hulda | The Shamans' Song
+= rf_shamans,rf_fetish,rf_totems
+> The third job is the shamans, in the grotto to the east. When they sing, the cold gets worse. I used to hear it at night when I was small, and I thought it was the wind. Stop six of them, bring me the little dolls they carry, and break their totems. I've wanted to break something of theirs for a very long time.
+~ Stop the shamans in the Shaman's Grotto, take five frost fetishes, and break four ice totems.
+< The singing has stopped. Listen, you can hear the water dripping again.
+
+I understood a few of the words. They were singing the lights out. They think that there's a king under their king, and that he'll come when the last fire dies.
+@+ 23 | hulda | Grimrime, the Troll King
+= rf_grimrime,rf_crown
+> The last job is Grimrime himself. He's twice the size of the others, and when he's hurt he calls them to him. The pieces of the crown are lying around his throne. Steal five of them, so that nobody can finish it, and then finish him. When he raises that blade, watch for the red ring on the ground.
+
+But why would a troll want every fire on a mountain to go out? Trolls like a hot dinner. Somebody has been talking to him.
+~ Steal the pieces of the ice crown, and defeat Grimrime on his throne at the far end of Rimefang Hollow.
+< The Troll King is dead? I knew it the moment I saw you walk into camp. Take his blade. Eleven woodcutters cut that ice, Warden, and nine of them are sitting in my hall, eating me out of house and home. Nine! I'd already dug eleven graves.
+@ 23 | hulda>ysmay | Word to the Crypts
+= rf_word
+T fenna : They're back! Nine of them came home, and we've buried the other two under their own names. Per hasn't stopped carving. He's done a bear, a goat and a very rude troll. And he told me something, Warden. Grimrime got his orders from the west. They came in a letter on good paper, and it smelled of wine.
+> Go and see Fenna for me. She wants to thank you, and she'll cry, so be ready for that. Her woodcutters overheard something down there, too. Find out what it was, and take it west to Sister Ysmay at the old crypts. She's one of the last Night Lanterns who still keeps a post alone. Her lantern has gone out, and I don't think that's a coincidence.
+~ Speak with Fenna Birch at Whitepine, then travel west to Sister Ysmay at the Duskwine Crypts.
+< A letter that smelled of wine? "Dear neighbour, when your mountain is dark and my door is open, let us dine." Yes. I know who writes like that, and he lives behind the door that I am supposed to guard. I need someone who is not afraid of the dark, Warden. I believe that you are just who I need.
+

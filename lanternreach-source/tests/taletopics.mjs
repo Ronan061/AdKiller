@@ -1,0 +1,9 @@
+// the questions a story adds: there once the story is that far, not before. node tests/taletopics.mjs <build>
+import { open, sleep } from './harness.mjs'; const h = await open({ width: 844, height: 390 }, 1, process.argv[2]), { p, errs } = h; await p.goto(h.url('lanternreach.html')); for (;;) { if (await p.evaluate(() => !!(window.lanternreach && document.getElementById('loading').hidden))) break; await sleep(150); }
+await p.evaluate(() => { lanternreach.startAs('bram'); lanternreach.S.tut = 9; }); await sleep(1200);
+const r = await p.evaluate(async () => { const L = lanternreach, w = ms => new Promise(r => setTimeout(r, ms)), out = {}, asks = async who => { const n = L.npcs.find(n => n.id === who); L.dbg.tp(n.x + 2, n.z + 2); L.talk(n); await w(60); return [...document.querySelectorAll('#dlgBody [data-ask]')]; };
+  const set = (id, s) => { const q = L.QUESTS.find(q => q.id === id); L.S.q[id] = { s, c: q.obj.map(o => s === 2 ? o.n : 0) }; }; for (const id of ['lanterns', 'nl_stranger']) set(id, 2); set('nl_ask', 1); const NEW = /another man in grey|what the lanterns burn/;
+  for (const who of ['vesper', 'aldreth']) out[who + '_before'] = (await asks(who)).filter(b => NEW.test(b.textContent)).length;
+  for (let i = 1; i < 9; i++) set('sv_' + i, 2);
+  for (const who of ['vesper', 'aldreth']) { const n = (await asks(who)).filter(b => NEW.test(b.textContent)).length; out[who + '_after'] = n; out[who + '_answers'] = []; for (let i = 0; i < n; i++) { const b = (await asks(who)).filter(b => NEW.test(b.textContent))[i]; b.click(); await w(60); out[who + '_answers'].push(document.getElementById('dlgBody').textContent.slice(0, 90)); } } return out; });
+r.errs = errs.filter(e => !/404/.test(e)); r.ok = !r.vesper_before && !r.aldreth_before && r.vesper_after === 2 && r.aldreth_after === 1 && !r.errs.length; console.log(JSON.stringify(r, null, 1)); await h.close(); process.exit(r.ok ? 0 : 1);

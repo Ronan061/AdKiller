@@ -1,0 +1,32 @@
+== xub | Fresh Desert Melons | - | wurmhollow
+@ 31 | tamsinw | Two Coppers Each
+C eggsac Confiscate 4 dune_market : Suspicious melons confiscated
+T oren : These? I bought six of them! They were two coppers each, off a man with a scarf over his face. They're the best melons I ever... Well, no, I haven't opened one yet. I'm letting them ripen under my blanket. They like to be warm. You can feel the seeds moving about! ... Tamsin. Tamsin, why is she looking at me like that?
+> I don't talk much, so listen. Somebody is selling melons in Dunehold. There are no melons in this desert. I picked one up, and something inside it kicked me. Please go round the market and collect them all, and don't shake them. Then talk to Oren. He has been sleeping next to his.
+~ Ask nothing, shake nothing: collect the "melons" around Dunehold, then speak with Oren Saltwhistle.
+< One of them winked at me. ... They're eggs, Warden. They're wurm eggs. There are eleven dozen of them, and they're in people's houses. I think I'm going to have to talk a bit more than usual for the next few days.
+@ 32 | tamsinw | She Can Smell Them
+L raider 3 0.5 Melon receipt : Melon receipts taken from the raiders
+C wood Look at 3 dunes : Wrecked wagons looked at
+T ilsa : Those wagons were not robbed. Everything is still in them, except for the melons. And look at how the wood is broken. It is broken upwards. Something came up from underneath, went straight to that one crate, and ignored a whole box of silver. I have seen a goat do that to a barn door, Warden. That is not hunger. That is somebody who wants her children back.
+> The raiders dig up those eggs and sell them as melons. I don't think they know what they have. And this week I've lost two wagons, and both of them were carrying melons. Go and look at the wrecks, and get the raiders' receipts, so that I know where the eggs went. Then ask Ilsa what did that to my wagons. I'm driving the next one, so I would like to know.
+~ Take melon receipts from the Dustveil Raiders, look at the wrecked wagons in the Red Dunes, then ask Ilsa Ketter.
+< It's a mother. And a hundred and thirty of her eggs are in people's beds. She isn't attacking our caravans, Warden. She's looking for her children, one box at a time, and now she has turned toward the town. Ilsa says that there's a father, too. He was asleep when they robbed the nest. He isn't asleep now.
+@ 32 | tamsinw | The Brood Mother
+= dg_wurmhollow_1
+U eggsac Put back 5 wurmhollow.2 : Eggs put back in the nest
+> I tried to give the eggs back. I left a whole crate out on the dune. She took it, and then she took the goat, the shed and the well. She has lost her head, and she won't stop now until she has pulled down the town. So there are two things to do in Wurmhollow. The first is her, in the Egg Chambers. I'm sorry for her, and I'm still asking. And put the eggs back in the nest. They didn't do anything.
+~ In the Egg Chambers of Wurmhollow, defeat the Brood Mother, and put five eggs back.
+< It was a rotten job. You did it, and I didn't thank you nicely. So, thank you. ... I've written to the man with the scarf. I used up a month of words. Most of them were the same one.
+@+ 33 | tamsinw | Old Thrasher
+= dg_wurmhollow_2
+> The second thing is the father, Old Thrasher. He slept while they robbed his nest, and now he's making up for it. He has broken nineteen wagons, and there was nothing in seventeen of them. He's in the big nest in the middle of the hollow, throwing himself against the walls. My cousin Perrin says that you should reason with an angry father. Perrin has never met one.
+~ Old Thrasher rages in the Mother's Nest, in the middle of Wurmhollow.
+< I drove the whole road this morning with a cup of tea on my knee, and I didn't spill it. Then I turned round and drove it again, just for that.
+@ 33 | tamsinw>oren | One Left Over
+T oren : It hatched, under my hat! I'd forgotten that I kept one back. I know, I KNOW. It's this long, it has no eyes, and it thinks that Beatrice is its mother. And Beatrice is letting it, Warden! She hasn't let anybody sit next to her for nine years. ... What does it eat? Don't say "wagons".
+U mound Dig 1 dunes : A soft hole dug, far from the road
+> I counted the eggs. There were a hundred and thirty-two, and we gave back a hundred and thirty-one. I didn't need to ask who had the last one. I just looked at Oren's hat, and it moved. Go and see him. Then find a nice soft bit of dune, a long way from my road, and dig a hole for it. He'll have to let it go, and somebody has to do that part for him.
+~ Speak with Oren Saltwhistle about his hat, then dig a soft hole in the Red Dunes.
+< It went straight in. It didn't even look round. ... They never do. That's good, Warden. That means you did it right. ... Beatrice has been standing by the gate for an hour. We aren't going to say anything about it. Come and have some melon. It's a real one. I checked.
+* c 5 Not a Melon

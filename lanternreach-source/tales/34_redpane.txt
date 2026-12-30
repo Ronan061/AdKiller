@@ -1,0 +1,25 @@
+== redpane | The Man Who Made the Red | -
+@ 31 | zafir | Something Green for the Green
+L scarab 5 0.75 Green Scarab Shell : Green scarab shells collected
+> Welcome, welcome! Mind your sleeves! I'm making a new window for the Lamp House, with six colours in it. For the green glass, I grind up the shells of Gilded Scarabs. Only the green ones, please. Some of them are red, and a red one would spoil the whole pot. Bring me five!
+? How can you tell which ones will work? : How? By the ... by the colour, of course! What a funny question! Ha! Next question!
+~ Collect five green shells from the Gilded Scarabs in the desert.
+< Wonderful, five fine red ones! ... Green ones. I said green. ... I was testing you. You passed! Put them down over there, by the jar that says ... by that jar. What does it say? The writing's so small.
+@ 31 | dalia>zafir | On the One Hand
+T pimm : Zafir? He sat down here last week, and he asked a little girl what colour his own coat was. She said green. He said thank you, as if she'd given him a present.
+T ashka : He buys his dye from me by the smell. I thought that it was a trick of the trade. ... Now that I say it out loud, nobody in the world does that.
+> I ordered that window for the city, and I'm worried about it. On the one hand, Zafir is the best glassblower alive. On the other hand, he sent me a red pane yesterday, and it was green. I don't want to shame him by asking. So ask Pimm at the well, and Ashka at the dye vats. Then go and see him. If he wants to tell you something, let him.
+~ Ask Pimm and Ashka what they have noticed about Zafir, then go and see him at the kilns.
+< Shut the door. ... There's no door? Then stand closer. I can't see red, and I can't see green. They're the same to me, and they always have been. I'm the most famous maker of coloured glass in the desert, and I've never seen half of it! My sister used to tell me which was which. She died in the winter. I've been guessing since then.
+@ 32 | zafir | My Sister's Labels
+C page Find 4 ss_glass : Old labels found
+> Amina wrote the labels for all my jars. She put the colour on each one, and something to remember it by, because I never knew what the words meant. The wind took them, the day that I left the door open. I told you that there's no door. That's why. Would you look around the kilns for them? I can't read them without my glasses. But I'd like to have them.
+~ Find four of Amina's old labels around the kilns in the Glass Quarter.
+< What do they say? "Red. This is the smell of bread, when you're hungry." ... "Green. This is the first cup of water." ... "Blue. This is when they've all gone home, and it's quiet." ... I've been trying to see it, all this time. And she'd already told me what it looked like.
+@ 32 | zafir>noor | How to Hear a Colour
+U lamp Set in 1 ss_lamp : The red pane set in
+T dalia : He stood on my bridge, and he tapped every pane with a spoon, and he sold each one by its right name. With his eyes shut! On the one hand, I'm speechless. On the other hand, I've ordered six more.
+> Listen! I was putting her labels back on the jars, and I tapped one of the panes with a spoon. Ting! Then I tapped another. Tong! There's gold in the red glass, and there's iron in the green. They RING differently! I've had it in my hands for forty years, and I never listened! So this one's the red. I'd bet my beard on it. Tell Dalia, set it into the window at the Lamp House, and ask Noor to light it.
+~ Tell Dalia how Zafir knows his colours now, set in the red pane by the Lamp House, then speak with Noor.
+< It's red. I've lit it, and it's as red as a coal. ... Did he tell you what it's for? Every colour in this lantern points somewhere. You can see the red side from the dead road. People who are lost out there walk towards it. So a man who can't see red has made the one red thing that everybody needs to see. ... I don't talk much, Warden. But I'm going to go down there and tell him that.
+* w 5 The Pane That Rang True

@@ -1,0 +1,31 @@
+== sr | Sir Reginald | toads
+@ 12 | wenna | The Goose Is Loose
+C feather Follow 5 fen_mud : Goose feathers followed
+K toad 5 : Fenbelly Toads in a bad mood calmed
+> My goose has run away. He's a big one called Reginald, and he bites. He bit the carter, he bit the carter's horse, and on Tuesday he bit a tree. I don't want him back because I'm fond of him. I want him back because he knows things about me. He drops feathers when he's cross, so follow the feathers through the fen. If the toads look upset, you're getting warm.
+? What does he know? : He was there for the business with the soup. We don't talk about it.
+~ Follow the goose feathers through the fen.
+< Five feathers, and every toad in the fen is hiding. That's my boy. But he isn't in the swamp any more, is he? One of those toads told me he was heading for the quarry road. Don't look at me like that. It was a very short conversation.
+@ 13 | wenna>pike | A Goose of Means
+T lise : A goose? Yes, he walked in here on Monday, looked at my survey, and honked at line seven. So I checked line seven, and it was wrong, Warden. I've offered him a job.
+> He'll have gone to Rustbottom Quarry. He likes stones. He swallows them, because it's good for his digestion. Ask the surveyor whether she has seen him, and then the foreman, that shouty one with the beard. And be polite about my goose. Whatever they tell you he has done, he had a reason.
+~ Ask Lise Coppervein about the goose, then Foreman Pike.
+< That bird is the best foreman I've ever had! He bit the lads out of bed, and they were on time for the first time in eleven years! Then the bandits came for the payroll, and he chased off four of them. FOUR, Warden! One of them went up a tree! I gave him a medal. He ate it.
+@ 13 | pike | Bravery in the Field
+L bandit 3 0.6 Piece of bandit trouser : Pieces of bandit trouser
+> That goose saved our payroll, and there ought to be a record of it! The lads want something to hang on the wall. They say he bit a piece out of every bandit's trousers, and that there isn't a whole pair left in the Coppercut camp. Get me some of those pieces for the display. Then we'll know what sort of a goose we're dealing with.
+~ Collect proof of the goose's bravery from the Coppercut bandits.
+< Look at that. He's gone clean through the seat, every time. That isn't anger. That's TECHNIQUE. He left yesterday with his neck held high, down toward Hollowmere. I shook his wing. I've never shaken my own son's hand. ... I'm going to write to my son.
+@ 14 | pike>maren | Arise
+T pip : He's at the well, and there's a queue to see him! He bit me, and I said thank you! I don't know why, Warden! It just seemed like the right thing to say. He has such a presence!
+> The goose has gone to Hollowmere, and I want them to treat him right. Take a word of recommendation from me to Elder Maren. Tell her that he's brave, he's punctual, and he shouldn't be stroked. And see how he's getting on. Ask that lamplighter boy. He's always hanging about near the well.
+~ Ask Pip about the goose, then speak with Elder Maren.
+< I went out to complain about the noise, and he looked at me, Warden. I've met two kings, and neither of them ever looked at me like that. The next thing I knew, I had a sword in my hand and I was saying, "Arise, Sir Reginald." I don't even know how to knight people. But he arose.
+@ 14 | maren>wenna | Bring Him Home, Please
+C goldherb Gather 5 maren_garden : Bunches of bribery watercress gathered
+T tobbin : He wanted armour! He stood on my anvil and wouldn't get down until I'd measured him. Do you have any idea how hard it is to make a breastplate for something that's all breast? I've done him a helmet as well. It's quite good, actually. He looks like a very cross teapot. Take him home, I beg you.
+> That goose has been here for two days, and he's taken over the well, the green and my chair. He holds court. Yesterday he sentenced Tobbin to a bath. Nobody dares to tell him no, because he's a knight now, and that's my own fault. Wenna says that he'll follow anyone who has watercress. Pick some, collect his things from Tobbin, and take him home before he raises an army.
+~ Gather watercress around Hollowmere, collect the goose's armour from Tobbin, and tell Wenna that he is coming home.
+< There you are, you wicked old pillow. So you're a knight now, are you? Well, Sir Reginald, your supper is in the bucket, where it always is. ... He bit me. Ha! He bit me just the way he used to! Oh, I did miss you. Don't tell him that, Warden. ... He heard me. Now he'll be impossible.
+* c 3 Order of the Goose
+

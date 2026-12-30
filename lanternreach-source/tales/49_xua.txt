@@ -1,0 +1,32 @@
+== xua | The Map That Moves | - | wurmhollow
+@ 31 | ilsa | My Stakes Are Walking
+U trap Set 4 dunes : Marker stakes hammered in
+K wurmling 5 : Red Wurmlings cleared off the line
+> I draw the maps here, and I am good at it. But in the last month I have lost four caravans on roads that I drew myself. So I went out to look. My marker stakes are still standing in a nice straight line, and the whole line is forty paces too far to the left. Dunes move, I know that. Stakes do not. Hammer in four new ones, and I will sit on the ridge all night and watch them. Mind the wurmlings.
+~ Hammer four marker stakes into the Red Dunes, and clear the Red Wurmlings off the line.
+< The wind did not blow them over, and they did not sink. They went past me, Warden! All four of them went by in a row, like people on a barge. It is not the sand that moves. It is something under the sand.
+@ 32 | ilsa | One Long Curve
+L prowler 1 0.35 Broken spearhead : A broken spearhead found in a prowler
+T saffa : Show me the whole map again. ... I'm a soldier, so I'll tell you what I see. I see a siege. Here, and here, and here. Those are the places where you lost a caravan, and together they make a ring. My town is in the middle of it. How long has that ring been closing? ... Ilsa didn't tell you, did she? Warden, how long?
+> I put a dot on my map for every single thing that has moved, and I do not like the shape that they make. Take it to the Captain while I check the numbers. And there is something else. The prowlers dig in those dunes, and one of them had half a spearhead stuck in its jaw. There was part of a mark on it. Find me the other half. It is probably nothing. But if the mark is a swallow, come back quickly.
+~ Find the broken spearhead on the Dune Prowlers, then show Ilsa's map to Captain Saffa.
+< It is a swallow. My brother cut one on everything he owned. His name was Arin. Eleven years ago he went out to find what moves the dunes. He told me that it was one animal, as long as a street, and I laughed at him. He called it the Elder. It has been winding itself round Dunehold ever since, and I drew it, Warden. I drew it every month, and I called it a map.
+@ 32 | ilsa | Into Wurmhollow
+= dg_wurmhollow_0
+C relic Collect 4 wurmhollow.5 : Arin's survey markers collected
+> Arin got further than I ever did. If he found the way in, he will have left markers. He never went into a cupboard without leaving a marker. The way in is a cave mouth on the south side of the Red Dunes. I have two things to ask of you there. First, clear out the sandlings. They live on that animal like fleas on a dog. Then follow the swallows, and bring me every marker you find.
+~ Enter Wurmhollow on the south side of the Red Dunes. Clear ten sandlings, and collect Arin's markers among the Shed Skins.
+< One, two, three, four. He numbered them. And look at the last one. "Ilsa, if you are reading this, I win." ... He did. He was right, and he won. You idiot. You wonderful idiot.
+@+ 34 | ilsa | The Elder Sandwurm
+= dg_wurmhollow_3
+> The second thing is the animal itself. It has not woken up properly in a thousand years. When it only turns over, a town is gone, and in four weeks that ring will be closed. It lies at the very bottom of the hollow. When it rears up, watch for the red ring on the ground. And if there is an old spear stuck in it, with a swallow on it, then that is not yours to use, Warden. ... No. Do use it. He would love that.
+~ The Elder Sandwurm lies in the Elder's Coil, at the very bottom of Wurmhollow.
+< The Elder is dead? Then the dunes will finally keep still. I put in a stake this morning, and at noon it was in the same place. I stood there and looked at it, and I cried like a child. I owe you a drink, Warden, and a map of every safe way across.
+@ 33 | ilsa>saffa | Put a Name on It
+U banner Raise 1 dunes : A flag raised on the last dune
+T oren : A road that stays where it's put? For my CAMELS? And she has called it the Arin Road? ... I knew him, you know. He once drew a map of my nose, to scale. It was very unkind and very accurate. Tell her that the first caravan down that road goes free. No, tell her it goes for half price. He would never believe free.
+> I have to draw the whole desert again, and this time it will be true for longer than a week. Until now there was always a blank in the middle, because I never knew what to write there. Now I do. Put up a flag on that spot for me. Tell Oren that he has a road again. Then show the Captain the new map, and tell her that there is no ring on it.
+~ Raise a flag on the Red Dunes, tell Oren Saltwhistle about the road, then bring the new map to Captain Saffa.
+< No ring. Good. Good work. ... She has written something here, in the middle of the dunes, very small. "Arin was right." I'll have that cut in stone. In LARGE letters. That's an order.
+* a 5 The Mapmaker's Long Coat
+

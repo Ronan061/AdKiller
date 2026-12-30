@@ -1,0 +1,25 @@
+== ashbys | Ashby and Ashby | b_kettle
+@ 18 | mott | The Better Ashby
+T garrow : His brother? Oh, yes. Mott's got a brother down in Hollowmere, and he's a smith as well. They haven't spoken for eleven years. But every winter Mott sends him one thing that's wrong. Last year it was a box of left gloves. I believe that's how they say "I'm still alive".
+> Fresh bread, good furs, fair prices! I'm the finest Ashby in the trade. There's another one, down in the south. He sells... oh, I don't know, buckets. We don't talk. I've got a parcel for him, as it happens. Ask Garrow, he helps me choose them. Then come back, and I'll do you a price for the delivery.
+~ Ask Garrow Flint about Mott's brother.
+< Garrow talks too much. All right, yes, it's true. Father left one hammer, and he had two sons. We both wanted it. We shouted, and I took it, and I walked north until I ran out of road. It's under my counter. I've never once used it. It's a very good hammer. I can't look at it.
+@ 18 | mott>tobbin | A Box of Left Gloves
+C boot Collect 3 white_hills : Single snowshoes collected
+> This year it's going to be snowshoes. One of each pair. He lives in a place where it hardly ever snows, so it's a double insult. I'm rather proud of it. Pick up three odd ones out on the white hills, the elk hunters lose them all the time. Then take them to Tobbin, in Hollowmere. Watch his face. I want to know EVERYTHING about his face.
+~ Collect three single snowshoes on the white hills, and take them to Tobbin Ashby in Hollowmere.
+< Three snowshoes, and all of them left ones. HA! ... He's still alive, then. That's good. I mean, that's typical! Do you know what I do with them, Warden? I've kept them all. The gloves are on my wall. Eleven years of the worst presents in the world. Hang on, I've got one for him too. It's a kettle. It hasn't got a bottom.
+@ 19 | tobbin>hesk | No Arguments in the Water
+K elk 5 : Rimehorn Elk cleared off the spring road
+C keg Fetch 1 kettle_road : Tobbin's trunk fetched
+> I'm going up there. I'm fifty-three, I've got a bad knee, and I'm tired of being funny about it. But if I just walk in, we'll be shouting inside a minute. You've been to Kettlehearth. Isn't there some sort of a rule about the hot springs? Go on ahead and ask Mother Hesk. And get my trunk, would you? It fell off the sledge, and there are elk standing round it.
+~ Clear the elk off the Kettlehearth road, fetch Tobbin's trunk, and ask Mother Hesk about the rule of the springs.
+< It's the oldest rule we've got! Two clans fought over these springs for sixty years, until they were all too sore to go on, and they both got in on the same evening. So: no arguments in the water! If you want to shout, you have to get out, and it's FREEZING. It's kept the peace for two hundred years. Oh, bring them both! I'll sell tickets!
+@ 20 | hesk>mott | The Longest Bath in the World
+U stones Heat 3 springs : Bath stones heated
+T fenna : They've been in there since noon! At first they just looked at each other. Then the big one said, "You've gone grey," and the other one said, "You've gone round." And then they laughed so much that the bank fell in. I cut them some more firewood. I didn't want it to stop.
+> They're both in, and neither one has said a word yet. The water's getting cold, and if it gets cold, they'll get out, and then we're back to buckets and gloves! Put three hot stones in for me. Then ask Fenna how it looks. She's at the wood pile, and she's got a better view.
+~ Heat three bath stones at the hot springs, and ask Fenna Birch how the brothers are getting on.
+< Six hours! I look like a raisin. ... He doesn't want the hammer, Warden. He never did. He wanted me to ask if he wanted it. So we've cut the handle in half, and now it's no use to anybody, and we've got one half each. Oh, and it's going to say "Ashby and Ashby" over both the shops. He's younger, so his name goes second.
+* w 4 Half an Ashby Hammer
+

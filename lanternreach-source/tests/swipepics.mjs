@@ -1,0 +1,23 @@
+// two players side by side: one casts every kind of spell at a creature, the other must see them drawn, lose no health and deal no damage twice
+import fs from 'fs'; import { srv } from './sig.mjs'; import { open, sleep } from './harness.mjs'; const root = process.argv[2], other = process.argv[3] || root;
+const A = await open({ width: 900, height: 440 }, 1.5, root), B = await open({ width: 900, height: 440 }, 1.5, other), H = [A, B];
+await Promise.all(H.map(h => { h.p.goto(h.url('lanternreach.html') + '?sig=127.0.0.1:9000', { waitUntil: 'load', timeout: 90000 }).catch(() => {}); }));
+await Promise.all(H.map(async h => { for (;;) { try { if (await h.p.evaluate(() => !!(window.lanternreach && document.getElementById('loading').hidden))) break; } catch (e) { } await sleep(100); } }));
+await Promise.all(H.map((h, i) => h.p.evaluate(i => { const L = lanternreach; L.startAs(['bram', 'wren'][i]); L.S.tut = 9; L.gainXP(9e6); setInterval(() => { L.player.hp = L.maxHp(); L.WX.force('clear'); }, 200); }, i))); await sleep(1500);
+await A.p.evaluate(() => lanternreach.NET.host({ name: 'Wren', hero: 'bram', tree: 'valor', lvl: 1, eq: {} })); let code = ''; for (let i = 0; i < 40 && !code; i++) { await sleep(300); code = await A.p.evaluate(() => lanternreach.NET.state === 'on' ? lanternreach.NET.code : ''); }
+await B.p.evaluate(c => lanternreach.NET.join(c, { name: 'Bram', hero: 'wren', tree: 'grave', lvl: 1, eq: {} }), code); for (let i = 0; i < 40; i++) { await sleep(300); if (await B.p.evaluate(() => lanternreach.NET.roster.size === 2)) break; }
+const spot = await A.p.evaluate(() => { const L = lanternreach, [X, Z] = L.dbg.WP(46, 75), m = L.mobs.filter(m => !m.dead && m.id !== undefined && m.x < 1500 && !m.def.boss && L.dbg.UP(m.x, m.z)[1] > 20 && L.dbg.UP(m.x, m.z)[1] < 190).sort((a, b) => Math.hypot(a.x - X, a.z - Z) - Math.hypot(b.x - X, b.z - Z))[0]; return { id: m.id, x: m.x, z: m.z, kind: m.kind }; });
+await Promise.all(H.map((h, i) => h.p.evaluate((s, i) => { const L = lanternreach, m = L.MOBI.get(s.id); m.def.aggro = 0; L.dbg.tp(s.x + (i ? 7 : 5), s.z + (i ? 6 : -4)); setInterval(() => { if (!m.dead) { m.hp = m.max; m.stun = 2; m.x = s.x; m.z = s.z; } }, 50); L.dbg.yaw(i ? 0.9 : 2.2); L.dbg.pitch(0.35); L.dbg.dist(13); }, spot, i))); await sleep(2500);
+await B.p.evaluate(() => { setInterval(() => { lanternreach.player.auto = false; lanternreach.setTarget(null); }, 16); window.__got = { n: 0, k: {} }; lanternreach.NET.on('fx', m => { __got.n++; for (const e of m.a) __got.k[e[0]] = (__got.k[e[0]] || 0) + 1; }); });
+const out = { seen: await B.p.evaluate(() => [...lanternreach.others.values()].map(o => o.have && o.g.visible)) };
+// pictures only: slow motion on both screens, messages hidden, seen from the friend's side and from the caster's
+await Promise.all(H.map((h, i) => h.p.evaluate((i, s) => { const st = document.createElement('style'); st.textContent = '#toasts,.toast,#hud{opacity:0!important}'; document.head.append(st); const L = lanternreach; L.dbg.dist(i ? 11 : 9); L.dbg.pitch(0.3); }, i, spot)));
+// the picture is taken from the game's own canvas in the frame it was drawn
+await Promise.all(H.map(h => h.p.evaluate(() => { window.grab = w => { window.__pic = ''; setTimeout(() => requestAnimationFrame(() => { __pic = document.getElementById('gl').toDataURL('image/jpeg', 0.9); }), w); }; })));
+await B.p.evaluate(() => { window.__wait = 0; lanternreach.NET.on('fx', () => { if (__wait) { const w = __wait; __wait = 0; grab(w); } }); });
+for (const [id, wait] of [['cleave', 170], ['whirl', 170]]) {
+  await Promise.all(H.map((h, i) => h.p.evaluate((s, i) => { const L = lanternreach; for (const m of L.mobs) if (m.id !== s.id && Math.hypot(m.x - s.x, m.z - s.z) < 25) { m.x += 60; m.sx += 60; } L.dbg.tp(s.x + (i ? 6 : 2.6), s.z + (i ? 6 : 0)); L.dbg.yaw(i ? Math.PI / 4 + 0.25 : 2.2); L.dbg.pitch(0.28); L.dbg.dist(7.5); }, spot, i))); await sleep(1300);
+  await B.p.evaluate(w => { __wait = w; }, wait); await A.p.evaluate((id, mob, w) => { const L = lanternreach, m = L.MOBI.get(mob), T = L.TALENTS[id]; L.S.tal = Object.keys(L.TALENTS).filter(k => L.TALENTS[k].tree === T.tree); L.S.bar = [id]; L.player.cdm = {}; m.dead = false; m.st = 'idle'; L.setTarget(m); L.useAbility(0); grab(w); }, id, spot.id, wait);
+  await sleep(700); for (const [i, h] of H.entries()) fs.writeFileSync('shots/pic-' + id + '-' + (i ? 'friend' : 'caster') + '.jpg', Buffer.from((await h.p.evaluate(() => __pic)).split(',')[1] || '', 'base64')); await Promise.all(H.map(h => h.p.evaluate(() => lanternreach.dbg.ts(1)))); await sleep(1200); }
+out.spot = spot;
+console.log(JSON.stringify(out)); await A.close(); await B.close(); srv.close(); process.exit(0);

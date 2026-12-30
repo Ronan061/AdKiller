@@ -1,0 +1,33 @@
+== xha | Three Generations of Trackers | - | hive
+@ 34 | vey | They All Point the Same Way
+K scorpion 6 : Redcliff Scorpions brought down
+C stones Read 3 canyon : Tail scratches read
+> Do you see those tracks? A scorpion does not walk in a straight line. It goes where the shade is. But every night these ones walk in from the south, straight across the hot rock, and before dawn they go back. Somebody is calling them. My mother saw the same thing, and her mother before her. Bring down a few for me, and look at the scratches that they leave on the stones. I want to know whether they still say what they said in Gran's day.
+? What did they say then? : She never told us. She came back from that canyon, and she took up knitting.
+~ Bring down six Redcliff Scorpions, and read the scratches they leave in the canyon.
+< It is the same mark. There is one long line, and there are eleven little ones beside it. That is a queen and her daughters. Every scorpion in this canyon obeys one of the eleven, and all eleven of them obey her. So Gran knew, Warden. She knew the whole time, and she never said a word.
+@ 35 | vey | Gran's Notebook
+C letter Find 4 canyon : Pages of Gran's notebook found
+T garrick : Vey's gran? I met her when I was a lad. My dad had just started to dig here, and she came up to him and said, "Not past the red rock. Please." Dad said, "Why?" And she said, "Because I gave my word." We all thought that the sun had got to her. ... We went past the red rock, Warden. That was thirty years ago. That's when the scorpions started.
+> Gran had a notebook. On the day that Mum said she wanted to be a tracker, too, Gran threw it into the canyon. Mum looked for it all her life, and I have looked for it for all of mine. Now that you have cleared off some of the scorpions, we may get to the bottom. Find me the pages. Then ask Garrick whether he remembers her. He is older than he looks.
+~ Search the canyon for the pages of Gran's notebook, then ask Garrick Redhand about her.
+< "I found the Empress. She was asleep, with a thousand young round her. I had my spear at her eye, and I could not do it. She woke, and she looked at me, and she let me go. So I drew a line at the red rock. I told her that we would stay on this side, and she would stay on that. She has kept to it. God help us if we do not." ... And then we built a town on her side. Mum died down there, Warden. She always thought that Gran had been scared.
+@ 35 | vey | Into the Stingdeep Hive
+= dg_hive_0
+C eggsac Count 5 hive.5 : Larva cells counted
+> We broke Gran's promise first. If we could fix that by moving the town, I would move it. But the scratches say that the Empress has a thousand more on the way, and they will not stop at Redcliff. They will go on until nothing is left that moves. Her hive is under the southern mountain, east of the canyon. I have two things for you. Clear out the drones, and count the cells in the nursery. I need to know whether I am right. I would love to be wrong.
+~ Enter the Stingdeep Hive at the foot of the southern mountain. Defeat ten drones, and count the cells in the Larva Nursery.
+< There are two thousand of them? And every one is facing north, toward us. ... So I am right. Mum always said that it is the worst part of the job.
+@+ 37 | vey | The Scorpion Empress
+= dg_hive_3
+> The second thing is the Empress herself. My gran had her at the point of a spear and could not do it. My mum never got near enough. I would go, but I found something out when I read those pages. I would stop as well. So it has to be somebody whom she never let go. Watch for the red ring, Warden. She does not strike twice. She does not need to.
+~ The Scorpion Empress sits on her throne at the end of the Stingdeep Hive.
+< The hive is silent, and the canyon is safe. You have done what three generations of trackers could not. ... Was she afraid? No. No, she would not have been. Take her stinger. Gran would tell you to look after it.
+@ 36 | vey>garrick | The Last Page
+U stones Turn 1 canyon : The old border stone turned round
+K cliffkite 4 : Cliffscream Kites kept off the border stone
+> There is a red stone in the canyon with Gran's mark on it. It faces south, so that the Empress could read it. I would like you to turn it round, because now it is only our side that needs to be told. And I have written the last page of the notebook. It says, "It is done. You were not scared. You were first." Tell Garrick that he can put up his sign. He will know which one.
+~ Turn the old border stone in Scorpion Canyon, then tell Garrick Redhand to put up his sign.
+< "NOT PAST THE RED ROCK. PLEASE." There. That's thirty years late. I know that there's nothing down there now, Warden. That isn't why you put up a sign like that. You put it up so that the next fool with a shovel stops and asks somebody WHY.
+* w 5 Gran's Unthrown Spear
+

@@ -1,0 +1,25 @@
+== wolfcub | The Smallest Wolf | tusks
+@ 4 | ysolde | A Very Polite Thief
+C trap Check 3 hollow : Bait traps checked
+> Somebody is stealing the bait out of my traps on the Rise. A grown wolf would take the meat and wreck the trap. This one takes the meat and leaves the trap neat. I don't like neat. Go and check three of my traps, and look for tracks.
+? Could it be a person? : A person would've taken the trap too. Traps cost money.
+~ Check three of Ysolde's bait traps in the Hollow Wood.
+< Small paws, and only three of them touch the ground. The fourth one drags. So it's a wolf cub, and it's hurt. ... You can stop looking at me like that. I haven't said anything.
+@ 4 | ysolde | The White Ear
+K wolf 5 : Bramble Wolves driven back from the den
+> I know whose cub it is. Eight days ago I shot a she-wolf with one white ear, because she was after the sheep. I didn't know she had a little one. That's my mistake, so it's my job to put it right. The other wolves won't feed a cub that can't run. Drive them away from the den, and I'll go in and get it.
+~ Drive five Bramble Wolves away from the den.
+< I've got it. It's inside my coat. It bit me twice, and then it fell asleep. Don't tell anybody in the village. They think I'm frightening, and I need them to go on thinking it.
+@ 5 | ysolde | Something for the Leg
+C herb Pick 5 maren_garden : Bunches of moonmint picked
+T pip : Moonmint? That's for sore legs! Is somebody hurt? Is it Ysolde? Is it a SECRET? You don't have to say. I'm very good at secrets. I've only ever told eleven.
+> The leg isn't broken, but it's hot and swollen. Moonmint will bring that down, and it grows by Maren's garden. Pip knows the good patches. Tell him that it's for my knee.
+~ Pick moonmint by Elder Maren's garden, and ask Pip where the good patches are.
+< Good, this is the fresh kind. The cub ate one bunch and sneezed on the rest. ... Pip knows, doesn't he? Then by supper time the whole village will know. Well. I've been chased by worse than a village.
+@ 5 | ysolde>maren | The Rule of the Lantern
+T tobbin : I lost two lambs to wolves last winter, so no, I'm not happy. But I went over there to shout at her, and that thing looked up at me and fell over its own feet. I've made it a collar. I'm still not happy. It's a very SMALL collar.
+> They're going to vote on it tonight, and I'm no good at speeches. I shoot things, and then I go home. Hear what Tobbin has to say, because he's the angriest. Then ask Maren what the old rule is. She'll know which one I mean.
+~ Hear what Tobbin thinks about the wolf cub, then ask Elder Maren about the old rule.
+< The old rule is the first one that this village ever wrote down: whatever comes to our lanterns after dark may stay until it's well. It was meant for people. But it says "whatever", and I'm the one who looks after the book. So the cub stays. Ysolde has named it Button. She told me that as if somebody had forced her to.
+* a 3 Ysolde's Second-Best Gloves
+

@@ -1,0 +1,32 @@
+== xdb | The Last Ferry | - | drowned
+@ 27 | orvel | Forty Fares
+C letter Find 4 aby_bank : Pages of the ferry book found
+K sentinel 4 : Drowned Sentinels moved out of the way
+> You know how the abbey sank, but I've never told anybody about the ferry. There were forty guests in our house that night. There were pilgrims, and children, and a man with a cello. I put them all on the boat. I said, "Go on ahead, I'll follow you." Then I went back in to argue. I've never heard what became of them, Warden, and I've never dared to ask. The ferryman kept a book. Would you look for it on the bank?
+~ Search the bank by the Drowned Abbey for pages of the ferry book. The Drowned Sentinels are in the way.
+< There are forty names, in pencil. And at the end it says, "Full. Water rough. Abbot not aboard, will not wait." He didn't wait for me. So they got away. They must have... But why is the book here, Warden? If they got away, why is the book here?
+@ 28 | orvel | Bells Below
+L stalker 3 0.5 Brass ferry button : Brass ferry buttons found
+T cobb : I've seen deckhands walking about on the bottom. They have lamps, and ferry buttons, and they stand in line. I always thought they were off some old wreck. But I never saw a ship's crew with children in it, and one of them carries a big fiddle. I don't go out by that part any more. They look up when you go over. It's as if they're waiting for somebody to let them off.
+> I would like somebody to tell me that I'm an old man who worries. Those mossy things that stalk the bank will swallow anything. See whether they've swallowed something from the ferry. And ask Cobb. He's out on that water every night, so if there's a boat on the bottom, he'll have seen it.
+~ Search the Mossback Stalkers for anything from the ferry, then ask Cobb Marsh what he has seen on the bottom.
+< So they never got across. For a hundred years they've been standing in line down there, waiting for the ferry to land. But the dead don't stay up for so long by themselves, Warden. Take it from me, it's very hard work. Something is keeping them. It's the Eelmother. She has wound herself round that wreck like a hen on her eggs. I think that she likes the company.
+@ 28 | orvel | Into the Drowned Depths
+= dg_drowned_0
+C relic Collect 5 drowned.5 : Ferry tokens collected in the Wreck Hall
+> I ought to go down there myself. I've walked to the water's edge twice, and I couldn't do it. So I must ask you. I have two things to ask, and here are both. Go in by the whirlpool in the middle of Blackmire. My passengers won't know you, and they're frightened, so they'll fight. Let them rest. And everybody who paid their fare was given a token. I would like to hold them all in my hand. I want to know how heavy they are.
+~ Go down into the Drowned Depths. Lay ten of the drowned to rest, and collect the ferry tokens from the Wreck Hall.
+< They're so light. I had thought... They're so light, Warden. I could have carried every one of them in one hand.
+@+ 29 | orvel | The Eelmother
+= dg_drowned_2
+> The second thing is the Eelmother. She must let them go. She lies in the great pool, halfway down. Every eel in the mire is a child of hers, and she's been collecting other people's children as well. I don't think she means any harm by it. I didn't mean any harm, either. It doesn't seem to have helped them very much.
+~ The Eelmother is coiled in the Mother's Pool, in the Drowned Depths.
+< I saw them just now, across the water. There was a row of little lamps. They went up the bank and over the hill, and they didn't look back. One of them was playing the cello. He was quite good.
+@ 29 | orvel>cobb | Thirty-Nine
+U lamp Light 1 abbey_steps : The landing light lit at last
+T tull : I've rung the bell for them, thirty-nine times. Yes, I know that the book says forty. But there are only thirty-nine tokens. So I looked at the last name in the book, and then I looked at it again, and then I had to sit down. "Cabin boy, aged ten. Can swim." Look at his surname, Warden. It's Marsh.
+> There were forty names in the ferry book, and I've counted these tokens four times. There are thirty-nine. Somebody is missing, and I can't bear to think that one of them is still down there. Light the landing lamp on the steps for me, please, in case he comes. And ask Tull to go through the book again. He has better eyes than I have.
+~ Light the landing lamp at the abbey, then ask Brother Tull about the fortieth name.
+< Marsh? But that's my name. ... Granddad? My granddad was afraid of water! He wouldn't even wash! Everyone used to laugh at him, and all he'd ever say was, "I got off early." So he swam it. He was TEN, in the dark, and he swam it, and he went and lived up a hill and never told a soul. And then I went and took up eels! ... Tell the Abbot, Warden. Tell him that one of them got home. Tell him he's got a grandson.
+* c 4 The Fortieth Token
+

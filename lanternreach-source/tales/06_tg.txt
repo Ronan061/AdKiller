@@ -1,0 +1,47 @@
+== tg | Two Girls and a Letter | h_ylva
+@ 19 | hesk | The Thing We Quarrelled About
+T ylva : Hesk wrote to me? We haven't spoken for fifty years, and she sends the Warden with a letter. "Dear Ylva, I am sorry about the thing. Do you remember what the thing was?" ... I don't. I've been furious with that woman since I was sixteen, and I have no idea what it was about. Don't tell her that. It's all I've got.
+> Ylva and I used to be closer than sisters. Then one winter we had a terrible quarrel, and she walked over the mountains to live among the graves. That was fifty years ago. This morning I tried to remember what the quarrel was about, and I can't. Not one word of it! Would you take her this letter and ask her? Do it casually, as if I know.
+? What if it was your fault? : Then I want a second Warden.
+~ Take Mother Hesk's letter to Keeper Ylva at the Hushbarrows.
+< She doesn't remember either? I haven't eaten a plum in fifty years, because she likes plums! Two people don't forget the same thing by accident, Warden. Something is wrong here, and it isn't only that we're stubborn. Although we're also stubborn.
+@ 19 | ylva | Three Sets of Footprints
+C relic Find 3 barrows : Small things found by the third barrow
+K wight 5 : Barrow Wights laid to rest
+> After you left, I found a drawing that I made as a girl. It's Hesk and me, holding hands. But there's a gap between us, Warden, as wide as a person, and there are three sets of footprints in the snow. Somebody was there. We used to play by the third barrow. Would you look there for anything a child might have dropped? The dead are out, but they were always dreadful company.
+~ Search around the third barrow in the Hushbarrows. Lay any wights to rest.
+< You found a bone comb, a sling and a ribbon. The comb is mine, and the sling was Hesk's. But look at this ribbon. It's tied in a knot that I invented, and I only ever taught it to two people. That explains the crows. Every morning I say "good morning, you three" to them, and there are only two crows.
+@ 19 | ylva>tova | The Best Skater on the Mere
+T garrow : My mother told a story about three girls. "The loud one, the clever one, and Sunniva." I always thought Sunniva was some kind of weather. The loud one is Hesk, before you ask. Nobody has ever needed to ask.
+> There was a third girl, and neither of us can remember her. Garrow Flint's mother used to look after us, and he knows all of her stories, although he tells them badly and puts bears in. Ask him whether there were three of us. Then go to Tova at Glimmermere and ask about the ice. When I think about the gap in that drawing, Warden, I can smell ice.
+~ Ask Garrow Flint in Kettlehearth, then Tova Strand at Glimmermere.
+< Sunniva? Shh, don't let the crabs hear you. ... My gran used to say that name when the ice sang. "That's Sunniva, going round again." There are big loops cut into the deep ice, Warden, like the ones a skater makes. They're fresh every morning. I've never dared to tell anybody.
+@ 20 | tova | Loops in the Ice
+U relic Follow 4 mere : Skate marks followed on Glimmermere
+K icecrab 5 : Icecrust Crabs moved along quietly
+> The loops start by the old fishing lamps and go right out to the middle of the mere. I've only ever followed them halfway. I told myself it was because of the crabs. It wasn't the crabs. It was the singing. Would you follow them to the end and see where they stop? Please be quiet. I'll be right behind you. A long way behind you, but right behind you.
+~ Follow the skate marks out on Glimmermere. Quietly.
+< There's a lamp down in the ice, and it's still burning? So that's what keeps the deep hole from freezing over. That's why my gran's boat always came home! Somebody has been skating round and round that lamp for fifty years to keep it warm. I'll have to apologise to her. I thought she was a crab.
+@ 20 | tova>hesk | The Loud One
+T mott : I've got a crate here that nobody ever came for. It's older than I am! The label says, "Skates, one pair, red. For S. Paid for by H. and Y., half each. Do not tell her." I've tried to sell them for years, and they don't fit anybody. It's as if they refuse to. Take them, my friend. No charge.
+> I think the skater is the girl they've both forgotten, and Mother Hesk ought to know. I'd tell her myself, but there are people in Kettlehearth. There's one more thing. Every winter Mott tries to sell me the same old pair of red skates, and last night I dreamed about them. Would you get them from Mott and take them to Hesk? And please don't tell her that I called her friend a crab.
+~ Collect the parcel from Mott in Kettlehearth and take it to Mother Hesk.
+< They're red. She wanted red. We bought them for her birthday, Ylva and I. But that winter the ice was breaking up with the boats still out, and the lampwright said that somebody had to go into the lamp. So we drew straws. ... I held the straws, Warden, and I cheated. I couldn't bear for it to be Ylva. And Ylva saw me do it. That's what we quarrelled about.
+@ 20 | hesk>ylva | Short Straw
+C goldherb Dig up 5 springs : Winter plums dug out of the snow
+> I cheated so that it wouldn't be Ylva. I meant it to be me, you understand. But there were three straws, and I miscounted, and Sunny drew the short one. By morning we had both forgotten her. All that was left was that we were angry. Dig up some winter plums by the hot springs and take them to Ylva. Then tell her everything, even the part about the counting.
+? You were children. : We were. That isn't an excuse, but thank you. It's a very good try.
+~ Dig up some winter plums near the hot springs, and take them to Ylva with the truth.
+< So she tried to take it herself, and she miscounted. I've hated that woman for fifty years for being sixteen and bad at sums. ... These are terrible plums. They're the worst plums I've ever eaten. Help me find my boots, Warden. I'm going to see my friend.
+@ 21 | ylva | You Three
+U lamp Light 1 mere_lamp : Sunniva's lamp lit with a story
+K icecrab 5 : Icecrust Crabs kept off the ice
+> I'm sixty-six years old, and I walked over a mountain in the snow. Hesk opened her door and said, "You're letting the heat out." So we're friends again. Now, the grey man left a card by the mere, but he hasn't touched Sunniva's lamp. The card says, "She asked me to wait for you two." So we're going out there to tell her everything. I shall be clever, and Hesk will be loud. Light the lamp for us, and please keep the crabs off.
+~ Go out on Glimmermere, light Sunniva's lamp, and keep the crabs away.
+< We left the red skates out on the ice for her. In the morning they were gone, and there were loops from one shore to the other. There were three sets of them, Warden. I don't skate. I have a bad hip. But when I woke up, there was snow on my boots.
+@ 21 | ylva>hesk | What the Crows Knew
+T brannoc : So the Keeper of the Hushbarrows isn't at the Hushbarrows. She's in Kettlehearth, arguing about plums. Good. Tell her to stay as long as she likes. I have enough wardens to watch a hill. If the dead kings need something, they can shout.
+> I'm staying in Kettlehearth for the winter. Somebody has to teach Hesk to count. Tell Captain Brannoc in Frostwatch that another Keeper will have to say good night to the dead kings for a while. Then tell Hesk that I'll be late for supper, because I'm going down to look at the ice. She'll shout. Let her. I've missed it.
+~ Tell Captain Brannoc in Frostwatch that Ylva is taking the winter off, then tell Mother Hesk that she will be late.
+< Late? She's been late for FIFTY YEARS! ... Do you hear that, Warden? I'm shouting at Ylva again. Oh, that feels good. Here, take this. Sunny would have wanted somebody quick to have it.
+* a 4 Coat of the Red Skater

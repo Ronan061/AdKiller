@@ -1,0 +1,2 @@
+import * as T from '../src/tales-data.js'; const L = Object.values(T).find(Array.isArray); const want = /^(wolfcub|fortyone|normalvoice|oneboot|nose|quietcrop|blankline|ashbys|othervows|firstcup|mending|darkminutes|bluepigeons|redpane)_/;
+for (const q of L.flatMap(x => x.quests || x)) if (q.id && want.test(q.id)) for (const n of q.nodes || []) console.log(q.id, '|', n.kind, '|', n.act, '|', n.what, '|', n.n);

@@ -1,0 +1,18 @@
+== bf | Bjarn's Missing Fingers | rf_hoarjaw
+@ 22 | hulda | He Tells It Differently Every Time
+T bjarn : My fingers? Old Hoarjaw bit them off, forty winters back. I was fighting six trolls with a chair leg. ... Eight. There were eight of them. And the chair leg was on fire. Who wants to know? Is it Hulda? You tell her that the chair leg was ALWAYS on fire.
+> Old Bjarn always says that the troll Hoarjaw bit off his two fingers. Well, you killed Hoarjaw, and I had a look in his belly. It's a hunter's habit, don't be squeamish. There were no fingers. I've heard Bjarn tell that story nineteen times, in nineteen different ways. Once there was a mermaid in it. We're up a mountain, Warden! Go and get the truth out of him. I've bet the whole hall a barrel of ale.
+~ Ask Bjarn Coldhand how he lost his fingers.
+< So now it was on fire. That makes twenty ways. You know, Bjarn tells everybody everything. I know things about his feet that I can never forget. So if he keeps lying about this one thing, there's something he doesn't want us to know.
+@ 23 | hulda | The Witness
+T gunnar : He came home on my father's sledge! My father told me about it. There was no blood, and there was no troll. There was a lot of crying, but it wasn't Bjarn. It was a baby. She was tiny, and blue with cold, and he'd stuffed her down the front of his shirt. My father asked him where his gloves were. Bjarn said that he'd left them on the mountain, and that he didn't need them.
+> Somebody must have brought Bjarn down off that mountain, forty winters ago. In those days only the Wains had a sledge. Gunnar's father drove it. He's gone now, but Gunnar remembers every story and every passenger. Ask him what his father saw. I'm starting to think that this is about more than a barrel of ale.
+~ Ask Gunnar Wain in Kettlehearth who came down off the mountain forty winters ago.
+< There was a baby? Forty winters ago? ... Warden, I'm forty. I was found in the snow. Mother Hesk always told me that some hunter carried me in, and that he wouldn't give his name.
+@ 23 | hulda>bjarn | Frostbite
+C glove Dig out 1 white_hills : An old pair of gloves dug out
+T hesk : I promised him I wouldn't tell. He made me swear on a plum. But you've found the gloves, so I'll just say what they already show. He took them off and wrapped them round her feet. They were out on that mountain for a day and a night, Warden, and his hands were bare. He came in and said, "Is she warm?" Then he fell down. He never fought any troll.
+> If his gloves are still up there, then it's true. I have to see them for myself. Look in the white hills, by the old sledge track, and show them to Mother Hesk. She'll know them. And then give them back to Bjarn. I'd do it myself, but I'm not going to cry in front of a man I've beaten at arm wrestling.
+~ Search the white hills for an old pair of gloves. Show them to Mother Hesk, then to Bjarn.
+< ... So she knows. I never told her, because she'd only have felt that she owed me something. She doesn't owe me a thing! I got to watch her grow up and hit people! She has a left hook like a falling tree! They were the best two fingers I ever spent. ... The chair leg WAS on fire, though. That was a different time.
+* a 4 The Gloves That Came Back

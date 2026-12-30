@@ -1,0 +1,29 @@
+== wr | The Wains and the Ring | cartstock
+@ 10 | jory | Whose Is It?
+T perrin : The ring is mine! Great-aunt Philippa promised it to me by that pond, on my sixth birthday. She said, "You can have it when I'm dead, you greedy little boy." I have it in writing. I mean, I wrote it down.
+> My Great-aunt Philippa drove the first cart from here to the ice, before there was even a road. When she died, her ring was gone, and each of us Wains thought that another one had taken it. There are seven of us, and we haven't sat at one table for nine years. I want to find that ring and end this. Would you ask my family for me? Start with Perrin, down in Wayrest. And don't let him sell you anything.
+? What does the ring look like? : It's the ugliest thing you ever saw. That's what makes it valuable. Nobody would copy it.
+~ Ask Perrin Wain in Wayrest about Great-aunt Philippa's ring.
+< So he claims that she promised it to him by the pond. I remember that pond. He pushed me into it. I notice he didn't mention that. Well, he hasn't got the ring, or he'd have tried to sell it to you. That's one Wain, and there are five more to go.
+@ 16 | oskar>gunnar | North Wains
+C crate Search 3 kettle_road : Lost family trunks searched
+> So Jory has got you looking for the ring? I haven't got it, but I know who has. It's Gunnar. After the funeral he borrowed three of Philippa's trunks, and then he told us that he'd "lost" them on the Kettlehearth road. The man has twelve dogs that can smell a sausage through a mountain, and he lost three trunks! Find them and look inside. Then ask him to his face.
+~ Search for the lost trunks on the road to Kettlehearth, then ask Gunnar Wain.
+< You've found my trunks! And there's nothing in them but hats? Well, she did like a hat. I really did lose them, you know. The dogs wouldn't go anywhere near them. ... Warden, that hat is moving. That hat is a ferret! He's been in there for nine years? What has he been eating? ... Oh, no. The other hats.
+@ 23 | elsie | Middle Wain
+L gloomtoad 1 0.3 Ring-shaped lump : A ring-shaped lump
+> Is this about the ring? I had it once! After the funeral I found something big and ugly in Philippa's sewing box, so I knew it was the ring. I wore it for a whole day in my punt. Then I waved to a heron, and I waved a bit too hard. It flew off, and a gloomtoad swallowed it. I never told anybody! You're the first person I've told in nine years, and I feel so much lighter. Would you look for that toad?
+~ Search the gloomtoads east of Murkholm for a ring.
+< That isn't the ring. That's a door knob. That's MY door knob! I wore a door knob for a whole day? ... So that's why I've been climbing in through the window! Well, then I never had the ring at all. Try Tamsin, down in the desert. She never says anything, and people do say that it's always the quiet ones.
+@ 31 | tamsinw | South Wains
+T rafi : They sent you to me? Nobody ever asks me anything. I'm the youngest. When they read the will, they made me wait outside with the camels! And that's how I know where the ring is, Warden. It's in a camel's nose. Philippa put it there herself, on Beatrice. I've known for nine years. I was waiting for just one of them to ask.
+> I don't have the ring. But I think we've all been so busy accusing each other that nobody asked Rafi. He's the youngest. He was only a boy when she died, and we left him outside while we argued. I haven't spoken to him since, and I'm ashamed of it. He lives in Palmwell now. Would you go and ask him? Take him these dates from me, and say that they're from his cousin, who's sorry.
+~ Travel to Palmwell and ask the youngest Wain, Rafi, about the ring.
+< It's on the camel? Philippa put it in her camel's nose? Our whole family has been at war for nine years, and it was in Beatrice's nose? I've fed her with this hand, Warden! I just thought that she was a very ugly camel!
+@ 32 | rafi>jory | Seven at the Table
+T oren : My Beatrice? You want to take it out of... no. No! It's her best feature! ... I tell you what, I'll ask her. She was Philippa's camel before she was mine, you know. She says that the old girl wanted all seven of you at one table, and she knew you'd never do it unless you had something to fight about. Camels are very wise, Warden. She has also just eaten my hat.
+> They'll want to melt that ring down and cut it into seven. I say it stays where it is. Whoever wants to see it has to come here, all of them on the same day, and somebody has to sit next to me. Beatrice belongs to Oren in Dunehold now, so ask him whether he minds. Then go and tell Jory. Tell him that this time I'm not waiting outside.
+~ Ask Oren Saltwhistle about his camel, then tell Jory Wain in Hollowmere.
+< It was in a camel's nose for nine years. ... Do you know what Philippa used to say? "It isn't the cart that gets you home. It's whoever is cross that you're late." We're all going down on the first of the month, all seven of us. Perrin is bringing a cake, and I'm going to push him into the oasis.
+* c 5 Great-Aunt Philippa's Second-Ugliest Ring
+

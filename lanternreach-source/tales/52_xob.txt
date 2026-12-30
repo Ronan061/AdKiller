@@ -1,0 +1,32 @@
+== xob | Spare Parts | - | marrow
+@ 33 | nadira | Grandmother Is Missing
+C mound Look at 4 oasis_e : Empty graves looked at
+K ashjackal 5 : Ashen Jackals caught in the graveyard
+> My grandmother is missing, Warden, and she's been dead for nine years. Her grave is empty, and so are three others. Everybody here blames the jackals. They do hang about, so chase them off for me. But I've seen what a jackal does to a grave, and this looks different. Look into those holes, and tell me whether somebody dug down from the top, or whether something pushed up from below.
+~ Chase the Ashen Jackals from around Palmwell's graves, and look into the empty ones.
+< It was pushed up from below? Then nobody dug them out at all. They got up by themselves, because something called them. ... My grandmother never once came when she was called, not in her whole life. She'll be furious.
+@ 34 | nadira | The List
+L marrow 4 0.6 Tagged bone : Tagged bones taken from the crawlers
+T mara : Oh, somebody has labelled them! How sensible. How dreadful. "Left thigh, tall." "Ribs, eleven, matching." "Spine, long, needs six more." It's a shopping list, Warden! I've added it all up on my sleeve. If you put these pieces together, it's as tall as a lighthouse, and it's nearly finished. There's only one thing that isn't ticked. It still wants hands.
+> The crawlers in the Bonefield are carrying bones about in their mouths, like dogs with sticks. They don't eat them. They're bringing them to somebody. And there's a little label tied to each one. Take a few off them and show them to Mara. I want to know who is collecting my people. If one of the labels says "difficult", then that one is ours.
+~ Take tagged bones from the Marrow Crawlers in the Bonefield, then show them to Mara Quill.
+< It needs hands? My grandmother was the best weaver between here and the coast. And there were potters in that graveyard, and fishermen, and people who played the drum. So it isn't short of bones, Warden. It has been going through my whole village, looking for a good pair of hands.
+@ 34 | nadira | The Ossuary Maw
+= dg_marrow_1
+C relic Rescue 4 marrow.1 : Palmwell keepsakes rescued
+> They all go in through a cave mouth at the west edge of the Bonefield. I have two things to ask of you, and I'd like you to have them both before you're down there. The first is in the Rib Hall. There's a thing that chews up the bones that don't fit, and it has been through three villages already. Stop it. And my people were buried with their things, a thimble or a pipe. Bring me what you can find.
+~ Defeat the Ossuary Maw in the Rib Hall of the Marrow Deeps, and rescue what was buried with the dead of Palmwell.
+< The thimble. That's hers. It has a dent in it, because she used to rap you on the head with it if your knots were loose. ... Would you mind? Just once. Just here. ... Thank you.
+@+ 36 | nadira | The Bone Colossus
+= dg_marrow_3
+> The second thing is what they were building, and it's at the very bottom. It's a giant made of bones. It hasn't got its hands yet, but it's already walking about, and our well can feel it. If it comes out into the daylight, then everybody who was ever buried will get up and go to it. My people have earned their sleep. So take it to pieces. But be careful with it, Warden. Some of that is my family.
+~ The Bone Colossus walks in the Colossus' Grave, at the end of the Marrow Deeps.
+< So it's just bones again? Good. Bones I can manage. I've sent two men down there with a cart and a great many blankets. I told them to say "excuse me" each time.
+@ 35 | nadira>mara | Left-Handed
+U mound Fill in 4 oasis_e : Graves filled in again
+T tobi : I did my dad. I knew him straight away, because his knee clicks. It STILL clicks! And there's one arm left over that nobody has claimed. We were all standing round it, being very respectful, and it slapped my hand away from the biscuits. So we think that's probably Nadira's grandmother.
+> We've brought them all home, but they're a little bit mixed up. The whole village is out there with lamps, asking, "Is this one yours?" It's the strangest party that I was ever at. Would you help us fill in the graves that are finished? Ask Tobi how he's getting on. And then go and see Mara. She has a hand that she can't place, and she's much too interested in it.
+~ Help fill in the graves around Palmwell, see how Tobi is doing, then speak with Mara Quill.
+< It's a left hand, and look at the wear on that finger! That's sixty years of thread! I was only going to draw it. But it took the pencil away from me, Warden, and it wrote, "KNOTS TOO LOOSE." I've given it back. I've apologised. I'm going to wear a hat for a few days.
+* c 5 The Weaver's Thimble
+

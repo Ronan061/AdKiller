@@ -1,0 +1,32 @@
+== xsb | Somebody Stole the Noise | - | storm
+@ 35 | halim | No Bell, No Bray
+K cliffkite 5 : Cliffscream Kites that fled the sky seen off
+C feather Pick up 4 canyon : Storm-blue feathers picked up
+> This morning I rang the shrine bell, and it made no sound. I pulled the rope, and I saw the bell swing, and there was nothing. Then the donkey opened his mouth, and nothing came out of him either. He is most upset. And the cliff kites in the canyon are flying low, Warden, as if they were hiding. A kite hides only from something bigger. Would you see what has frightened them?
+~ See off five Cliffscream Kites in Scorpion Canyon, and pick up the strange feathers there.
+< This feather is blue, and it is as long as my arm, and it crackles. It is from a harpy. There have been none of those here since the old days. ... I have thanked the donkey for being so patient. He nodded. I had not known that he understood.
+@ 36 | halim | Everything with a Voice
+T saffa : They took my alarm gong, and the signal horn, and the CHOIR, Warden! They opened their mouths for the evening hymn, and there was no sound at all. Then something with wings flew over us, carrying a sack. I thought that I'd gone deaf. It was the most peaceful evening I've had in years, and I've never been so frightened.
+T osric : Our drum went quiet last night. It's been broken for two years! Who steals the sound of a broken drum? But my sentry heard it again later. She said that it thundered, out of a clear sky, and she told me, "Sir, that was our drum. It had the rattle in it." So somebody is making thunder out of what they steal.
+> Somebody is stealing sounds. It is not only my bell and my donkey. Traders say that the whole road has gone quiet. Could you ask the Captain at Dunehold, and Osric at Ashcamp? Soldiers always know what they have had stolen. I would write to them, but I cannot hear the pen scratch, and it makes me sad.
+~ Ask Captain Saffa in Dunehold and Captain Osric at Ashcamp what noises have been stolen from them.
+< So somebody is putting every bell, and every drum, and every scream into one great cloud. Then I know what it is for. This pass has high mountains on both sides. If a storm shouted here, loudly enough, they would come down, first on my shrine and then on Dunehold. That is not a thunderstorm that they are making, Warden. It is a throat.
+@ 36 | halim | Skreela, Harpy Matriarch
+= dg_storm_1
+C relic Recover 4 storm.2 : Stolen sounds recovered
+> The way up is the tornado, over on the saltpan. I have two favours to ask of you. Please take both now, because I do not think that I would be able to call after you. The first is the thief. Her name is Skreela, and all the harpies and kites obey her. She keeps her sack in the Roosts, and there will be sounds in it that belong to people. I would be so glad to have the donkey back.
+~ Step into the tornado on the Glittering Saltpan. Defeat Skreela in the Harpy Roosts, and recover the stolen sounds.
+< There! Did you hear that? That was my bell! And that was... Ah. No. That was the donkey. Oh, welcome back, my friend. Yes. Yes, tell me all about it.
+@+ 37 | halim | Thunderhead
+= dg_storm_2
+> The second favour is the throat. They call it Thunderhead. It is in the ring of clouds, in the middle, and it has already flattened two shrines just by clearing it. I came up to this pass because I like the quiet. But I like it when people have stopped talking, not when somebody has taken their voices. Go and give it a sore throat, Warden.
+~ Thunderhead gathers in the Thunder Ring of the Eye of the Storm.
+< I heard it go. There was one great big bang, and then hundreds of little sounds, all over the sky, running off home. I heard a baby laughing, and somebody's kettle, and somebody saying "bless you". It took until the evening for all of them to go by.
+@ 36 | halim>osric | It Had the Rattle in It
+U lamp Light 1 pass : The shrine lamp lit to a proper bell
+T saffa : My choir is back, all forty of them. They sang for two hours, and the third tenor is still flat. I had forgotten that he was flat. I stood at the back, and I was so pleased to hear it that I had to go away and inspect something.
+> There was one sound left at the bottom of the sack. It is not mine, and it does not belong to Dunehold. It goes "dum, dum, BZZT". I believe that it is Captain Osric's drum. Would you take it to him? Light the shrine lamp on your way out, and I shall ring the bell for you. And ask Captain Saffa whether everyone in the town has got their voices back.
+~ Light a lamp on the Sunward Pass, ask Captain Saffa about her choir, then take the drum's voice to Captain Osric.
+< Dum, dum, BZZT. ... That's it. That's our rattle. I was going to have it mended, you know. I had the form filled in. But nine soldiers have marched behind that awful noise for two years, Warden, and last night, without it, they couldn't find the step. ... Leave it. Leave it broken. That's an order.
+* w 5 The Matriarch's Loudest Feather
+

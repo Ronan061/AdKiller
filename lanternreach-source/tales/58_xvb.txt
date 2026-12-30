@@ -1,0 +1,32 @@
+== xvb | It Wants Its Change | - | vaults
+@ 37 | lin | Warm Money
+L cultist 5 0.6 Warm sun coin : Warm sun coins taken
+T nadira : Yes, a trader paid me with one of those. I put it in a jar on Monday, and by Tuesday it was on the windowsill. By Wednesday it had got as far as the door. I'm not a fanciful woman, Warden, so I nailed it to the table. On Thursday there was only the nail.
+> When I was with the temple, I helped to pay for things: caravans, collars, people's silence. We always paid in gold coins with a sun on them. There was always more, and nobody asked where it came from. I should have asked. So I am asking now. Take some of those coins from the cultists and hold one in your hand. Then ask Nadira in Palmwell. She was paid with one last week, and she says that something is wrong with it.
+~ Take sun coins from the Sunscorned Cultists, then ask Nadira Palmward in Palmwell about hers.
+< It is warm. I used to like that. I thought that it was holiness. ... And it is moving, Warden. Look at them. I put five of them on the table, and all five have turned round to face the pyramid. They want to go home.
+@ 38 | lin | Five Hundred Thousand Scales
+K tguard 5 : Temple Wardens put off the scent
+C crate Search 3 temple_yard : Temple pay chests searched
+T yusel : Don't ask me about sun gold! ... All right. I once had a sackful. I bit one, to see if it was real, and it bit me back! So I looked at it through my glass, and those aren't coins, Warden. They're curved, and they fit over each other like roof tiles. Have you ever seen a snake, very, VERY close? I gave the whole sack to a man that I didn't like, and I've felt bad about him ever since.
+> There are pay chests in the temple yard. I carried them there myself. Search them, and tell me what is left inside. And look at the locks. I want to know whether somebody broke in, or whether something broke out. The Temple Wardens will not be pleased with you. Then go and see Yusel. He has handled more bad money than anyone else alive, and he has recently started to tell the truth.
+~ Search the pay chests in the temple yard, deal with the Temple Wardens, then ask Yusel the Tinker about sun gold.
+< They are scales. We paid this whole desert with pieces of a snake, Warden. It lies on the king's treasure, and it lets a few of them go, and every scale knows the way back. Now it wants them all home again, and it will come and fetch them, out of every purse and every jar. There was once a village by the salt that took our gold. I was told that the people there had moved.
+@ 38 | lin | Akhet, the Vault Warden
+= dg_vaults_1
+C ledger Take 4 vaults.3 : Pages of the vault's accounts taken
+> That snake lies under the pyramid, in the Sunken Vaults. I have two names for you, and I would like you to have both before you go down. The first is Akhet, who built the vaults. When he had finished, they walled him up inside, so that he could not tell anybody the way. He has kept the king's accounts ever since, out of spite. Bring me those books, Warden. I want to know the name of everybody who was paid.
+~ Defeat Akhet in the Hall of Kings, in the Sunken Vaults, and take the accounts from the Treasury.
+< Here is Oren's caravan. "Twenty-two walkers, paid in full." And here is... "One child. Paid to the mother: joy." ... No, I am all right. I have only read that line four times. I would rather see it written down. When a thing is written down, one can answer it.
+@+ 39 | lin | The Gilded Serpent
+= dg_vaults_2
+> The second name is the Gilded Serpent. It is coiled up in the middle of the vaults. It has bought kings and generals, and it has bought me. It never had to bite anyone. It only had to be generous. Everything that the cult did in this desert was paid for with its scales. You have some of them in your own purse, Warden. Everybody has. So if it jingles, do not listen.
+~ The Gilded Serpent lies in the Serpent's Coil, in the middle of the Sunken Vaults.
+< They went cold, Warden, every one of them, at the same moment, on the table in front of me. Now it is only gold. I have never been so glad to see something be worth so little.
+@ 39 | lin>nadira | Paid in Full
+C crate Pack 4 ash_camp : Chests of cold gold packed
+T osric : She has a page for every family in this desert, and she was up all night with them. I told her that nobody would blame her if she kept some of that gold. She hasn't got a spare pair of shoes! She looked at me, Warden. I've been looked at by sergeants, and it was nothing like that. ... So I've ordered her some shoes. I put them down as "ammunition".
+> I have the accounts, so now I know who was paid, and who it was that suffered for it. The gold will not bring anyone back. But it will buy roofs, and wells, and goats. Help me to pack it, and ask Captain Osric whether I may borrow a mule. The first chest goes to Nadira in Palmwell. Tell her that it is her change. Tell her that somebody gave her the wrong amount.
+~ Pack the cold gold around Ashcamp, ask Captain Osric for a mule, then tell Nadira Palmward in Palmwell.
+< ... This is a lot of goats. ... I put one of those coins on the windowsill, Warden, just to see. It's been there all day, and it hasn't moved. Tell Lin that there's a room for her here. It has a good door, and it opens from the inside. She'll know what I mean. Say that I'm not being generous. Say that I need someone who can do sums.
+* c 5 The Coin That Stayed Put

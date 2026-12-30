@@ -1,0 +1,32 @@
+== xwa | Everything in Alphabetical Order | beetles | warren
+@ 11 | mags | Anvil, Boots, Cheese
+C crumb Follow 4 pikecamp : Trails of crumbs and nails followed
+T lise : I keep a list of everything that's been stolen. On Monday it was the anvil. On Tuesday it was all of our boots, and on Wednesday it was every wheel of cheese. I thought it was just bad luck, until I noticed the first letters. Anvil, boots, cheese. A, B, C. Warden, they're robbing us in alphabetical order!
+> Rats have been robbing this camp every night, and something about it isn't right. I've been a ratcatcher all my life, and a normal rat grabs the nearest food and runs. These rats walked straight past a ham and stole an anvil instead. Could you follow the trails they left around camp? Then talk to Lise. She writes everything down, so she'll know exactly what's missing.
+? How does a rat carry an anvil? : It takes eleven of them. I counted the paw prints. They were all marching in a line, too, but I don't care about that. I care about who told them to take an anvil.
+~ Follow the trails around Pike's Camp, then ask Lise Coppervein what was taken.
+< In alphabetical order? But rats can't read! That means somebody who can read is giving them orders. And if they've already done A, B and C, then tonight they'll come for something that starts with D. What do we have that starts with D?
+@ 12 | mags | D
+L bandit 1 0.35 Receipt with a paw print : A receipt with a paw print found
+K beetle 5 : Ironshell Beetles cleared off the tracks
+> We're guarding everything in camp that starts with D: the drills, the dynamite and the donkey. But I also found something strange by the quarry road. There was a rat's paw print right next to a bandit's boot print, as if the two of them had stopped for a chat. I think the bandits are buying what the rats steal. Search a few of them for me, and see if you can find proof.
+~ Search the Coppercut Bandits for proof of what they are buying from the rats, and clear the beetles off the tracks.
+< It's a receipt! "Received: one anvil and forty boots. Coming Thursday: one Dunstan. Payment in cheese. Signed, W." Wait, one Dunstan? That's Dunstan Pike, our foreman! The D isn't a thing at all, it's a person. Some rat who signs his name with a W has sold my boss to the bandits, and he's been paid in cheese!
+@ 12 | mags | Squeaks Under the Stones
+= k_squeak,k_tails
+> I know who W is. It's Whiskers, the rat who runs the thieves down in the Gnawtooth Warren. We have to stop him before he comes for Pike. I have three jobs for you down there, so take them all now and save yourself a second trip, because the place stinks. The first job is his scrappers, the rats who do the carrying. Beat eight of them and bring me their tails. The quarry pays a copper for each one.
+~ Take the western tunnel mouth into the Gnawtooth Warren. Knock down eight scrappers, and bring back their tails.
+< Eight tails, so that's eight coppers for you. With that many scrappers gone, they won't be carrying off any more anvils. Or any foremen. Now wipe your boots, please. You smell like the Warren.
+@+ 13 | mags | The Squeaking Choir
+= k_shamans,k_traps
+> The second job is the squeakers. They're little rat shamans, and their singing puts people to sleep. That's how the whole camp slept through someone stealing an anvil! Silence six of them in their den, and set six of my best traps while you're there so that no more move in. Mind your fingers. I'd like you to come back with all ten.
+~ Silence six squeakers in the Squeakers' Den, and set six traps there.
+< Listen to that. No singing at all. We'll finally wake up if somebody tries to rob us.
+
+I did write down the words to their song, though. "Big Dark behind the chair, Big Dark, tell us where." I thought it would be funny, but it gave me a chill. Who do you think the Big Dark is?
+@+ 13 | mags | Whiskers the Sly
+= k_whiskers
+> The third job is Whiskers himself. He's the one who writes the lists, and he's the one who sold Pike. You'll find him in a nook at the far east end of the Warren. Be careful, because he's quick and he's mean, and he fights with a sword he stole from a sleeping knight. He has crossed plenty of things off his list, Warden. Now go and cross him off ours.
+~ Whiskers the Sly keeps his lists in a nook at the far east end of the Gnawtooth Warren.
+< You got him! Pike is safe, and you've earned that sword, even if the handle is a bit chewed. Did Whiskers have anything in his pockets? ... Oh dear. It's another list, but this isn't his handwriting. Warden, I don't think Whiskers was in charge. Somebody else was telling him what to steal.
+

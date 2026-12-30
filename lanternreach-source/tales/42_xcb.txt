@@ -1,0 +1,48 @@
+== xcb | The Sister Behind the Seal | - | crypt
+@ 21 | ysmay | Footprints Both Ways
+= dw_lantern
+K wight 5 : Barrow Wights stopped on the way to the crypt
+U lamp Try to light 3 barrows : Grave lamps tried
+> Two hundred years ago the vampires were sealed up in the Duskwine Crypts, and my Order set a lantern at the door to burn forever. Last month it went out. Now there are footprints in the snow every morning. They lead out of the crypt, and then they lead back in.
+
+And miles away, in the Hushbarrows, the dead have started to get up, and all of them walk in this direction. Something here is calling them. Stop the ones you meet. Then try to light three of the grave lamps up there, and tell me whether they burn.
+~ Stop the Barrow Wights in the Hushbarrows, and try to light three of the grave lamps.
+< Not one of them would light? Then it is not the wind. Something is awake that does not like lamps. And dead kings would only get out of bed for somebody of higher rank. It must be the Countess, Warden. Velmira is awake, and they are coming to bow to her.
+@ 22 | ysmay | Isaura
+C stones Read 4 barrows : Old family stones read
+T ylva : The Vael family? They're here, in the good corner. There ought to be two daughters. Velmira has the big stone, and that grave is empty, of course. Then there's a little one with moss on it. It says, "Isaura. She stayed." But it doesn't say where she stayed, and it's empty as well. I've kept these graves for fifty years, Warden, and I always thought that somebody had just been careless.
+> I must close that crypt again, and I do not know how they did it the first time. My Order's book says only that it was sealed "by a Night Lantern, aided by one of the household". It does not give a name. We were in a hurry. We always seem to have been in a hurry. The Countess's family is buried up at the barrows. Would you read their stones, and ask Ylva who might have helped us?
+~ Read the old stones of the Vael family in the Hushbarrows, then ask Keeper Ylva about them.
+< "She stayed." Oh. Oh, I see. Those seals cannot be closed from outside. Somebody has to stand in the middle of them. The Countess had been feeding on this valley for years, and it was her own little sister who called us for help. She went down there with a lamp, and she told us to shut the door. We never wrote down her name. I have polished that lantern every day of my life, Warden, and I never knew.
+@ 23 | ysmay | Names in the Bone
+= dw_names,dw_bones
+> I will not seal that door again. Nobody else is going to be left behind it. This time we will finish it. There are four things to do in the crypts, and I will tell you them all here, in the daylight. The first is for the dead. The vampires threw them out of their places in the ossuary and tore off their names. Put five of them back, and bring me the plaques. If one of them says "Isaura", bring me that one first.
+~ Restore five bone niches in the Ossuary, and recover six burial plaques.
+< Every one of these was somebody. No, she is not among them. I did not think that she would be. But it is quieter down there now. I can hear it from here.
+@+ 23 | ysmay | Rekindle the Light
+= dw_candles,dw_seals,dw_bats,dw_nave,dw_last
+> The second thing is light. There are old lantern shrines in the first hall. Light them, so that you have something at your back. Then clear the bats and the guards out of the nave. You will find four seals on the floor there, and you must mend them, so that nothing else can come up. Somebody will be lying in the middle, between the seals. Please do not step over her.
+~ Light the shrines in the Hall of Candles. In the Moonless Nave, clear the Countess's guard and restore the four seals.
+< I felt that from up here. And there was somebody? ... She had a small lamp, and her hand was still around it? The oil must have run out in the first week, two hundred years ago, and she held on to it anyway.
+
+In our shrines we always hang two lamps, one bright and one with its shutters closed. I have often wondered why. I thought that one was a spare.
+@+ 23 | ysmay | The Blood Chapel
+= dw_chapel,dw_pages,dw_altar
+> The third thing is the chapel, north of the ossuary. The blood mages hold their rites there. They are the clever ones, and they are the reason that the graves are stirring from here to the gate. Kill six of them, and bring me the pages of their book. Then pour lantern oil on their altars, and light it. Fire cleans everything.
+~ Kill the blood mages in the Blood Chapel, take five pages, and cleanse the four altars.
+< Oh. Oh, no. They have not been hiding down there. They have been waiting for their Countess to wake. And listen to this. "The one with no hands has promised us that the door will open. It needs only a friend among the lamps."
+
+A friend among the lamps, Warden. That means one of us.
+@+ 24 | ysmay | Countess Velmira
+= dw_velmira,dw_rest
+> The last thing is the Countess. She sits at the far end of her court. When she is hurt, she will call every bat in the crypt, and when she spreads her cloak, you must watch for the red ring. She drank this valley dry. Then she let her sister be buried alive, and I am told that she has never once asked where Isaura went. You might tell her. Afterwards, bring out her ashes, so that the daylight can have them.
+~ Defeat Countess Velmira in the Countess's Court, and gather five handfuls of vampire ash.
+< She is gone, truly gone. And the lantern at the door has lit again, all by itself. I think that the crypt can rest at last.
+
+When it lit, I saw all the shadows in the snow turn round and look at it. They were not angry. It was only the way that you look up when somebody comes in.
+@ 24 | ysmay>ylva | She Came Out
+U mound Dig 1 barrows : A small grave dug in the good corner
+> I carried Isaura up the stairs myself. She weighs nothing at all. I have her lamp, too. It is very old, and it has two shutters. I would like her to lie up at the Hushbarrows, under her own name, facing the sunrise. Would you dig the grave? I would do it, but I do not want to put her down yet. And then please tell Ylva that the stone is wrong.
+~ Dig a grave in the good corner of the Hushbarrows, then speak with Keeper Ylva.
+< It's wrong? I should think it is! "She stayed." Give me the chisel. ... There. "She stayed. Then she came out." I've put the Countess's big stone face down, by the way. She can manage without. I'm fifty years behind with my weeding, and I have no room for rude people.
+* c 4 Isaura's Two-Shuttered Lamp

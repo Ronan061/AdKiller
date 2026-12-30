@@ -1,0 +1,31 @@
+== xva | Is It Still Noon? | - | vaults
+@ 37 | tamsa | Every One of Them Smiling
+L sleeper 5 0.6 Gilded death mask : Gilded death masks taken
+> The Dustwrapped Sleepers have started to walk in the daytime. They go round and round the temple, Warden, and they are all looking up at the sun. I thought that the cult had woken them. But last night I dreamed about their golden masks, and in my dream every mask had the same face. Bring me some of them. I want to see if I have gone silly.
+~ Take the death masks from the Dustwrapped Sleepers by the Sunken Temple.
+< It is the same face, on every one. It is a young man with his eyes shut tight, and he is smiling. That is Pharos, the Sun-King. He had his own face put on everybody in his kingdom, so that he would know somebody when he woke up. ... You only do that if you are planning to wake up, Warden.
+@ 38 | tamsa | A Boy and a Lamp
+C stones Read 4 temple_road : Fallen wall carvings read
+T lin : They taught us this story at the temple. "The Sun-King, who defeated the night!" But they left out this part. Here is a small boy in bed, and his nurse is holding a lamp. In this one the lamp has blown out. And here they are taking the nurse away. They put her to death, Warden, for letting it get dark. He was six years old, and he had to watch. So when he was king, he made sure that it would never get dark again. And we PRAYED to that.
+> I want to know why Pharos is so afraid of sleeping. The front of the temple shows only his victories. But the back wall fell down a long time ago, and it is lying along the road, and nobody ever bothers to read the back of anything. Look at the carvings there, and then ask Lin what she makes of them. She knows every prayer that they had. I would like to know what they left out.
+~ Read the fallen carvings along the temple road, then ask Lin Asharra about them.
+< So that is it. He told the sun to stand still, and when it would not, he hid all of his people under the ground. He gave them gold ceilings and a thousand lamps, and he told them that it was noon. All of this, the desert and the cult, comes from one little boy who will not let anybody turn out the light. And Solenne's stolen names have woken him, Warden. The next time that he tells the sun to stop, he will be strong enough to make it listen.
+@ 38 | tamsa | Into the Sunken Vaults
+= dg_vaults_0
+C relic Take down 5 vaults.5 : False suns taken down
+> The stairs go down in front of the pyramid. There are two things to do there, and I will tell you both now, because it is always noon down there, and you will lose track of the time. The first is his guards. They swore to stand for as long as it was day, and it has been a very long day. Relieve ten of them. And take down the little gold suns in the Hall of Mirrors. Let those people have an evening.
+~ Descend into the Sunken Vaults in front of the pyramid. Relieve ten vault guards, and take down the false suns in the Hall of Mirrors.
+< I dreamed about them this afternoon. I saw a whole row of guards with their boots off. One of them said, "Is it really over?" And I said, "Go home, dear, it is late." He was so pleased!
+@+ 40 | tamsa | Pharos, the Undying Sun-King
+= dg_vaults_3
+> The second thing is the boy himself. He is at the end, under the biggest lamp of them all. I am sorry for him, and you must stop him, and both of those are true at the same time. I have been an oracle for forty years, and that is most of what I have learned. He burned all the green out of this land, and he would burn the rest of it, too, so that he need not see one shadow on his wall. Watch for the red ring. And if you can, leave him a small light. Not a big one.
+~ Pharos waits in the Sun-King's Tomb, at the very end of the Sunken Vaults.
+< Pharos is gone, and the light of the pyramid is only light now. ... Did he ask you whether it was still noon? And what did you say to him? ... Yes. That was the right thing to say.
+@ 39 | tamsa>lin | A Night-Light
+& an_6
+U lamp Light 1 temple_yard : A very small lamp lit
+> You have ended the oldest evil in this desert, Warden. Now I should like you to do one silly thing for me. Put a lamp out in that yard, only a little one. It is not there to keep the dark away. It is there so that somebody who wakes up in the middle of the night can see where the door is. That is all that his nurse wanted to do. Then tell Lin about it. She will either laugh at me, or she will not.
+~ Light a very small lamp in the yard of the Sunken Temple, then tell Lin Asharra.
+< ... You lit a night-light, for him? ... My daughter had one of those. It was in the shape of a camel. ... I will go up there in the evenings and see to the oil. No, it is no trouble. Somebody ought to be there when it gets dark, Warden, just to say that it does that, and that it stops again.
+* c 5 The Nurse's Little Lamp
+

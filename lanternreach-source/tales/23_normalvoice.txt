@@ -1,0 +1,25 @@
+== normalvoice | A Letter at Normal Volume | rustback
+@ 11 | pike | Dear Son
+C page Pick up 4 pikecamp : Thrown-away letters picked up
+> I'm trying to WRITE to my SON! He left home three years ago, and we were both shouting at the time! I've started the letter nine times, and every time I read it, it's SHOUTING at him! I threw them all over the camp. Pick them up before the men find them! And don't READ them! ... Then tell me what you THINK!
+~ Pick up the letters that Foreman Pike threw away around his camp.
+< Well? ... Yes. I know. "GET A HAT. IT IS COLD UP THERE." That's the best one, and it's still terrible. I wanted to say something else. It came out as a hat.
+@ 12 | pike | How to Talk Quietly
+T lise : I measured his voice once. It carries four hundred and six paces. But he whispers when he talks to the pit pony, and that carries only two. Tell him to write it as if he were writing to the pony.
+T odo : I've known him for thirty years. After his wife died, the quarry was very quiet. He started shouting that week. I think that he can't stand the quiet, Warden. I've never told him that I noticed.
+> Ask around for me! Ask how a man says a thing WITHOUT shouting it! Try Lise, she never raises her voice, and it's HORRIBLE! And ask Odo. He's known me longest. But don't say that I asked!
+~ Ask Lise Coppervein and Odo Brisk how a man can say something without shouting it.
+< The pony. ... She said the pony? And Odo said... hm. He never told me that he noticed. ... No, I'm all right. It's the dust. There's a great deal of dust in a quarry.
+@ 12 | pike | The Good Chisel
+C chisel Find 1 quarry : His son's old chisel found
+K beetle 5 : Ironshell Beetles cleared off
+> His name's Pell. He never wanted to cut stone. He wanted to know how the WATER got through it. I said that was no job for a Pike, and I threw his chisel down the pit, and he left in the morning. I want to send it back to him. It's still down there somewhere, under the beetles.
+~ Find Pell's old chisel in the quarry, and clear off the Ironshell Beetles.
+< That's the one. It has his mark on the handle, look: a little wavy line. He told me that it was a river. I told him that it was crooked. Leave it with me. I've got a letter to write, and I'm going to write it to a pony.
+@ 15 | pike>pell | Delivered by Hand
+T halvard : Pell Pike? Yes, he's inside. Down the long stair, up on the terrace, by the pump under the frozen waterfall. He looks after the hot pipes. He talked to me for an hour about a valve. I've never felt so warm, or so tired.
+> He's in Frostwatch. He mends the pipes in the city under the mountain. I've put it all in this envelope, and the chisel as well. Halvard at the gate can tell you where to find him. Don't say anything to him from me. It's all in there. I used the small letters.
+~ Take the letter and the chisel to Pell Pike, in the city of Frostwatch. Ask Halvard at the gate where to find him.
+< From my dad? Is he ill? Is he shouting? There are no capital letters in it! He says the hat's optional, he says that he drew my river on the office door, and he says... sorry. Could you hold this wrench? ... He says that the water always did get through. He's been thinking about it. I'm going to write back. I'm going to use very BIG letters, so that he feels at home.
+* w 4 Pell's Crooked River
+
