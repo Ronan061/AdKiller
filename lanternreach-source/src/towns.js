@@ -5,19 +5,20 @@ import { lighter } from './far.js';
 import { ahead, onMove } from './nature.js';
 import { SHADE, SHADE_PACK, SHADE_SIZE } from './town-assets.js';
 import { plain, TOWN_DESIGNS } from './town-houses.js';
+import { COTTAGES } from './cottage.js';
 import { DESIGNS } from './village-houses.js';
 import { lin, ROOF, SHUT } from './village-kit.js';
 import { houseMaterials, packGeometry, unzip, villageShade } from './village.js';
 
 const SEE = 172, MAKE = 190, CAST = 60, FULL = [38, 84], MELT = 0.16;
 const STYLE = {
-  north: { big: 'hall', kinds: ['log', 'logTall', 'log'], roofs: [0x59636c, 0x6b5a4c, 0x4e5f58], shut: 0x9a4a3c },
-  marsh: { big: 'stiltHall', kinds: ['stilt', 'reed', 'stilt'], roofs: [0x6a7058, 0x5e6250, 0x71694f], shut: 0x5d7d72 },
+  north: { big: 'hall', kinds: ['log', 'dormerSnow', 'logTall'], roofs: [0x59636c, 0x6b5a4c, 0x4e5f58], shut: 0x9a4a3c },
+  marsh: { big: 'stiltHall', kinds: ['stilt', 'dormerMarsh', 'reed'], roofs: [0x6a7058, 0x5e6250, 0x71694f], shut: 0x5d7d72 },
   desert: { big: 'clayTall', kinds: ['clay', 'clayDome', 'clay', 'clayTall'], roofs: null, shut: 0x3f8a8a },
-  vale: { big: 'inn', kinds: ['gable', 'low', 'thatch'], roofs: [0x8f4f3f, 0x5f7790, 0x7d5a48], shut: 0x6f94a8 },
+  vale: { big: 'inn', kinds: ['gable', 'dormer', 'thatch', 'low'], roofs: [0x8f4f3f, 0x5f7790, 0x7d5a48], shut: 0x6f94a8 },
 };
 let shadeBytes = null, mats = null;
-function shadeOf(name, n) { if (DESIGNS[name]) return villageShade(name, n); shadeBytes = shadeBytes || unzip(SHADE_PACK, SHADE_SIZE); const [at, m] = SHADE[name] || []; return m === n ? (i) => ((shadeBytes[at + (i >> 1)] >> (i & 1 ? 4 : 0)) & 15) / 14 : null; }
+function shadeOf(name, n) { if (DESIGNS[name] || COTTAGES[name]) return villageShade(name, n); shadeBytes = shadeBytes || unzip(SHADE_PACK, SHADE_SIZE); const [at, m] = SHADE[name] || []; return m === n ? (i) => ((shadeBytes[at + (i >> 1)] >> (i & 1 ? 4 : 0)) & 15) / 14 : null; }
 function shapes(k, ao, shut) { // kit to [lit, glowing]; roofK marks the corners that take a house's own roof colour
   if (!k.lit) k.normals(); k.lit = true; const S = lin(shut, 1.5); return [k.idx, k.gidx].map((L, glow) => { if (!L.length) return null; const m = new Map(), o = { p: [], n: [], uv: [], c: [], i: [] }, r = []; for (const i of L) { let j = m.get(i); if (j === undefined) { m.set(i, (j = o.p.length / 3)); const v = k.v[i], s = glow ? 1 : ao ? 0.3 + 0.7 * Math.min(1, ao(i) / 0.8) ** 1.25 : 0.9; o.p.push(...v.p); o.n.push(...v.n); o.uv.push(v.uv[0] / 1024, 1 - v.uv[1] / 1024); for (let q = 0; q < 3; q++) o.c.push(Math.min(1, Math.max(0, v.c[q] * (v.m === SHUT ? S[q] : 1) * s * 0.5))); r.push(v.m === ROOF ? 255 : 0); } o.i.push(j); } const g = packGeometry(o); if (!glow) g.setAttribute('roofK', new BufferAttribute(new Uint8Array(r), 1, true)); return g; });
 }
@@ -36,7 +37,7 @@ export function dressTowns(parent, houses, ground, style) { parent.userData.stil
       t.set.push({ kind, d, F, homes, step: [0, 1, 2].map(() => { const a = mk(F[0], M.solid), b = mk(F[1], M.glow); a.receiveShadow = true; for (const o of [a, b]) { o.count = 0; o.boundingSphere = d.boundingSphere.clone(); } a.setColorAt(0, homes[0].c); return [a, b]; }) }); } }
   // every home for itself: the detailed one close by, a lighter copy of it down the street, the plain one from afar
   const half = {}, ready = (o, t) => { // makes the next part of a kind of house. False when there is nothing left to make
-    if (made[o.kind] && made[o.kind][1]) return false; const k = half[o.kind]; if (!made[o.kind] && !k) half[o.kind] = (TOWN_DESIGNS[o.kind] || DESIGNS[o.kind])(); else if (k && !k.lit) { k.normals(); k.lit = true; } else if (k) { delete half[o.kind]; made[o.kind] = [shapes(k, shadeOf(o.kind, k.v.length), t.s.shut), null]; } else { const g = made[o.kind][0]; made[o.kind][1] = [lighter(g[0], MELT), g[1]]; } return true; };
+    if (made[o.kind] && made[o.kind][1]) return false; const k = half[o.kind]; if (!made[o.kind] && !k) half[o.kind] = (TOWN_DESIGNS[o.kind] || DESIGNS[o.kind] || COTTAGES[o.kind])(); else if (k && !k.lit) { k.normals(); k.lit = true; } else if (k) { delete half[o.kind]; made[o.kind] = [shapes(k, shadeOf(o.kind, k.v.length), t.s.shut), null]; } else { const g = made[o.kind][0]; made[o.kind][1] = [lighter(g[0], MELT), g[1]]; } return true; };
   { const had = new Set(); for (const t of towns) for (const o of t.set) if (!had.has(o.kind)) { had.add(o.kind); for (let i = 0; i < 4; i++) ahead({ x: t.x, z: t.z, run: () => ready(o, t) }); } }
   onMove((x, z) => { let made1 = false; for (const t of towns) { const l = Math.hypot(t.x - x, t.z - z) - t.r, on = l < SEE; for (const o of t.set) { o.d.visible = l < CAST; if (!on) { for (const [a, b] of o.step) a.visible = b.visible = false; continue; }
     if (l < MAKE && !made1 && ready(o, t)) made1 = true;

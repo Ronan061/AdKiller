@@ -3,6 +3,8 @@
 import { farther } from './far.js';
 import { BufferAttribute, BufferGeometry, Bone, DoubleSide, Group, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, Skeleton, SkinnedMesh, Sphere, SRGBColorSpace, Texture, Vector3 } from 'three';
 import { DESIGNS } from './village-houses.js';
+import { COTTAGES } from './cottage.js';
+import { COTTAGE_SHADE } from './cottage-shade.js';
 import { lin, ROOF, SHUT } from './village-kit.js';
 import { faceOf } from './people.js';
 import { HOUSE_C, HOUSE_N, PEOPLE_C, PEOPLE_N, META, PACK, PACK_SIZE } from './village-assets.js';
@@ -11,11 +13,11 @@ import { HOUSE_C, HOUSE_N, PEOPLE_C, PEOPLE_N, META, PACK, PACK_SIZE } from './v
    roof and shutters are colours; size also scales the two circles you bump into */
 export const HOLLOWMERE = [
   { design: 'low', roof: 0x9c5a47, shut: 0x7d9468, size: 1.06, H: 1.2 },
-  { design: 'gable', roof: 0x5f7790, shut: 0x5d7d92, size: 1.0, H: 1.2 },
+  { design: 'dormer', roof: 0x8a6354, shut: 0x7a5a40, size: 1.0, H: 1.2 },
   { design: 'thatch', roof: 0xffffff, shut: 0x6f94a8, size: 1.08, H: 1.22 },
   { design: 'gable', roof: 0x8f4f3f, shut: 0x8a9a5a, size: 1.0, H: 1.2 },
   { design: 'inn', roof: 0x55708c, shut: 0x9c5a42, size: 1.12, H: 1.32 },
-  { design: 'low', roof: 0x7d5a48, shut: 0x5d7d92, size: 1.06, H: 1.2 },
+  { design: 'dormer', roof: 0x5f7790, shut: 0x5d7d92, size: 1.0, H: 1.2 },
   { design: 'thatch', roof: 0xffffff, shut: 0x9a6048, size: 1.04, H: 1.2 },
 ];
 
@@ -53,10 +55,10 @@ export function packGeometry(d) { // small number types, so a town costs little 
 /* ---------- houses ---------- */
 // spots: [x, z, turn] for each entry of HOLLOWMERE, ground(x, z) gives the height
 export function buildHollowmere(parent, spots, ground) {
-  const solid = { p: [], n: [], uv: [], c: [], i: [] }, glow = { p: [], n: [], uv: [], c: [], i: [] }, shade = { p: [], i: [] }, made = {}, bytes = pack();
+  const solid = { p: [], n: [], uv: [], c: [], i: [] }, glow = { p: [], n: [], uv: [], c: [], i: [] }, shade = { p: [], i: [] }, made = {};
   spots.forEach(([x, z, turn], h) => {
     const H = HOLLOWMERE[h], y = ground(x, z) - 0.2 * H.size, ca = Math.cos(turn) * H.size, sa = Math.sin(turn) * H.size, roof = lin(H.roof, H.roof === 0xffffff ? 1 : 1.75), shut = lin(H.shut, 1.5);
-    let k = made[H.design]; if (!k) { k = made[H.design] = DESIGNS[H.design](); k.normals(); const [at, n] = META.ao[H.design]; k.ao = n === k.v.length ? (i) => ((bytes[at + (i >> 1)] >> (i & 1 ? 4 : 0)) & 15) / 15 : () => 0.8; } // shading only fits the shapes it was made for
+    let k = made[H.design]; if (!k) { k = made[H.design] = (DESIGNS[H.design] || COTTAGES[H.design])(); k.normals(); k.ao = villageShade(H.design, k.v.length) || (() => 0.8); } // shading only fits the shapes it was made for
     const at = [new Map(), new Map()];
     for (const [L, out, m] of [[k.idx, solid, at[0]], [k.gidx, glow, at[1]]]) for (const i of L) {
       let j = m.get(i); if (j === undefined) {
@@ -65,7 +67,7 @@ export function buildHollowmere(parent, spots, ground) {
       } out.i.push(j);
     }
     // a plain block with a pitched top casts the shadow: far cheaper than every shingle
-    const S = { low: [3.0, 2.4, 2.62, 5.6, 3.35, 3.0], gable: [3.0, 2.5, 4.1, 6.9, 3.5, 3.1], inn: [3.0, 2.5, 4.1, 6.9, 3.5, 3.1], thatch: [3.0, 2.4, 2.6, 5.95, 3.5, 2.95] }[H.design], C = { low: [1.55, -0.75, 6.8], gable: [-3.26, -0.35, 7.8], inn: [-3.26, -0.35, 7.8], thatch: [-3.29, 0, 7.0] }[H.design];
+    const S = { low: [3.0, 2.4, 2.62, 5.6, 3.35, 3.0], gable: [3.0, 2.5, 4.1, 6.9, 3.5, 3.1], inn: [3.0, 2.5, 4.1, 6.9, 3.5, 3.1], thatch: [3.0, 2.4, 2.6, 5.95, 3.5, 2.95], dormer: [3.72, 2.58, 2.4, 6.1, 4.1, 3.2] }[H.design], C = { low: [1.55, -0.75, 6.8], gable: [-3.26, -0.35, 7.8], inn: [-3.26, -0.35, 7.8], thatch: [-3.29, 0, 7.0], dormer: [-4.05, 0, 7.0] }[H.design];
     const add = (P, F) => { const o = shade.p.length / 3; P.forEach(([a, b, c]) => shade.p.push(x + a * ca + c * sa, y + b * H.size, z - a * sa + c * ca)); F.forEach((f) => shade.i.push(...f.map((e) => e + o))); };
     const [wx, wz, wy, ry, rx, rz] = S, box = (x0, x1, z0, z1, y0, y1) => add([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], [[0, 5, 1], [0, 4, 5], [1, 6, 2], [1, 5, 6], [2, 7, 3], [2, 6, 7], [3, 4, 0], [3, 7, 4], [4, 6, 5], [4, 7, 6]]);
     box(-wx + 0.1, wx - 0.1, -wz + 0.1, wz - 0.1, -0.5, wy + 0.4); box(C[0] - 0.36, C[0] + 0.36, C[1] - 0.36, C[1] + 0.36, 1, C[2]);
@@ -78,7 +80,7 @@ export function buildHollowmere(parent, spots, ground) {
 }
 
 // shading baked for a Hollowmere design: corner number to 0..1
-export const villageShade = (name, n) => { const b = pack(), [at, m] = META.ao[name] || []; return m === n ? (i) => ((b[at + (i >> 1)] >> (i & 1 ? 4 : 0)) & 15) / 15 : null; };
+export const villageShade = (name, n) => { if (COTTAGE_SHADE[name]) { const [m, t] = COTTAGE_SHADE[name], s = m === n ? atob(t) : ''; return s ? (i) => ((s.charCodeAt(i >> 1) >> (i & 1 ? 4 : 0)) & 15) / 15 : null; } const b = pack(), [at, m] = META.ao[name] || []; return m === n ? (i) => ((b[at + (i >> 1)] >> (i & 1 ? 4 : 0)) & 15) / 15 : null; };
 
 /* ---------- townsfolk ---------- */
 // Same joints and names as humanoid() in models.js, so the game's own idle, walk and look-around moves drive them.

@@ -11,6 +11,7 @@ import { here, onFrame } from './nature.js';
 import { edgeOf, takeBack } from './nature.js';
 let landPieces = null; // Dec 30: makes the land a little every frame (pieces.js)
 import { MORE } from './more-houses.js';
+import { COTTAGE_BLOCKS } from './cottage.js';
 import { buildHollowmere, HOLLOWMERE } from './village.js';
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -793,7 +794,8 @@ export function buildWorld(scene) {
     for (const d of [-1.4 * sc, 1.4 * sc]) { colliders.push({ x: x + c * d, z: z - s * d, r: 2.3 * sc }); occl.push({ x: x + c * d, z: z - s * d, r: 2.4 * sc, y0: y - 1, y1: y + 5.5 * sc }); }
   }
   buildHollowmere(stat, houses.slice(0, HOLLOWMERE.length), hAt);
-  dressTowns(stat, houses.slice(HOLLOWMERE.length).filter(h => !inCity(h[0], h[1])).concat(MORE), hAt, (x, z) => { const [a, b] = U(x, z), r = region(a, b); return b > 204 ? 'desert' : r === 'swamp' || r === 'fen' ? 'marsh' : r === 'ridge' ? 'north' : 'vale'; });
+  const block = (x, z, ry, s, kind) => { const c = Math.cos(ry), n = Math.sin(ry); for (const [a, b, q] of COTTAGE_BLOCKS[kind] || []) colliders.push({ x: x + (c * a + n * b) * s, z: z + (c * b - n * a) * s, r: q * s }); }; HOLLOWMERE.forEach((h, i) => block(houses[i][0], houses[i][1], houses[i][2], h.size, h.design));
+  const dressed = dressTowns(stat, houses.slice(HOLLOWMERE.length).filter(h => !inCity(h[0], h[1])).concat(MORE), hAt, (x, z) => { const [a, b] = U(x, z), r = region(a, b); return b > 204 ? 'desert' : r === 'swamp' || r === 'fen' ? 'marsh' : r === 'ridge' ? 'north' : 'vale'; }); for (const q of dressed) for (const kind in q.by) for (const [x, z, ry, , s] of q.by[kind]) block(x, z, ry, s, kind);
   // well
   const wellG = merge([[tr(new THREE.CylinderGeometry(1.1, 1.2, 0.9, 10), 0, 0.45), 0x8a877c], [tr(new THREE.CylinderGeometry(0.85, 0.85, 0.92, 10), 0, 0.5), 0x223040], [tr(new THREE.BoxGeometry(0.15, 2.2, 0.15), -1, 1.1), 0x6b4a2b], [tr(new THREE.BoxGeometry(0.15, 2.2, 0.15), 1, 1.1), 0x6b4a2b], [tr(new THREE.ConeGeometry(1.7, 0.9, 4), 0, 2.5, 0, 0, Math.PI / 4), 0x8a3b2e]]);
   add(wellG, lambert(0xffffff, vc), 3, hD(3, 55), 55); cpush({ x: 3, z: 55, r: 1.3 });
