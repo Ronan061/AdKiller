@@ -1,4 +1,5 @@
 import { EVE, HR } from './hours.js';
+import { groundTex } from './nature.js';
 // The sky: a clear blue, heaped clouds that drift, thin cloud above them, the sun, and far land all the way round: green hills and peaks over the vale and the marsh, ice over the snow, flat-topped rock over the desert.
 // It is drawn from the direction you look in and never from where you stand, so it sits right from the valley floor and from Sunspan's walls. Two small pictures, painted by tools/sky; everything else is made here.
 import { BackSide, BufferAttribute, BufferGeometry, Color, LinearFilter, Mesh, NoColorSpace, RepeatWrapping, ClampToEdgeWrapping, ShaderMaterial, Texture, Vector3 } from 'three';
@@ -29,7 +30,10 @@ const FS = `uniform vec4 uHour; uniform vec3 uMoon; uniform vec3 uTone;
 float dice( vec3 p ) { p = fract( p * 0.1031 ); p += dot( p, p.zyx + 31.32 ); return fract( ( p.x + p.y ) * p.z ); }
 uniform sampler2D uClouds; uniform sampler2D uHills; uniform vec3 uSun; uniform vec3 fogColor; uniform vec4 uAir; uniform vec4 uLand; uniform float uFlash;
 varying vec3 vDir; varying vec2 vC; varying vec2 vAt; varying vec3 vSky; varying vec3 vShade; varying vec3 vGap; varying vec4 vHaze; varying float vGlow;
-vec4 land( float k ) { return texture2D( uHills, vec2( vAt.x, ( k + clamp( vAt.y, 0.012, 0.988 ) ) / 3.0 ) ); }
+uniform sampler2D uStone;
+// the painted far land is stretched to twice its size on a phone: the ground's own rock lies over it, breaks up the light and gives the snow a sharp edge
+vec4 land( float k ) { vec4 a = texture2D( uHills, vec2( vAt.x, ( k + clamp( vAt.y, 0.012, 0.988 ) ) / 3.0 ) ); float d = texture2D( uStone, vec2( vAt.x * 66.0, vAt.y * 2.1 ) ).b - 0.5, up = smoothstep( 0.2, 0.45, a.g );
+  return vec4( a.r * ( 1.0 + d * mix( 0.5, 1.1, up ) ), a.g, mix( a.b, smoothstep( 0.34, 0.66, a.b + d * 0.6 ), up ), a.a ); }
 void main() {
   if ( vAt.y > 1.2 ) { gl_FragColor = vec4( fogColor + uFlash, 1.0 ); return; }
   float grey = uAir.z; vec3 c = texture2D( uClouds, vC ).rgb; float thin = c.b * ( 0.5 - 0.35 * grey ), disc = 0.0;
@@ -53,7 +57,7 @@ void main() {
 // weather: what the sky is doing now (fog, dim, storm, from the game's own weather). land(z): how snowy and how sandy it is there. inside(x): places under ground or out of the world, with no land round them.
 // light: the day's colours, { above, below, sun }, which lean cooler over snow and warmer over sand
 export function makeSky({ sunDir, weather, land, outside, light }) {
-  const v = (value) => ({ value }), U = { fogColor: v(new Color()), fogNear: v(1), fogFar: v(2), color: v(new Color(1, 1, 1)), uSun: v(new Vector3().copy(sunDir).normalize()), uFlash: v(0), uHour: EVE.sky, uMoon: v(HR.moon), uTone: EVE.tone, uAir: v({ x: 0, y: 0, z: 0, w: 1.5 }), uLand: v({ x: 0, y: 0, z: 1, w: 1 }), uClouds: v(picture(CLOUDS)), uHills: v(picture(HILLS)) };
+  const v = (value) => ({ value }), U = { fogColor: v(new Color()), fogNear: v(1), fogFar: v(2), color: v(new Color(1, 1, 1)), uSun: v(new Vector3().copy(sunDir).normalize()), uFlash: v(0), uHour: EVE.sky, uMoon: v(HR.moon), uTone: EVE.tone, uAir: v({ x: 0, y: 0, z: 0, w: 1.5 }), uLand: v({ x: 0, y: 0, z: 1, w: 1 }), uClouds: v(picture(CLOUDS)), uHills: v(picture(HILLS)), uStone: v(groundTex) };
   const m = new ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: U, side: BackSide, fog: true, depthWrite: false, toneMapped: false }); m.color = U.color.value; // the game tints the sky through .material.color
   const sky = new Mesh(dome(), m), day = light && { above: light.above.clone(), below: light.below.clone(), sun: light.sun.clone() }, C = (h) => new Color(h), COLD = { above: C(0xc6dcff), below: C(0x7c8898), sun: C(0xf7f3f4) }, HOT = { above: C(0xdbe6f2), below: C(0x9a7a4c), sun: C(0xffdca6) }; let grey = 0, last = 0;
   sky.frustumCulled = false; sky.renderOrder = 900; // after all solid things, so only the sky you can see is worked out
