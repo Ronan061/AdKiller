@@ -4,6 +4,7 @@ import { BufferAttribute, BufferGeometry, CircleGeometry, Color, DataTexture, In
 import { CROWD } from './crowd-looks.js';
 import { THIN, THIN_PACK, THIN_SIZE } from './crowd-assets.js';
 import { cloth, person } from './people.js';
+import { pulled } from './models.js';
 import { unzip } from './village.js';
 const D = Math.PI / 180, F = 24, BONES = 12, sin = Math.sin, cos = Math.cos, CLIPS = ['stand', 'walk', 'talk', 'listen', 'browse', 'sit'], SECS = { stand: 4.4, walk: 1.06, talk: 5.2, listen: 4.8, browse: 6, sit: 5 };
 // one pose: which way every joint turns, k from 0 to 1 round the loop
@@ -75,7 +76,7 @@ export function crowd(plan, ground, wall = () => 0) {
   // makes a part of a body a call, so that nobody sees the game stop
   C.build = (scene, X, Z) => { if (C.ready) return; if (!sets) { sets = []; C.X = X; C.Z = Z; } if (built < looks.length) { const id2 = looks[built], b = bodyOf(id2, 1.2); if (!b) return; built++; const most = folk.filter((p) => p.look === id2).length; if (!b.mat) { const tex = new DataTexture(b.data, BONES * 3, F * CLIPS.length, 1023, 1015); tex.needsUpdate = true; b.mat = paint(tex); }
       const pair = b.lod.map((g0, l) => { const g = new BufferGeometry(); for (const k in g0.attributes) g.setAttribute(k, g0.attributes[k]); const nv = g0.attributes.position.count, dy = new Float32Array(nv), nn = g0.attributes.normal; for (let i = 0; i < nv; i++) dy[i] = nn.array[i * 4 + 3] > 60 ? 1 : 0; g.setAttribute('dyed', new BufferAttribute(dy, 1)); g.setIndex(g0.index); g.boundingSphere = g0.boundingSphere; const mv = new InstancedBufferAttribute(new Float32Array(most * 4), 4), dye = new InstancedBufferAttribute(new Float32Array(most * 3), 3); g.setAttribute('aMove', mv); g.setAttribute('aDye', dye); const m = new InstancedMesh(g, b.mat, most); m.count = 0; m.frustumCulled = false; m.name = 'crowd'; m.receiveShadow = true; scene.add(m); return { m, mv, dye, l }; }); sets.push({ id: id2, pair }); return; }
-    dark = new InstancedMesh(new CircleGeometry(0.42, 12).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.26, depthWrite: false }), folk.length); dark.count = 0; dark.frustumCulled = false; dark.renderOrder = 1; dark.name = 'crowd'; scene.add(dark); C.ready = true; };
+    dark = new InstancedMesh(new CircleGeometry(0.42, 12).rotateX(-Math.PI / 2), pulled(new MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.26, depthWrite: false })), folk.length); dark.count = 0; dark.frustumCulled = false; dark.renderOrder = 1; dark.name = 'crowd'; scene.add(dark); C.ready = true; };
   C.step = step; C.show = (on) => { if (sets) for (const s of sets) for (const q of s.pair) q.m.visible = on; if (dark) dark.visible = on; };
   // hero and camera in the world; share: how much of the crowd is out (less on a slow device)
   C.tick = (t, hero, cam, share = 1, sunk = 0, up = 1) => { if (!C.ready) return; const dt = Math.min(0.1, Math.max(0, t - last)); last = t; clock.value = t % 4096; const e = cam.matrixWorld.elements, fx = -e[8], fz = -e[10], cx = e[12] - C.X, cy = e[13], cz = e[14] - C.Z, hx = hero.x - C.X, hz = hero.z - C.Z; for (const s of sets) for (const q of s.pair) q.n = 0; let nd = 0, full = 0; C.tris = 0;

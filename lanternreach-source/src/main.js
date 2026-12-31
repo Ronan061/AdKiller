@@ -158,7 +158,7 @@ const saveSoon = () => { dirty = true; };
 // ---------------- renderer ----------------
 const canvas = $('gl');
 let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas, antialias: (window.devicePixelRatio || 1) < 2, powerPreference: 'high-performance' }); }
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: (window.devicePixelRatio || 1) < 2, stencil: true /* never used, but some browsers measure depth more finely with it */, powerPreference: 'high-performance' }); }
 catch (e) { $('loading').hidden = true; const er = $('err'); er.hidden = false; er.textContent = 'This device could not start 3D graphics. Try another browser, or turn off Low Power Mode.'; throw e; }
 const DPR = Math.min(window.devicePixelRatio || 1, 2);
 // Dec 31: a phone's screen can be finer than the 2x the game draws at. "Full sharpness" (off unless chosen, kept on this device only, not in the save) draws every point of it.
@@ -206,7 +206,7 @@ function applyWeatherAir() {
   hemi.intensity = HEMI_I * HR.fill * (1 - 0.35 * w.dim) + WX.flash * 2.5; sun.intensity = SUN_I * (1 - 0.65 * w.dim);
   if (u > 0) { scene.fog.near += (16 - scene.fog.near) * u; scene.fog.far += (92 - scene.fog.far) * u; scene.fog.color.lerp(CAVE_AIR, u); scene.background.copy(scene.fog.color); hemi.intensity += (1.45 - hemi.intensity) * u; sun.intensity += (0.55 - sun.intensity) * u; }
 }
-const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 200);
+const camera = new THREE.PerspectiveCamera(58, 1, 0.25, 200);
 const HEMI_I = 1.5, SUN_I = 3.0; // Dec 25: less flat fill and a stronger, warmer sun, so shapes and shadows read better
 const hemi = new THREE.HemisphereLight(0xdcecff, 0x55602f, HEMI_I); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffe8c4, SUN_I); sun.position.set(60, 90, 40); scene.add(sun); scene.add(sun.target);

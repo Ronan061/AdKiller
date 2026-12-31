@@ -49,7 +49,7 @@ export function* sunSteps() {
         for (const q of [-1, 1]) { B.lathe([q * 4.7, 0, 0], [[1.5, 0], [1.35, 0.6], [1.3, 9.2], [1.5, 9.5], [1.5, 9.9]], 8, 'ashlar'); B.dome([q * 4.7, 9.9, 0], 1.3, 1.6, 'scale', hex(TILE[dome], 1.5), 10); } }); };
     gate(S.ramp.end - 1.6, rampY(S.ramp.end - 1.6) - 0.2, 0); yield;
     // the landing beside the bridge
-    { const c = P(0, T, 8); B.with({ tint: FLOOR }, () => { const x0 = n ? 32.9 : -X0, z0 = n ? -S.ramp.top : S.main; B.panel([x0, T, z0 + 4], [1, 0, 0], [0, 0, -1], 7.1, 4, 'zel', { cut: 2 }); }); here(n ? 32.9 : -32.9, 0, s * 8, n ? -90 : 90, () => { B.with({ tint: WALL }, () => B.panel([-2.1, 2.6, 0], [1, 0, 0], [0, 1, 0], 4.2, T - 1.55, 'ashlar', { cut: 4 })); B.panel([2.1, T + 1.05, -0.4], [-1, 0, 0], [0, 1, 0], 4.2, 0.01, 'smooth'); }); B.rail([n ? 32.9 : -32.9, T, s * 6], [n ? 32.9 : -32.9, T, s * 10]); } yield; }
+    { const c = P(0, T, 8); B.with({ tint: FLOOR }, () => { const x0 = n ? 32.9 : -X0, z0 = n ? -S.ramp.top : S.main; B.panel([x0, T, z0 + (n ? 3.7 : 4)], [1, 0, 0], [0, 0, -1], 7.1, 3.7, 'zel', { cut: 2 }) /* stops where the stone edge of the bridge begins: both lay at one height and flickered */; }); here(n ? 32.9 : -32.9, 0, s * 8, n ? -90 : 90, () => { B.with({ tint: WALL }, () => B.panel([-2.1, 2.6, 0], [1, 0, 0], [0, 1, 0], 4.2, T - 1.55, 'ashlar', { cut: 4 })); B.panel([2.1, T + 1.05, -0.4], [-1, 0, 0], [0, 1, 0], 4.2, 0.01, 'smooth'); }); B.rail([n ? 32.9 : -32.9, T, s * 6], [n ? 32.9 : -32.9, T, s * 10]); } yield; }
 
   /* ---------- the bridges ---------- */
   B.part = 6; const [px, pw] = S.piers;
