@@ -455,6 +455,13 @@ export function dressNature(I, { hAt, groundColor, collide, bare, region, sunDir
   carpet = grassCarpet(grass, lawn, { hAt, groundColor, collide, bare });
 }
 
+// leaves for Sunspan's orange trees, round the plain green shapes its own file draws (they stay as the dark heart, so the light worked out ahead still fits). spots: [x, y of the ground, z, height, turn]
+export function citrus(spots) {
+  const S = new Shape(61), H = 3.2, C = [[0, H - 0.15, 0, 1.42], ...[0, 1, 2, 3].map((i) => [Math.cos(i * 1.57) * 0.5, H - 0.62, Math.sin(i * 1.57) * 0.5, 1.36 + i * 0.01])]; crown(S, C, [0, H - 0.7, 0], { pics: ['oakA', 'oakB'], per: 26, size: 0.7, dark: 0.5, sway: 0.12, lift: 0.3 });
+  for (let i = 0; i < 13; i++) { const a = i * 2.4, y = 0.75 - (1.45 * (i + 0.5)) / 13, r = 1.5 * Math.sqrt(1 - (y * 0.62) ** 2); ball(S, [Math.cos(a) * r, H - 0.55 + y, Math.sin(a) * r], 0.1, [1.25, 0.42, 0.045], 7, 5); }
+  const g = Object.assign(S.geo(), { name: 'citrus' }), m = new InstancedMesh(g, banded(plantMaterial(2.1), [0, 0, 150, 170], { see: 3 }), spots.length), M = new Matrix4(), c = new Color(); spots.forEach(([x, y, z, h, a], i) => { m.setMatrixAt(i, M.makeRotationY(a).setPosition(x, y + h - H, z)); m.setColorAt(i, c.setHex([0x3f7030, 0x4a7a36, 0x3a692f][i % 3])); }); m.computeBoundingSphere(); m.name = 'citrus'; return m;
+}
+
 /* ---------- woods with wandering edges ----------
    The round woods are planted as before, so everything planted after them lands where it always did; what falls outside the wood's own wandering edge is taken back at once */
 const EDGE = { wood: [36, 6.2, 0.74, 1, 1.78], fen: [42, 7, 2.6, 0.4, 3.3], thorns: [23.6, 2, 0.5, 5.2, 1.9] };

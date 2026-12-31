@@ -1,5 +1,6 @@
 // Sunspan in the game: where you can walk above and below, what the camera sees, the view from the top, and who lives there.
 // The pictures come from lanternreach-sunspan.js, fetched as you come near. Until they are there, a plain shape of the same size stands in.
+import { citrus } from './nature.js';
 import { BoxGeometry, Color, Group, Mesh, MeshLambertMaterial } from 'three';
 import { above, floor, foot, level, press, rampX, rampY, reach, setGround, SUN as S, walk } from './sun-plan.js';
 import { crowd } from './crowd.js';
@@ -31,7 +32,7 @@ function streetPlan() {
 const high = new Set(PEOPLE.filter((p) => !p.low).map((p) => p.id));
 export const SUNSPAN = { x: 58, z: 210, shrine: [-45.2, -10], area: 104 };
 export function sunspan() {
-  let over = false, street = null, was = [1e9, 0], X = 0, Z = 0, on = false, up = false, art = null, steps = null, asked = false, plain = null, k = 0, wide = 0; const scene = {}, c = new Color(), P = (x, z) => [x - X, z - Z];
+  let over = false, street = null, was = [1e9, 0], X = 0, Z = 0, on = false, up = false, art = null, steps = null, asked = false, plain = null, k = 0, wide = 0; let trees = null; const scene = {}, c = new Color(), P = (x, z) => [x - X, z - Z];
   const zone = (x, z, r = 0) => Math.abs(x) < S.X1 + 2 + r && Math.abs(z) < S.ramp.end + 3 + r;
   const city = {
     get on() { return on; }, set on(v) { on = v; }, get x() { return X; }, get z() { return Z; }, get up() { return up; }, get ready() { return !!art; },
@@ -61,13 +62,13 @@ export function sunspan() {
     ask(url) { if (asked) return; asked = true; if (!window.__LRS) { const s = document.createElement('script'); s.src = url; s.async = true; s.onerror = () => { s.remove(); setTimeout(() => { asked = false; }, 8000); }; document.head.append(s); } },
     build(ms) {
       if (art || !on || !window.__LRS) return; steps = steps || window.__LRS.make({ picture, houses: houseMaterials().solid.map, time: scene.time, unzip }); const end = performance.now() + ms; let r; do r = steps.next(); while (!r.done && performance.now() < end); if (!r.done) return;
-      art = r.value; steps = null; art.position.set(X, 0, Z); for (const m of art.children) { m.updateMatrixWorld(true); m.visible = false; } scene.scene.add(art); if (scene.warm) scene.warm(art);
+      art = r.value; steps = null; art.position.set(X, 0, Z); for (const m of art.children) { m.updateMatrixWorld(true); m.visible = false; } scene.scene.add(art); trees = citrus(S.trees.map(([x, z], i) => [X + x, S.T, Z + z, 3.2 + (i % 3) * 0.35, i * 1.9])); trees.visible = false; scene.scene.add(trees); if (scene.warm) scene.warm(art);
     },
     // hero, camera, and the lights and air that the open land has just set
     tick(hero, cam3, env, url, coming) { // coming: on the cart to Sunspan, or at home there, so it should be ready before you are
       if (!on) return; const cam = cam3.position, [hx, hz] = P(hero.x, hero.z), far = hero.x > 1500, d = Math.hypot(hx, hz), cd = Math.hypot(cam.x - X, cam.z - Z); const jumped = Math.hypot(hx - was[0], hz - was[1]) > 6; was = far ? [1e9, 0] : [hx, hz]; if (!far) { const l = level(hx, hz); if (l !== null) up = l; else if (jumped || !zone(hx, hz)) up = false; } // under a bridge after a jump means down on the road
       const soon = coming || (!far && d < 700); if (soon) city.ask(url); if (!art && soon) city.build(d < 230 && !far ? 40 : coming ? 8 : 3);
-      const show = !far && cd < 420; if (art && !art.paint.map.image) plain.visible = show; else if (art) { if (plain.parent) scene.scene.remove(plain); const cx = cam.x - X, cz = cam.z - Z, streets = (over = up || cam.y > S.T - 1), deep = cam.y < S.T - 8 && Math.abs(cx) < 34 && Math.abs(cz) < 40; for (const [i, m] of art.children.entries()) { m.visible = show && (i < 6 ? !deep : i < 9 || streets); if (m.children.length) { const c = m.geometry.boundingSphere; m.children[0].visible = Math.hypot(c.center.x - cx, c.center.y - cam.y, c.center.z - cz) - c.radius < 62; } } /* from between the cliffs the city over your head is out of sight */ if (show && env) { const e = (env.hemi.intensity / 1.5) * 0.4 + (env.sun.intensity / 3) * 0.6; art.paint.color.setScalar(Math.min(1.05, e)); } } else plain.visible = show;
+      const show = !far && cd < 420; if (art && !art.paint.map.image) plain.visible = show; else if (art) { if (plain.parent) scene.scene.remove(plain); const cx = cam.x - X, cz = cam.z - Z, streets = (over = up || cam.y > S.T - 1), deep = cam.y < S.T - 8 && Math.abs(cx) < 34 && Math.abs(cz) < 40; trees.visible = show && streets; for (const [i, m] of art.children.entries()) { m.visible = show && (i < 6 ? !deep : i < 9 || streets); if (m.children.length) { const c = m.geometry.boundingSphere; m.children[0].visible = Math.hypot(c.center.x - cx, c.center.y - cam.y, c.center.z - cz) - c.radius < 62; } } /* from between the cliffs the city over your head is out of sight */ if (show && env) { const e = (env.hemi.intensity / 1.5) * 0.4 + (env.sun.intensity / 3) * 0.6; art.paint.color.setScalar(Math.min(1.05, e)); } } else plain.visible = show;
       const top = !far && up && zone(hx, hz) ? 1 : 0, dt = env ? env.dt || 0.016 : 0; k += (top - k) * (1 - Math.exp(-dt * 1.6)); if (Math.abs(top - k) < 0.002) k = top; const edge = top && (Math.abs(hx) < 50 || hz > 26) ? 1 : 0; wide += (edge - wide) * (1 - Math.exp(-dt * 1.2)); if (Math.abs(edge - wide) < 0.002) wide = edge; if (env && k > 0) { const { fog, sun } = env; if (k > 0.5) sun.castShadow = false; /* the light of the city was worked out ahead */ fog.near += (110 - fog.near) * k; fog.far += (420 - fog.far) * k; }
       const reachFar = 200 + Math.round(k * 26) * 10; if (cam3 && cam3.far !== reachFar) { cam3.far = reachFar; cam3.updateProjectionMatrix(); }
     },
