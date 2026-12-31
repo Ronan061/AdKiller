@@ -11,14 +11,14 @@ export function cityPaint(map, map2, lit, time, trims = null, eve = null) { // e
     sh.fragmentShader = `uniform sampler2D map2; varying vec3 vC; varying vec2 vT; flat varying vec4 vR; flat varying vec3 vS;\n` + sh.fragmentShader.replace('#include <map_pars_fragment>', `#include <map_pars_fragment>
       vec3 cityDot( vec2 q, float l ) { vec2 f = fract( q ), u = vec2( vR.x + vR.z * f.x, 1.0 - vR.y - vR.w * ( 1.0 - f.y ) ); if ( vS.z < 0.5 ) return textureLod( map, u, l ).rgb; return textureLod( map2, u, l ).rgb; }`).replace('#include <map_fragment>', `{
       vec2 q = vT * vS.xy, dx = dFdx( q ), dy = dFdy( q ); float a = length( dx * vR.zw ), b = length( dy * vR.zw ), big = max( a, b ), wee = min( a, b ); vec3 t;
-      if ( wee < big * 0.62 ) { vec2 w = ( a > b ? dx : dy ) * 0.25; float l = log2( clamp( max( wee, big * 0.42 ), 0.001, 0.012 ) * 1024.0 ); t = ( cityDot( q - w, l ) + cityDot( q + w, l ) ) * 0.5; } // seen from the side: two reads keep it sharp
-      else t = cityDot( q, log2( clamp( big * 0.85, 0.001, 0.012 ) * 1024.0 ) );
+      if ( wee < big * 0.62 ) { vec2 w = ( a > b ? dx : dy ) * 0.25; float l = log2( clamp( max( wee, big * 0.48 ), 0.001, 0.012 ) * 1024.0 ); t = ( cityDot( q - w, l ) + cityDot( q + w, l ) ) * 0.5; } // seen from the side: two reads keep it sharp
+      else t = cityDot( q, log2( clamp( big * 0.97, 0.001, 0.012 ) * 1024.0 ) );
       ${eve ? `vec3 li = uTone; if ( uEve > 0.0 ) { for ( int i = 0; i < 8; i ++ ) if ( uNear[ i ].w > 0.0 ) { float d = distance( uNear[ i ].xyz, vCw ); li += vec3( 1.0, 0.62, 0.30 ) * uNear[ i ].w * 3.6 / ( 1.0 + d * d * 0.11 ) * ( 1.0 - smoothstep( 12.0, 18.0, d ) ); } } diffuseColor.rgb *= t * vC * mix( li, vec3( 0.8 + 0.5 * uEve ), vOwn );` : 'diffuseColor.rgb *= t * vC;'} }`);
     if (eve) { sh.uniforms.uTone = eve.tone; sh.uniforms.uEve = eve.lamp; sh.uniforms.uNear = eve.near; sh.fragmentShader = 'uniform vec3 uTone; uniform float uEve; uniform vec4 uNear[ 8 ]; varying float vOwn; varying vec3 vCw;\n' + sh.fragmentShader; }
     if (trims) { sh.vertexShader = 'varying vec3 vOff;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vOff = mvPosition.xyz;');
       sh.fragmentShader = 'varying vec3 vOff;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n { float o = ( length( vOff ) - ${trims[0].toFixed(1)} ) / ${(trims[1] - trims[0]).toFixed(1)}; if ( o > 0.0 && fract( 52.9829189 * fract( dot( floor( gl_FragCoord.xy ), vec2( 0.06711056, 0.00583715 ) ) ) ) < o ) discard; }`); }
   if (lit) sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', 'gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, 0.74 * smoothstep( fogNear, fogFar, vFogDepth ) );');
-  }; m.customProgramCacheKey = () => 'cityb' + (lit ? 1 : 0) + R.length + (trims ? 't' + trims : '') + (eve ? 'e' : ''); return m;
+  }; m.customProgramCacheKey = () => 'cityc' + (lit ? 1 : 0) + R.length + (trims ? 't' + trims : '') + (eve ? 'e' : ''); return m;
 }
 // parts to meshes; light: three sqrt-coded bytes a point, in the order the parts were made (see city/bake.mjs)
 export function* citySteps(parts, light, paint, outside, gain = 1, last = parts.length - 1, trims = null) { // the last part is the hill outside, in daylight (-1: there is none). trims: {upto, size, paint}: pieces smaller than size hang on a mesh of their own, so they can be left out far away
