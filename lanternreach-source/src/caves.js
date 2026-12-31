@@ -1,3 +1,4 @@
+import { CLEAR, GATE_BLOCKS } from './gates.js';
 import { STORY_CAVE, STORY_PAL, STORY_MOUTH } from './story.js'; /* story */
 // Dec 22: the heart of Rustbottom Quarry. Six towering rock spires stand on the quarry floor, and two tunnel mouths lead
 // down into the rat kobolds' caves: the Gnawtooth Warren and the Gilded Burrow, where the Rat King keeps his court.
@@ -297,6 +298,7 @@ MOUTHS.push(...MOUTHS_LATE);
 // down; at the foot you carry on into the cave itself with nothing to wait for.
 export const TUBES = [];
 // Dec 23: the strip each tunnel runs under, known before the tunnels are built, so loose rocks are kept out of it
+export const beforeDoor = (x, z) => MOUTHS.some(m => { const s = m.z - z; return s > 7 && s < 27 && Math.abs(x - m.x) < 5 + s * 0.28; });
 export const inTubeCorridor = (x, z) => MOUTHS.some(m => { const s = z - m.z; return s > -8 && s < (m.snow ? 90 : 48) && Math.abs(x - m.x) < TUBE_HW + 9; });
 // for the ground's shader: each tunnel's mouth x, mouth z, floor at the mouth, depth / length, half width, roof height
 export const TUBE_N = 12; // Dec 24: room for every tunnel (the ground's shader cuts a hole for each)
@@ -355,9 +357,11 @@ function makeTube(m, hAt, colliders, parts, R) {
   // walls you cannot walk through, and a ridge of boulders over the tunnel so nobody walks on top of it
   for (let s = -0.6; s <= tb.Ls + 2.4; s += 1.4) for (const side of [-1, 1]) { const [x, z] = at(s, side * (TUBE_HW + 1.1)); colliders.push({ x, z, r: 1.15 }); }
   for (let l = -TUBE_HW - 1; l <= TUBE_HW + 1.01; l += 1.4) { const [x, z] = at(tb.Ls + 2.8, l); colliders.push({ x, z, r: 1.15 }); }
-  const PB = palOf(c).boulder;
+  for (const [l, o, r] of GATE_BLOCKS[m.cave] || []) for (const side of [-1, 1]) { const [x, z] = at(-o, side * l); colliders.push({ x, z, r }); } // what stands beside the great entrances
+  const PB = palOf(c).boulder, open = CLEAR.has(m.cave) ? parts.length : -1;
   if (!m.noRidge) for (let s = 0; s < tb.Ls + 4; s += 3.2) for (const side of [-1, 1]) { const l = side * (TUBE_HW + 2.6 + R() * 2.5), [x, z] = at(s + R() * 1.5, l), r = Math.min(Math.abs(l) - TUBE_HW - 0.4, 1.8 + R() * 1.6 + (s < 8 ? 1.5 : 0)); parts.push([tr(new THREE.DodecahedronGeometry(r, 0), x, hAt(x, z) + r * 0.45, z, R(), R() * 6, R(), 1, 0.8, 1), (PB || (m.snow ? [0x9aa6b0, 0xb8c2ca, 0x8a96a0] : [0x8a5a40, 0x9a6a48, 0x7e6a5c]))[Math.floor(R() * 3)]]); }
   if (!m.noRidge) for (let s = 2; s < tb.Ls + 4; s += 3.5) { const [x, z] = at(s, (R() - 0.5) * 4), r = s < 9 ? 3.2 + R() : 1.6 + R() * 1.4; parts.push([tr(new THREE.DodecahedronGeometry(r, 0), x, Math.max(hAt(x, z), tubeFloorS(tb, s) + TUBE_H) + r * 0.75, z, R(), R() * 6, R(), 1.2, 0.7, 1), (PB || (m.snow ? [0x9aa6b0, 0xe8eef2] : [0x8a5a40, 0x7e6a5c]))[Math.floor(R() * 2)]]); }
+  if (open >= 0) for (let i = parts.length - 1; i >= open; i--) { const q = parts[i][0]; q.computeBoundingBox(); if (q.boundingBox.max.y > fs + 6 || Math.abs((q.boundingBox.min.z + q.boundingBox.max.z) / 2 - m.z) < 26) parts.splice(i, 1); }
   return tb;
 }
 // the tunnel's inside: floor, walls and an arched roof following the slope, darker the deeper it goes, with two torches

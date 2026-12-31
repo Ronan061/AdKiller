@@ -17,7 +17,7 @@ import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { LANTERNS as LANTERNS_W, BEACON as BEACON_W, SHRINE as SHRINE_W, SHRINES as SHRINES_W } from './data.js';
 import { W, U, S, sAt, K, Z0, ZA } from './warp.js';
-import { CAVE_X0, caveFloor, caveCollide, caveInside, inTubeArea, inTubeCorridor, TUBE_UNI } from './caves.js';
+import { CAVE_X0, caveFloor, caveCollide, caveInside, inTubeArea, inTubeCorridor, beforeDoor, TUBE_UNI } from './caves.js';
 
 export const EXT = 1310; // x reach of the land (the stretched snow and south are wide)
 // Dec 24: the Sunscar Desert, a zone of its own south of the vale's mountains, reached through the Sunward Pass (all in design units)
@@ -972,6 +972,10 @@ export function buildWorld(scene) {
   dressProps(stat, { well: wellG, shrine: shrineG, forge: forgeG, logs: logsG, tower: towerG, brazier: brazG, scarecrow: scareG, sign: signG, fire: fireG, fire2: fire2G, cart: W(FROST.cart[0], FROST.cart[1]), spring: [W(P.kettle.x - 5, P.kettle.z - 6), W(P.kettle.x + 6, P.kettle.z + 5)], pyramid: W(P.temple.x, P.temple.z) },
     { posts, glows, stakes, fpost, rail, crates }, tents.map(([x, z, ry, c]) => [...W(x, z), ry, c]), addLod);
   FARM.dress({ crops, fpost, rail, cells, scene: stat });
+  { // Dec 30: nothing tall stands right before a dungeon's door. They are shrunk away, not left out, so every other plant keeps its place
+    const gone = new Set(); for (const inst of [birches, birchTrunks, oaks, oakTrunks, pines, pineTrunks, caps, stems, deads, cacti, barrels, palms, palmTrunks]) for (const it of inst.list) if (beforeDoor(it[0], it[2])) { it[4] = it[5] = 1e-3; gone.add(it[0].toFixed(2) + ',' + it[2].toFixed(2)); }
+    const kept = q => !gone.has(q.x.toFixed(2) + ',' + q.z.toFixed(2)); for (const L of [colliders, occl]) for (let i = L.length - 1; i >= 0; i--) if (!kept(L[i])) L.splice(i, 1);
+  }
   for (const inst of [birches, birchTrunks, oaks, oakTrunks, pines, pineTrunks, caps, stems, rocks, bushes, deads, reeds, thorns, flowers, crops, posts, glows, fpost, rail, tufts, crates, stakes, crystals, cacti, barrels, palms, palmTrunks]) inst.build();
 
   // what the maps draw
