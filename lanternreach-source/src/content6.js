@@ -38,10 +38,10 @@ export const MOBS6 = {
   bloodbat: { name: 'Crimson Bat', lv: [22, 23], hp: 0.85, dmg: 1, atk: 1.9, move: 4.6, aggro: 9, range: 2.2, r: 0.8, top: 2.6, fly: true, pack: true, bleed: true, junk: [['Leathery Wing', 2], ['Bat Fang', 2]] },
   gargoyle: { name: 'Crypt Gargoyle', lv: [23, 24], hp: 1.35, dmg: 1.05, atk: 2.4, move: 3.4, aggro: 7, range: 2.4, r: 1.0, top: 2.4, frenzy: true, junk: [['Gargoyle Chip', 2], ['Obsidian Eye', 4]] },
   casimir: { name: 'Lord Casimir Vael', lv: [24, 24], hp: 2.2, dmg: 1.0, atk: 2.4, move: 4.2, aggro: 10, range: 2.8, r: 0.7, top: 2.8, elite: true, bleed: true, respawn: 45, scale: 1.35,
-    look: PALE({ cape: 0x5a0a1a, plate: 0x3a3440, sword: true, bladeC: 0xff8a9a }), junk: [['Casimir\u2019s Signet', 16]] },
+    look: PALE({ garb: 'casimir', cape: 0x5a0a1a, plate: 0x3a3440, sword: true, bladeC: 0xff8a9a }), junk: [['Casimir\u2019s Signet', 16]] },
   velmira: { name: 'Countess Velmira, the Frostbitten', lv: [24, 24], hp: 4.6, dmg: 0.95, atk: 2.2, move: 4.2, aggro: 12, range: 4.0, r: 0.9, top: 3.4, elite: true, boss: true, respawn: 60, summon: 'bloodbat', summonLv: 22, scale: 1.55,
     slamMsg: 'The Countess spreads her frozen cloak. Get out of the red ring!', callMsg: 'The Countess calls her bats from the dark!',
-    look: PALE({ robe: true, tunic: 0x6a0a1a, cape: 0xa8c8e0, skin: 0xeef0f8, hair: 0xf4f8ff, staff: true, hat: 'pointy', hatc: 0xbfe0f4 }), junk: [] },
+    look: PALE({ garb: 'velmira', robe: true, tunic: 0x6a0a1a, cape: 0xa8c8e0, skin: 0xeef0f8, hair: 0xf4f8ff, staff: true }), junk: [] },
 };
 
 // the rooms (see caves.js); [x, z, r] in world steps

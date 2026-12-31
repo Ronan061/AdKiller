@@ -51,7 +51,7 @@ export const MOBS5 = {
   ashjackal: { name: 'Ashen Jackal', lv: [34, 35], hp: 1, dmg: 1.05, atk: 1.9, move: 5.4, aggro: 10, range: 2.0, r: 0.85, top: 1.8, pack: true, bleed: true, junk: [['Ashen Fang', 3], ['Cinder Pelt', 3]] },
   marrow: { name: 'Marrow Crawler', lv: [34, 35], hp: 1.05, dmg: 1, atk: 2.0, move: 4.6, aggro: 8, range: 2.0, r: 0.9, top: 1.5, snare: true, junk: [['Bone Chitin', 2], ['Marrow Silk', 3]] },
   marrowlord: { name: 'The Marrowlord', lv: [35, 35], hp: 2.4, dmg: 0.94, atk: 2.3, move: 3.8, aggro: 10, range: 3.0, r: 0.9, top: 3.0, elite: true, spit: true, respawn: 45, scale: 1.45,
-    look: { big: true, tunic: 0xcabea0, legs: 0x9a8e74, skin: 0xe8e0cc, hair: 0xd8d0bc, beard: true, plate: 0xd8ccb0, cape: 0x5a3a2a, helm: true, sword: true, bladeC: 0xf0e8d0 }, junk: [['Marrowlord\'s Crown', 22]] },
+    look: { garb: 'marrowlord', big: true, tunic: 0xcabea0, legs: 0x9a8e74, skin: 0xe8e0cc, hair: 0xd8d0bc, beard: true, plate: 0xd8ccb0, cape: 0x5a3a2a, sword: true, bladeC: 0xf0e8d0 }, junk: [['Marrowlord\'s Crown', 22]] },
   // Scorpion Canyon and Redcliff, 35 to 37
   scorpion: { name: 'Redcliff Scorpion', lv: [35, 36], hp: 1.3, dmg: 1.05, atk: 2.3, move: 4.2, aggro: 8, range: 2.4, r: 1.1, top: 1.6, bleed: true, junk: [['Scorpion Stinger', 4], ['Red Carapace Plate', 3]] },
   cliffkite: { name: 'Cliffscream Kite', lv: [35, 36], hp: 0.9, dmg: 1, atk: 2.0, move: 4.4, aggro: 9, range: 2.4, r: 0.9, top: 3.0, spit: true, fly: true, junk: [['Scarlet Pinion', 3], ['Kite Talon', 3]] },
@@ -63,7 +63,7 @@ export const MOBS5 = {
   tguard: { name: 'Temple Warden', lv: [38, 39], hp: 1.15, dmg: 1.05, atk: 2.2, move: 3.6, aggro: 8, range: 2.2, r: 0.6, top: 2.2, frenzy: true, look: WARDEN, junk: [['Gilded Helm Crest', 3], ['Warden Seal', 4]] },
   sleeper: { name: 'Dustwrapped Sleeper', lv: [38, 39], hp: 1.2, dmg: 1.05, atk: 2.3, move: 3.2, aggro: 7, range: 2.2, r: 0.6, top: 2.2, snare: true, look: SLEEPER, junk: [['Linen Strip', 2], ['Scarab Amulet', 4]] },
   solenne: { name: 'High Priest Solenne', lv: [39, 39], hp: 2.5, dmg: 0.94, atk: 2.2, move: 3.8, aggro: 10, range: 3.2, r: 0.9, top: 3.0, elite: true, spit: true, snare: true, respawn: 45, scale: 1.4,
-    look: { big: true, tunic: 0xe8b838, legs: 0x7a4a1a, skin: 0xc8906a, hair: 0xf0e0c0, robe: true, cape: 0xb8602a, hat: 'hood', hatc: 0xffd860, staff: true }, junk: [['Sunburst Mitre', 22]] },
+    look: { garb: 'solenne', big: true, tunic: 0xe8b838, legs: 0x7a4a1a, skin: 0xc8906a, hair: 0xf0e0c0, robe: true, cape: 0xb8602a, staff: true }, junk: [['Sunburst Mitre', 22]] },
   // the Glass Crater, 39 to 40
   glassling: { name: 'Glassborn Shardling', lv: [39, 40], hp: 1.2, dmg: 1.05, atk: 2.2, move: 3.8, aggro: 8, range: 2.4, r: 0.7, top: 1.8, spit: true, junk: [['Glassy Splinter', 2], ['Molten Bead', 4]] },
   sunwisp: { name: 'Sunflare Wisp', lv: [39, 40], hp: 0.9, dmg: 1.05, atk: 2.0, move: 4.2, aggro: 9, range: 2.4, r: 0.8, top: 2.6, spit: true, fly: true, snare: true, junk: [['Flare Ember', 3], ['Bottled Heat', 4]] },

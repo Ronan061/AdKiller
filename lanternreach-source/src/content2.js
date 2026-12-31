@@ -37,7 +37,7 @@ export const MOBS2 = {
     junk: [['Cheap Dice', 2], ['Copper Earring', 3], ['Crumpled Wanted Poster', 1]] },
   knox: { name: 'Knox Varrow, Bandit Boss', lv: [12, 12], hp: 4.4, dmg: 0.9, atk: 2.2, move: 4.0, aggro: 8, range: 4.0, r: 0.9, top: 2.8, elite: true, boss: true, respawn: 60, summon: 'bandit', summonLv: 10,
     slamMsg: 'Knox winds up his great hammer. Get out of the red ring!', callMsg: 'Knox whistles for his crew!',
-    look: { big: true, tunic: 0x4a2a2a, legs: 0x2a1a14, skin: 0xc98e66, hair: 0x5a2a14, beard: true, plate: 0x7a6a5a, cape: 0x6a2020, sword: true, bladeC: 0x8a8a90, helm: true }, scale: 1.35,
+    look: { garb: 'knox', big: true, tunic: 0x4a2a2a, legs: 0x2a1a14, skin: 0xc98e66, hair: 0x5a2a14, beard: true, plate: 0x7a6a5a, cape: 0x6a2020, sword: true, bladeC: 0x8a8a90, helm: true }, scale: 1.35,
     junk: [] },
   toad: { name: 'Fenbelly Toad', lv: [12, 13], hp: 1.15, dmg: 1, atk: 2.3, move: 3.4, aggro: 7, range: 2.2, r: 1.0, top: 1.4, spit: true, swim: true,
     junk: [['Toad Wart', 2], ['Slimy Pebble', 1]] },
