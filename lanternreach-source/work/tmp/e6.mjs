@@ -1,0 +1,5 @@
+import fs from 'fs'; let s = fs.readFileSync('work/dunpics.mjs', 'utf8'); const a = s.indexOf('const C = await'), b = s.indexOf("console.log('errors'");
+s = s.slice(0, a) + `const C = await p.evaluate(() => (lanternreach.CAVES || lanternreach.dbg.CAVES || lanternreach.caves).map(c => ({ id: c.id, circ: c.circ.map(o => [o.x, o.z, o.r]) })));
+const S = +(process.env.SPOTS || 2); for (const c of C.filter((c, i) => ONLY.length ? ONLY.includes(c.id) : i % n == a)) { const big = c.circ.map((o, i) => [i, ...o]).filter(o => o[3] > 9 && o[0]), last = big.reduce((q, o) => (o[3] > q[3] ? o : q)), pick = [big[0], last, big[1], big[3]].slice(0, S);
+  for (const [k, [i, x, z, r]] of pick.entries()) { await p.evaluate((x, z, r) => { const D = lanternreach.dbg; D.tp(x, z - r * .45); D.yaw(Math.PI); D.pitch(.12); D.dist(7); }, x, z, r); await sleep(k ? 1600 : 2600); await p.screenshot({ path: \`shots/dun/\${tag}-\${c.id}-\${k}.jpg\`, type: 'jpeg', quality: 88 }); } }
+` + s.slice(b); fs.writeFileSync('work/dunpics.mjs', s);

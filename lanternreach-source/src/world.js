@@ -367,7 +367,7 @@ export function cullScenery(x, z) {
 onFrame(dt => { if (!cells.length || cullX > 1e8) return; const h = here(), by = Math.hypot(h.x - cullX, h.y - cullZ) < 30; cullCells(by ? h.x : cullX, by ? h.y : cullZ, Math.ceil(cells.length * Math.min(1, dt * 5))); }); // in a tunnel the middle is not where you stand
 function cullCells(x, z, n) {
   for (; n > 0; n--) {
-    const c = cells[cellTurn++ % cells.length], v = Math.hypot(c.x - x, c.z - z) - c.r < c.far * farK;
+    const c = cells[cellTurn++ % cells.length], v = Math.sqrt((c.x - x) * (c.x - x) + (c.z - z) * (c.z - z)) - c.r < c.far * farK;
     if (c.m.visible !== v) { c.m.visible = v; if (!c.p) c.p = c.m.parent; if (v) { if (!c.m.parent && c.p) { c.p.add(c.m); if (shown) shown(c.m); } } else if (c.m.parent) c.m.parent.remove(c.m); }
   }
 }

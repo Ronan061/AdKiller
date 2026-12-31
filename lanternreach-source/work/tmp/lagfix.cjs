@@ -1,0 +1,12 @@
+const fs = require('fs'); let s = fs.readFileSync('src/main.js', 'utf8'); const crlf = s.includes('\r\n'); if (crlf) s = s.replace(/\r\n/g, '\n');
+const rep = (a, b) => { const n = s.split(a).length - 1; if (n !== 1) throw new Error(n + ' x ' + a.slice(0, 70)); s = s.replace(a, () => b); };
+rep("const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);", "const d2 = (a, b) => { const x = a.x - b.x, z = a.z - b.z; return Math.sqrt(x * x + z * z); }; // many thousand times a frame: Math.hypot is several times slower");
+rep("renderer.setPixelRatio(pr);\nrenderer.shadowMap.enabled = true;", "renderer.setPixelRatio(pr); renderer.debug.checkShaderErrors = false; // asking for errors makes the game wait for the graphics chip each time a new paint is first seen\nrenderer.shadowMap.enabled = true;");
+rep("function layoutJump() {\n", "let layT = 0; // measuring the page is slow: twice a second, and at once when the quest list or the screen changes\nfunction layoutJump() {\n  if ((layT -= 0.08) > 0) return; layT = 0.5;\n");
+rep("function renderTracker() {\n", "function renderTracker() {\n  layT = 0;\n");
+rep("addEventListener('resize', resize);", "addEventListener('resize', () => { layT = 0; resize(); });");
+rep("function drawMarkers(g, toXY, scale, big) {\n", "let nearM = [], nearMT = -1; // the creatures the small map can show, looked up four times a second\nfunction drawMarkers(g, toXY, scale, big) {\n  if (!big && (now - nearMT > 0.25 || now < nearMT)) { nearMT = now; nearM = mobs.filter(m => d2(m, player) < 90); }\n");
+rep("for (const m of mobs) { if (m.dead || (!big && d2(m, player) > 70)) continue; const [x, y] = toXY(m.x, m.z); g.fillStyle = m.def.boss", "for (const m of big ? mobs : nearM) { if (m.dead || (!big && d2(m, player) > 70)) continue; const [x, y] = toXY(m.x, m.z); g.fillStyle = m.def.boss");
+rep("for (const n of npcs) { const [x, y] = toXY(n.x, n.z); g.fillStyle = n.state === 'ready'", "for (const n of npcs) { if (!big && d2(n, player) > 70) continue; const [x, y] = toXY(n.x, n.z); g.fillStyle = n.state === 'ready'");
+fs.writeFileSync('src/main.js', crlf ? s.replace(/\n/g, '\r\n') : s);
+let w = fs.readFileSync('src/world.js', 'utf8'); const a = "v = Math.hypot(c.x - x, c.z - z) - c.r < c.far * farK;"; if (w.split(a).length !== 2) throw new Error('cull'); fs.writeFileSync('src/world.js', w.replace(a, "v = Math.sqrt((c.x - x) * (c.x - x) + (c.z - z) * (c.z - z)) - c.r < c.far * farK;"));

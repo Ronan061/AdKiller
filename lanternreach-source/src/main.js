@@ -6,7 +6,7 @@ import { lie } from './gait.js';
 import { nameRoom } from './names.js';
 import { cullSparks, freezeWorld, makeWarm, oneSkin } from './rig.js';
 import { cells as landCells, CITY, CITY_AT, onShown, setFar, SUN, FARM } from './world.js';
-import { natureHere, stepAside, wholeSteps , dimShine } from './nature.js';
+import { natureHere, stepAside, wholeSteps , dimShine, PC } from './nature.js';
 import { mapPainter } from './painter.js';
 import { dressMenus, itemSquare, emptySquare, sharpMap, drawChart, WORLD } from './menus.js';
 import { makeEffects } from './effects.js';
@@ -38,7 +38,7 @@ const LK = 'adkiller.lantern.v1';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rnd = (a, b) => a + Math.random() * (b - a);
 const ri = (a, b) => Math.floor(rnd(a, b + 1));
-const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const d2 = (a, b) => { const x = a.x - b.x, z = a.z - b.z; return Math.sqrt(x * x + z * z); }; // many thousand times a frame: Math.hypot is several times slower
 // Dec 22: the same seed gives every phone the same creatures in the same spots, so players together share one world
 function seeded(seed, fn) { const R = Math.random; let a = seed >>> 0; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; try { return fn(); } finally { Math.random = R; } }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -162,7 +162,7 @@ try { renderer = new THREE.WebGLRenderer({ canvas, antialias: (window.devicePixe
 catch (e) { $('loading').hidden = true; const er = $('err'); er.hidden = false; er.textContent = 'This device could not start 3D graphics. Try another browser, or turn off Low Power Mode.'; throw e; }
 const DPR = Math.min(window.devicePixelRatio || 1, 2);
 let pr = DPR;
-renderer.setPixelRatio(pr);
+renderer.setPixelRatio(pr); renderer.debug.checkShaderErrors = false; // asking for errors makes the game wait for the graphics chip each time a new paint is first seen
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 // Dec 25: a gentle filmic curve keeps bright skies and fires from clipping and gives the colours more depth
 renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
@@ -206,7 +206,7 @@ const hemi = new THREE.HemisphereLight(0xdcecff, 0x55602f, HEMI_I); scene.add(he
 const sun = new THREE.DirectionalLight(0xffe8c4, SUN_I); sun.position.set(60, 90, 40); scene.add(sun); scene.add(sun.target);
 const WXG = new THREE.Group(); scene.add(WXG); // everything that falls, so that none of it is drawn under the rock of Frostwatch
 const WX = makeWeather(WXG, renderer);
-const SUN_DIR = new THREE.Vector3(60, 90, 40).normalize(), SH_R = 34; SUNW.value.copy(SUN_DIR);
+const SUN_DIR = new THREE.Vector3(60, 90, 40).normalize(), SH_NEAR = 34; let SH_R = SH_NEAR; SUNW.value.copy(SUN_DIR);
 { const c = sun.shadow.camera; c.left = c.bottom = -SH_R; c.right = c.top = SH_R; c.near = 1; c.far = 260; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.05; sun.shadow.mapSize.set(1024, 1024); }
 const SUN_COL = sun.color.clone(), LAMPS = makeLamps(scene), LAMP_AT = []; let hourSaid = '', hourT = 0;
 // the hour you see: on the hero screen, in the caves and in the hall in the clouds it is always the same bright morning
@@ -216,9 +216,12 @@ function setHour() {
   const rock = CITY.inside > 0.5; LAMPS.tick(open && !rock, player, LAMP_AT, S && S.opt.gfx === 2); const t = SUN.lamps; if (t) LAMPS.town(open ? t : [], camera.position.x, camera.position.y, camera.position.z);
 }
 let shadowsOn = null;
+function reachShadows(s) { // the better the look, the further the shadows reach, just as sharp
+  const r = s > 2.5 ? 62 : s > 2 ? 46 : SH_NEAR; if (r === SH_R) return; SH_R = r; const c = sun.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.updateProjectionMatrix(); const on = shadowsOn; shadowsOn = null; setShadows(on);
+}
 function setShadows(on) { // real sun shadows on auto and sharp; off on fast, or when the phone is struggling
   if (on === shadowsOn) return; shadowsOn = on; sun.castShadow = on;
-  const big = on && S && S.opt.gfx === 1 ? 2048 : 1024; if (sun.shadow.map && sun.shadow.mapSize.x !== big) { sun.shadow.map.dispose(); sun.shadow.map = null; } sun.shadow.mapSize.set(big, big);
+  const big = !on ? 1024 : SH_R > 50 || S && S.opt.gfx === 1 ? 2048 : SH_R > SH_NEAR ? 1408 : 1024; if (sun.shadow.map && sun.shadow.mapSize.x !== big) { sun.shadow.map.dispose(); sun.shadow.map = null; } sun.shadow.mapSize.set(big, big);
   heroShadow.material.opacity = on ? 0.5 : 1;
 }
 function castAll(g) { g.traverse(o => { if (o.isMesh && !o.material.transparent && !o.isSprite) o.castShadow = true; }); return g; }
@@ -816,7 +819,9 @@ function useNode(n) {
   player.anim.cast = 0.5;
   progress(o.t, o.what); refreshNodes(); saveSoon();
 }
+let layT = 0; // measuring the page is slow: twice a second, and at once when the quest list or the screen changes
 function layoutJump() {
+  if ((layT -= 0.08) > 0) return; layT = 0.5;
   const j = $('jump'); if (j.offsetParent === null) return;
   const W = innerWidth, H = innerHeight, jw = 118, jh = 50, R = e => $(e).getBoundingClientRect();
   const a4 = R('a4'), a3 = R('a3'), mw = R('mmw'), qt = R('qt'), sr = W - mw.right;
@@ -832,6 +837,7 @@ function layoutJump() {
   { const mb = $('mountB'), mr = (W - r + jw + 10) + 'px', mt = y + 'px'; if (mb.style.right !== mr) mb.style.right = mr; if (mb.style.top !== mt) mb.style.top = mt; } // the ride button sits just left of Jump
 }
 function renderTracker() {
+  layT = 0;
   const box = $('qt'); box.textContent = '';
   const act = QUESTS.filter(q => qs(q.id) === 1);
   if (!act.length) {
@@ -1227,10 +1233,12 @@ const mm = $('mm'), mmg = mm.getContext('2d'); mmg.imageSmoothingQuality = 'high
 const GUIDE = {};
 function guide(a) { const ac = caveAt(a.x, a.z), pc = caveAt(player.x, player.z); if (ac === pc) return a; if (pc) return GUIDE['x' + pc.id] || (GUIDE['x' + pc.id] = { x: pc.exit.x, z: pc.exit.z, r: 5 }); const m = MOUTH(ac.id); return GUIDE['m' + ac.id] || (GUIDE['m' + ac.id] = { x: m.x, z: m.z, r: 8 }); }
 function questAreas() { const out = []; for (const q of QUESTS) if (qs(q.id) === 1 && !qComplete(q)) for (const a0 of objAreas(q)) { const a = guide(a0); if (!out.includes(a)) out.push(a); } return out; }
+let nearM = [], nearMT = -1; // the creatures the small map can show, looked up four times a second
 function drawMarkers(g, toXY, scale, big) {
+  if (!big && (now - nearMT > 0.25 || now < nearMT)) { nearMT = now; nearM = mobs.filter(m => d2(m, player) < 90); }
   for (const a of questAreas()) { const [x, y] = toXY(a.x, a.z); g.strokeStyle = 'rgba(255,214,110,.95)'; g.fillStyle = 'rgba(255,214,110,.18)'; g.lineWidth = big ? 3 : 2; g.beginPath(); g.arc(x, y, a.r * scale, 0, 7); g.fill(); g.stroke(); }
-  for (const m of mobs) { if (m.dead || (!big && d2(m, player) > 70)) continue; const [x, y] = toXY(m.x, m.z); g.fillStyle = m.def.boss ? '#ff3a2a' : '#ff6b5a'; g.beginPath(); g.arc(x, y, m.def.boss ? (big ? 7 : 5) : (big ? 3 : 2.5), 0, 7); g.fill(); }
-  for (const n of npcs) { const [x, y] = toXY(n.x, n.z); g.fillStyle = n.state === 'ready' ? '#58d36a' : n.state === 'offer' ? '#ffd36a' : '#e8f0ff'; g.strokeStyle = '#1a1208'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, n.state ? (big ? 7 : 5) : (big ? 4 : 3), 0, 7); g.fill(); g.stroke(); }
+  for (const m of big ? mobs : nearM) { if (m.dead || (!big && d2(m, player) > 70)) continue; const [x, y] = toXY(m.x, m.z); g.fillStyle = m.def.boss ? '#ff3a2a' : '#ff6b5a'; g.beginPath(); g.arc(x, y, m.def.boss ? (big ? 7 : 5) : (big ? 3 : 2.5), 0, 7); g.fill(); }
+  for (const n of npcs) { if (!big && d2(n, player) > 70) continue; const [x, y] = toXY(n.x, n.z); g.fillStyle = n.state === 'ready' ? '#58d36a' : n.state === 'offer' ? '#ffd36a' : '#e8f0ff'; g.strokeStyle = '#1a1208'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, n.state ? (big ? 7 : 5) : (big ? 4 : 3), 0, 7); g.fill(); g.stroke(); }
   if (qs('lanterns') === 1) for (const l of W.lanterns) { if (!l.g.visible) continue; const [x, y] = toXY(l.x, l.z); g.fillStyle = '#fff3b0'; g.beginPath(); g.arc(x, y, big ? 3.5 : 2.5, 0, 7); g.fill(); }
   for (const n of liveNodes) { if (!n.on || (!big && d2(n, player) > 70)) continue; const [x, y] = toXY(n.x, n.z); g.fillStyle = '#fff3b0'; g.strokeStyle = '#3a2a10'; g.lineWidth = 1; g.beginPath(); g.arc(x, y, big ? 3.5 : 2.6, 0, 7); g.fill(); g.stroke(); }
 }
@@ -1864,7 +1872,7 @@ $('bQual').onclick = () => { S.opt.gfx = (S.opt.gfx + 1) % 3; pr = S.opt.gfx ===
 // Dec 29: the game runs at the speed of the screen it is on (60, 90, 120...). pace.js finds that speed and gives up looks only where that buys frames
 let farW = 1, grassW = 1; // how far the land and the grass should reach
 let paceG = null, fpsG = null, warmG = null, beatN = 0, shK = 2, miniT = 0, paceT = 0;
-function applyGfx() { const fast = S.opt.gfx === 2; shadowsOn = null; setShadows(!fast); W.grass.visible = !fast; motes.visible = !fast; clouds.visible = true; if (S.opt.gfx) { farW = grassW = 1; shK = 2; } if (paceG) paceG.auto(S.opt.gfx === 0); }
+function applyGfx() { const fast = S.opt.gfx === 2; shadowsOn = null; setShadows(!fast); W.grass.visible = !fast; motes.visible = !fast; clouds.visible = true; if (S.opt.gfx) { farW = fast ? 1 : PC ? 1.7 : 1.35; grassW = fast ? 1 : PC ? 1.9 : 1.4; shK = fast ? 2 : PC ? 3 : 2.5; reachShadows(shK); } if (paceG) paceG.auto(S.opt.gfx === 0); }
 $('bStuck').onclick = () => { if (player.inCombat) { toast('Not while you are fighting.', 'r', 1800); return; } const sh = nearShrine(); player.x = sh.x; player.z = sh.z; closeSheets(); saveSoon(); };
 const goBack = () => { persist(); if (EMBED) { try { window.parent.postMessage({ type: 'lr-back' }, location.origin === 'null' ? '*' : location.origin); } catch (e) { } } else location.href = './'; };
 $('bBack').onclick = () => { closeSheets(); goBack(); };
@@ -2872,10 +2880,10 @@ function renderMp(soft) {
 function openMp() { openSheet('mp'); renderMp(); }
 
 function startPace() {
-  const KEY = 'adkiller.lantern.pace';
-  paceG = makePace({
+  const KEY = 'adkiller.lantern.pace3';
+  paceG = makePace({ first: PC ? 0 : 1,
     mem: { get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { } } },
-    apply(l) { if (S && S.opt.gfx !== 0) return; const r = DPR > 1 ? Math.max(1, DPR * l.r) : Math.max(0.7, DPR * l.r); if (r !== pr) { pr = r; renderer.setPixelRatio(pr); resize(); } setShadows(l.shadow > 0); shK = l.shadow; farW = l.far; grassW = l.grass; } });
+    apply(l) { if (S && S.opt.gfx !== 0) return; const r = DPR > 1 ? Math.max(1, DPR * l.r) : Math.max(0.7, DPR * l.r); if (r !== pr) { pr = r; renderer.setPixelRatio(pr); resize(); } setShadows(true); reachShadows(l.shadow); shK = l.shadow; farW = l.far; grassW = l.grass; } });
   fpsG = fpsBox(document, 'adkiller.lantern.fps', () => `, screen ${paceG.hz}, sharpness ${Math.round(100 * pr / DPR)}%`);
   $('bQual').insertAdjacentHTML('afterend', '<button class="btn alt" id="bFps"></button>'); const lab = () => { $('bFps').textContent = 'Show fps: ' + (fpsG.on ? 'on' : 'off'); }; $('bFps').onclick = () => { fpsG.toggle(); lab(); }; lab();
   warmG = makeWarm(renderer, scene, camera); onShown(m => { for (const q of m.children.length ? m.children : [m]) warmG.add(q); }); freezeWorld(scene, landCells); cullSparks(scene); warmG.paints([...mobs.map(m => m.g), ...landCells.map(c => c.m)]);
@@ -2884,7 +2892,7 @@ function startPace() {
 function paceStep(t) {
   if (!paceG) startPace();
   const ms = t - paceT; paceT = t; beatN++; fpsG.frame(ms); const see = paceG.frame(ms, started && !paused);
-  if (see) { const k = paceG.hz > 75 ? (shK > 1 ? 2 : 4) : shK > 1 ? 1 : 2; sun.shadow.autoUpdate = k === 1; if (k > 1 && beatN % k === 0) sun.shadow.needsUpdate = true; } // on a quick screen the shadows are redrawn 60 times a second, not 120
+  if (see) { const k = (paceG.hz > 75 ? 2 : 1) * (shK > 1 ? 1 : shK ? 2 : 3); /* never switched off on the way: that makes every paint in the world anew, a stop of half a second or more */ sun.shadow.autoUpdate = k === 1; if (k > 1 && beatN % k === 0) sun.shadow.needsUpdate = true; } // on a quick screen the shadows are redrawn 60 times a second, not 120
   return see;
 }
 // Dec 30: the cliffs, once the game is on its way (crags.js)
@@ -2947,7 +2955,7 @@ function loop(t) {
 }
 let raf = 0;
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 66 : 56; camera.updateProjectionMatrix(); }
-addEventListener('resize', resize);
+addEventListener('resize', () => { layT = 0; resize(); });
 // iPhone can bring the game back from the background with a stale screen size or a scroll offset,
 // which leaves a dark strip across the top; settle the page a few times as it comes back
 // Dec 23: turning the phone could leave a black bar at the top too: iPhone keeps the old height or shifts the page by the

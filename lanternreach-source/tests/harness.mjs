@@ -13,6 +13,6 @@ export async function open(vp = { width: 390, height: 844 }, dsf = 2, root = pro
   p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ': ' + m.text()); });
   p.on('pageerror', e => errs.push('PAGEERROR ' + e.message + ' ' + (e.stack || '').split('\n').slice(1, 4).join(' / ')));
   if (process.env.CPU) await p.emulateCPUThrottling(+process.env.CPU);
-  await p.setViewport({ ...vp, deviceScaleFactor: dsf, isMobile: true, hasTouch: true });
+  await p.setViewport({ ...vp, deviceScaleFactor: dsf, isMobile: !process.env.DESK, hasTouch: !process.env.DESK }); // DESK=1: a computer with a mouse
   return { b, p, errs, port, url: f => `http://localhost:${port}/${f}`, close: async () => { await b.close(); srv.close(); } };
 }

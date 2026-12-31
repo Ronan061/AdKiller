@@ -2,8 +2,11 @@
 // makePace() has no Three.js in it, so check/pace.test.mjs can play devices against it.
 export const RATES = [30, 48, 60, 72, 75, 90, 100, 120, 144, 165, 180, 200, 240];
 const snap = (hz) => { let b = RATES[0]; for (const r of RATES) if (Math.abs(r - hz) < Math.abs(b - hz)) b = r; return Math.abs(b - hz) / b < 0.09 ? b : Math.round(hz); };
-// what is given up, in order: sharpness first, then shadow detail, distance, and how far the grass reaches (nature.js eases both, so nothing jumps). Shadows go last, because a world without them looks flat
+// what is given up, in order: sharpness first, then shadow detail, distance, and how far the grass reaches (nature.js eases both, so nothing jumps). Shadows are never switched off, only drawn less often (0: every third time)
+// The first look is for computers only: plants change shape and grass comes up much further off, and shadows reach twice as far
 export const LOOKS = [
+  { r: 1, shadow: 3, far: 1.7, grass: 1.9 },
+  { r: 1, shadow: 2.5, far: 1.35, grass: 1.4 }, // the best a phone gets
   { r: 1, shadow: 2, far: 1, grass: 1 }, { r: 0.87, shadow: 2, far: 1, grass: 1 }, { r: 0.75, shadow: 2, far: 1, grass: 1 },
   { r: 0.75, shadow: 1, far: 0.86, grass: 1 }, { r: 0.62, shadow: 1, far: 0.86, grass: 1 }, { r: 0.62, shadow: 1, far: 0.72, grass: 0.6 }, { r: 0.5, shadow: 0, far: 0.62, grass: 0.4 },
 ];
@@ -11,33 +14,33 @@ const pick = (a, q) => a[Math.min(a.length - 1, Math.floor(a.length * q))];
 
 /* apply(look, level): puts a look on. mem: {get, set} remembers how it ended last time on this device.
    frame(ms, playing): once per screen refresh with the time since the last; answers false while it wants the picture left alone (to see how fast the screen itself runs). */
-export function makePace({ apply, mem, log } = {}) {
-  let hz = 0, goal = 60, lvl = 0, n = 0, probe = [], win = [], sum = 0, quick = [], settle = 0, hold = 0, wait = 15, tried = null, state = 'wait', since = 0, slow = 0, auto = true;
+export function makePace({ apply, mem, log, first = 1 } = {}) { // first: the best look this device may have
+  let hz = 0, goal = 60, lvl = first, n = 0, probe = [], win = [], sum = 0, quick = [], settle = 0, hold = 0, wait = 15, tried = null, state = 'wait', since = 0, slow = 0, auto = true;
   const aim = () => Math.min(hz, 120); // quicker screens run as fast as they can, but nothing is given up for more than 120
-  const say = (m) => log && log(m), put = (l) => { l = Math.max(0, Math.min(LOOKS.length - 1, l)); lvl = l; apply(LOOKS[l], l); win = []; sum = 0; settle = 0.5; };
+  const say = (m) => log && log(m), put = (l) => { l = Math.max(first, Math.min(LOOKS.length - 1, l)); lvl = l; apply(LOOKS[l], l); win = []; sum = 0; settle = 0.5; };
   const learnt = (v) => { hz = v; goal = aim(); say('screen ' + v); };
   const keep = () => mem && mem.set({ hz, goal, lvl });
-  const start = () => { const m = mem && mem.get(); if (m && m.hz === hz && m.lvl >= 0 && m.lvl < LOOKS.length) { goal = Math.min(aim(), m.goal || 120); if (m.lvl) put(m.lvl); } state = 'play'; };
+  const start = () => { const m = mem && mem.get(); if (m && m.hz === hz && m.lvl >= first && m.lvl < LOOKS.length) { goal = Math.min(aim(), m.goal || 120); put(m.lvl); } else put(first); state = 'play'; };
   // a run of steps down starts at `tried`: {lvl, avg}. It has to pay, or the looks come back.
   function judge(avg) {
     const want = 1000 / goal, late = avg > want * (tried && tried.up ? 1.05 : 1.1), bottom = lvl >= LOOKS.length - 1;
     if (late) {
       hold = 0; if (tried && tried.up) { say('back down'); const l = tried.lvl; tried = null; wait = Math.min(600, wait * 2.5); put(l); keep(); return; }
       if (!tried) tried = { lvl, avg };
-      if (!bottom) { put(lvl + (avg > want * 1.7 && lvl < 3 ? 2 : 1)); return; }
+      if (!bottom) { put(lvl + (avg > want * 1.35 && lvl < 5 ? 2 : 1)); return; }
       // nothing left to give
       const from = tried; tried = null;
       if (avg > from.avg * 0.93) { goal = Math.max(30, snap(1000 / avg)); say('held at ' + goal + ' whatever the looks'); if (1000 / avg < 50) { goal = Math.min(goal, 60); keep(); return; } put(from.lvl); keep(); return; }
-      if (1000 / avg < goal * 0.8 && goal > 60) { goal = goal > 100 ? (1000 / avg > 74 ? snap(goal * 0.75) : 60) : 60; say('goal now ' + goal); put(Math.max(from.lvl, 2)); }
+      if (1000 / avg < goal * 0.8 && goal > 60) { goal = goal > 100 ? (1000 / avg > 74 ? snap(goal * 0.75) : 60) : 60; say('goal now ' + goal); put(Math.max(from.lvl, 4)); }
       keep(); return;
     }
     if (tried) { say('settled at look ' + lvl + ', ' + Math.round(1000 / avg)); tried = null; keep(); hold = 0; return; }
-    hold += since; if (lvl > 0 && hold > wait) { hold = 0; tried = { up: true, lvl, avg }; say('try up'); put(lvl - 1); }
-    else if (lvl === 0 && goal < aim() && hold > wait * 4) { hold = 0; goal = aim(); say('try ' + goal + ' again'); wait = Math.min(600, wait * 2.5); }
+    hold += since; if (lvl > first && hold > wait) { hold = 0; tried = { up: true, lvl, avg }; say('try up'); put(lvl - 1); }
+    else if (lvl === first && goal < aim() && hold > wait * 4) { hold = 0; goal = aim(); say('try ' + goal + ' again'); wait = Math.min(600, wait * 2.5); }
   }
   return {
     get hz() { return hz; }, get goal() { return goal; }, get level() { return lvl; }, get probing() { return state === 'probe'; },
-    auto(on) { auto = on; if (!on) { lvl = 0; tried = null; win = []; sum = 0; } else { hold = 0; put(0); } }, // the player picked sharp or fast by hand, or gave it back
+    auto(on) { auto = on; if (!on) { lvl = first; tried = null; win = []; sum = 0; } else { hold = 0; put(first); } }, // the player picked sharp or fast by hand, or gave it back
     again() { win = []; sum = 0; settle = 1; }, // a loading screen, a pause, another tab: this stretch says nothing
     frame(ms, playing) {
       if (state === 'wait') { if (++n > 12) { state = 'probe'; n = 0; } return true; }

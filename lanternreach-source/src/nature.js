@@ -244,6 +244,9 @@ function barrel() { const S = new Shape(9), n = 22, P = [0, 1, 2, 3, 4, 5].map((
    Every plant knows how far it is from you. Between two distances it hands over from one shape to the next, a few dots at a time, and small things grow out of the ground instead.
    HERE: your place, how much of the full distance is in use, how far the grass reaches. HERO: the middle of the hero, whom no plant may hide. */
 const HERE = { value: new Vector4(0, 0, 1, 1) }, HERO = { value: new Vector3(0, -1e5, 0) };
+// a computer has the strength to do all this further off (pace.js). HERE.z above 1 stretches what is near and leaves the far rim, where the haze begins, alone
+export const PC = !!globalThis.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
+const reach = (d, k) => { if (k <= 1) return d / k; const t = clamp((d - 70) / 95, 0, 1), s = t * t * (3 - 2 * t); return d / (k + (1 - k) * s); };
 const DOTS = 'fract( 52.9829189 * fract( dot( floor( gl_FragCoord.xy ), vec2( 0.06711056, 0.00583715 ) ) ) )';
 const FRAME = { value: 0 }, GLASS = (globalThis.devicePixelRatio || 1) < 2; // main.js smooths edges on exactly these screens
 // band: [starts, whole, starts to go, gone] in metres. see: it makes way for the camera, and is this many metres tall. small: shrinks into the ground, each at its own moment. grass: goes by the reach of the grass
@@ -253,7 +256,7 @@ export function banded(m, band, { small = false, grass = false, see = false } = 
     old.call(m, sh, r); sh.uniforms.uBand = B; sh.uniforms.uHere = HERE; if (see) sh.uniforms.uHero = HERO;
     sh.vertexShader = `uniform vec4 uBand; uniform vec4 uHere; ${see ? 'uniform vec3 uHero;' : ''} ${small ? '' : 'varying vec3 vBand;'}\n` + sh.vertexShader.replace('#include <project_vertex>', `${small ? '' : 'vBand = vec3( 1.0, 0.0, 1.0 );'}
       #ifdef USE_INSTANCING
-      { vec2 at = instanceMatrix[3].xz; float far = distance( at, uHere.xy ), d = far / uHere.${grass ? 'w' : 'z'};
+      { vec2 at = instanceMatrix[3].xz; float far = distance( at, uHere.xy ), d = far / ${grass ? 'uHere.w' : '( uHere.z > 1.0 ? mix( uHere.z, 1.0, smoothstep( 70.0, 165.0, far ) ) : uHere.z )'};
         ${small ? 'd /= 0.78 + 0.22 * fract( sin( dot( floor( at * 7.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); transformed *= 1.0 - smoothstep( uBand.z, uBand.w, d );' : `vBand.xy = vec2( uBand.y > 0.0 ? clamp( 2.0 * ( d - uBand.x ) / ( uBand.y - uBand.x ), 0.0, 1.0 ) : 1.0, clamp( 2.0 * ( d - uBand.z ) / ( uBand.w - uBand.z ) - 1.0, 0.0, 1.0 ) ); if ( vBand.x <= 0.0 || vBand.y >= 1.0 ) transformed *= 0.0;`}
       }
       #endif
@@ -410,14 +413,14 @@ function sortLands(part = 0) {
   const k = HERE.value.z, more = k < 0.9; if (more !== wider) { wider = more; for (const l of lands) l.d[1].o.castShadow = l.m.castShadow && more; } // a nearer changeover needs the middle shapes' shadows too
   for (let left = part ? Math.ceil(lands.length * Math.min(1, part)) : lands.length; left > 0; left--) {
     if (turn >= lands.length) turn = 0; const l = lands[turn++]; if (!l) break;
-    const c = Math.hypot(l.x - x, l.z - z); if (c - l.r > 190) continue; const lo = (c - l.r - 5) / k, hi = (c + l.r + 5) / k, v = l.m.instanceMatrix.version; let in1 = 0, only = 0; l.bands.forEach((b, i) => { if (b[0] < hi && b[3] > lo) { in1++; only = i; } });
+    const c = Math.hypot(l.x - x, l.z - z); if (c - l.r > 190) continue; const lo = reach(Math.max(0, c - l.r - 5), k), hi = reach(c + l.r + 5, k), v = l.m.instanceMatrix.version; let in1 = 0, only = 0; l.bands.forEach((b, i) => { if (b[0] < hi && b[3] > lo) { in1++; only = i; } });
     if (in1 < 2) { if (l.last !== only) { l.last = only; l.d.forEach((e, i) => { e.o.visible = i === only && in1 > 0; if (e.o.visible) { e.o.instanceMatrix = l.m.instanceMatrix; e.o.instanceColor = l.m.instanceColor; e.o.count = l.m.count; } }); } continue; }
     if (l.last && l.last.length && Math.hypot(l.last[0] - x, l.last[1] - z) < 2 && Math.abs(l.last[2] - k) < 0.02 && l.seen === v) continue;
     l.last = [x, z, k]; l.seen = v; const M = l.m.instanceMatrix.array, C = l.m.instanceColor && l.m.instanceColor.array, n = l.m.count;
     l.d.forEach((e, i) => {
       const b = l.bands[i]; if (!(b[0] < hi && b[3] > lo)) { e.o.visible = false; return; }
       if (!e.own) e.own = [new InstancedBufferAttribute(new Float32Array(n * 16), 16), C && new InstancedBufferAttribute(new Float32Array(n * 3), 3)]; const [A, D] = e.own; let q = 0;
-      for (let j = 0; j < n; j++) { const d = Math.hypot(M[j * 16 + 12] - x, M[j * 16 + 14] - z) / k; if (d < b[0] - 5 || d > b[3] + 5) continue; for (let w = 0; w < 16; w++) A.array[q * 16 + w] = M[j * 16 + w]; if (D) for (let w = 0; w < 3; w++) D.array[q * 3 + w] = C[j * 3 + w]; q++; }
+      for (let j = 0; j < n; j++) { const ex = M[j * 16 + 12] - x, ez = M[j * 16 + 14] - z, d = reach(Math.sqrt(ex * ex + ez * ez), k); if (d < b[0] - 5 || d > b[3] + 5) continue; for (let w = 0; w < 16; w++) A.array[q * 16 + w] = M[j * 16 + w]; if (D) for (let w = 0; w < 3; w++) D.array[q * 3 + w] = C[j * 3 + w]; q++; }
       e.o.visible = q > 0; e.o.count = q; e.o.instanceMatrix = A; if (D) { e.o.instanceColor = D; D.needsUpdate = true; } A.needsUpdate = true;
     });
   }
@@ -428,7 +431,7 @@ export function natureHere(dt, x, z, far, grass) {
   { const p = globalThis.lanternreach?.player; if (p) HERO.value.set(p.x, p.y + 1.15 + (p.jy || 0) * 0.45 + (p.mounted ? 0.7 : 0), p.z); }
   if (carpet) carpet(x, z); // the grass is planted a row at a time as you walk, not three rows at once
   sortLands(gone > 9 ? 0 : Math.max(dt * 4, gone / 3.8, 0.001)); for (const f of turns) f(dt, gone); // a leap, or a way out of a cave: everything at once
-  return h.z;
+  return Math.min(1, h.z);
 }
 // work that can be done before it is needed (a town's houses, the bodies of its crowd): one piece at a time while the title is up or you stand still, never in a fight. job: { x, z, run }
 const jobs = []; let idle = 0, ix = 0, iz = 0; export const ahead = (job) => { if (!jobs.length) setTimeout(rest, 900); jobs.push(job); };
@@ -442,7 +445,7 @@ export function stepAside() {}
    One mesh of small grass patches that follows you: a patch that falls behind is planted again ahead, always the same way in the same spot. */
 function grassCarpet(parent, mat, { hAt, groundColor, collide, bare }) {
   const S = new Shape(31), up = () => [0, 1, 0]; for (let i = 0; i < 3; i++) { const a = i * 1.05 + 0.2, u0 = [0, 0.5, 0.25][i], w = 0.74; S.card([Math.cos(a + 1.5) * (i - 1) * 0.34, 0.14, Math.sin(a + 1.5) * (i - 1) * 0.34], [Math.cos(a) * w, 0, Math.sin(a) * w], [Math.cos(a + 1.57) * (i % 2 ? 0.1 : -0.1), 0.17, Math.sin(a + 1.57) * (i % 2 ? 0.1 : -0.1)], 'grassA', up, (p) => (p[1] < 0.1 ? [0.5, 0.56, 0.5] : [0.82, 1.02, 0.7]), { sway: (p) => (p[1] > 0.2 ? 0.12 : 0), u0, u1: u0 + 0.5 }); }
-  const step = 1.2, N = 52, n = N * N, geo = S.geo(), M = new InstancedMesh(geo, mat, n), m = new Matrix4(), c = new Color(), had = new Int32Array(n * 2).fill(1e9), hash = (i, j, k) => { let h = (Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(k, 2147483647)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
+  const step = 1.2, N = PC ? 96 : 72, n = N * N, geo = S.geo(), M = new InstancedMesh(geo, mat, n), m = new Matrix4(), c = new Color(), had = new Int32Array(n * 2).fill(1e9), hash = (i, j, k) => { let h = (Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(k, 2147483647)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
   for (let i = 0; i < n; i++) { M.setMatrixAt(i, m.makeScale(0, 0, 0)); M.setColorAt(i, c); } M.frustumCulled = false; M.receiveShadow = true; M.castShadow = false; parent.add(M); let lx = 1e9, lz = 1e9, grown = 0; const grows = new Uint8Array(n);
   return (x, z) => {
     if (Math.abs(x - lx) + Math.abs(z - lz) < 1 || !parent.visible) return; lx = x; lz = z; const ci = Math.round(x / step), cj = Math.round(z / step); let changed = false;
@@ -484,7 +487,7 @@ export function dressNature(I, { hAt, groundColor, collide, bare, region, sunDir
   I.crops.cell = I.crops.cell || 48; // the farm's rows used to be drawn from everywhere in the world
   split(I.reeds, [[reeds(1), reeds(1)], [cattail(0), cattail(1)]], (it) => (spot(it) < 0.42 ? 1 : 0), leaves, 1.5); split(I.thorns, [[brambles(3)]]); split(I.flowers, [[flowers(1, false)], [flowers(2, true)]], (it) => (it[6] === 0xb08cff || it[6] === 0xc0a0e0 || it[6] === 0xffffff && spot(it) < 0.4 ? 1 : 0), meadow, 1.8); split(I.crops, [[crop(1)]], null, meadow);
   I.tufts.list = I.tufts.list.filter((it) => { if (region(it[0], it[2]) !== 'ridge') return true; it[6] = 0xb9c6d2; it[4] *= 0.8; it[5] *= 0.7; return spot(it) < 0.3; }); // on the snow: few, low and frosted
-  I.tufts.far = 56; split(I.tufts, [[tallGrass(1)], [fern(2)]], (it) => { const r = region(it[0], it[2]); return (r === 'swamp' || r === 'vale') && spot(it) < 0.22 ? 1 : 0; }, tall);
+  I.tufts.far = PC ? 96 : 76; split(I.tufts, [[tallGrass(1)], [fern(2)]], (it) => { const r = region(it[0], it[2]); return (r === 'swamp' || r === 'vale') && spot(it) < 0.22 ? 1 : 0; }, tall);
   split(I.caps, [[cap(0), cap(1), cap(2)]], null, capM, 1.5); split(I.stems, [[stem(0), stem(1)]], null, leaves, 1.5); split(I.crystals, [[crystal(1)]], null, glow);
   split(I.cacti, [[cactus(0), cactus(1)]]); split(I.barrels, [[barrel()], [yucca(0), yucca(1)]], (it) => { if (spot(it) >= 0.4) return 0; it[4] *= 1.4; it[5] *= 1.4; return 1; }); // a yucca's trunk stands inside the circle a barrel cactus had
   const twice = (g) => [g, g], st = [false, true].flatMap((s) => [stone(3, s), stone(17, s), stone(29, s), stone(5, s, { tall: true }), stone(8, s, { flat: true })]).map(twice); // near and far are the same shape, but only the near ones throw a shadow
