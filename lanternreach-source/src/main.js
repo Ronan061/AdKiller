@@ -2566,17 +2566,18 @@ function shiftAll(dx, dy, dz) {
 }
 // Dec 24: the whirlpool and the tornado. Walk in and you are pulled round and down under the water, or round and up into the sky,
 // and you come out in the dungeon; a glowing pool at the dungeon's back door brings you out again beside them
+const gritMat = () => { const m = new THREE.PointsMaterial({ color: 0x8a6a42, size: 0.42 }); m.onBeforeCompile = sh => { sh.uniforms.uTone = EVE.tone; sh.fragmentShader = 'uniform vec3 uTone;\n' + sh.fragmentShader.replace('#include <map_particle_fragment>', '{ vec2 q = gl_PointCoord - 0.5; if ( dot( q, q ) > 0.2 - 0.09 * sin( atan( q.y, q.x ) * 3.0 ) ) discard; diffuseColor.rgb *= uTone; }'); }; return m; }; // grains, not squares
 const PORTAL_T = { whirl: 1.8, tornado: 2.6 };
 function portalFx() {
   const out = [];
   for (const P of PORTALS) {
     const g = new THREE.Group(), y = P.kind === 'whirl' ? 0.06 : hAt(P.x, P.z) - 0.2; g.position.set(P.x, y, P.z); scene.add(g);
-    const uni = { uT: { value: 0 } }, kind = P.kind;
+    const uni = { uT: { value: 0 }, uTone: EVE.tone }, kind = P.kind;
     const mat = new THREE.ShaderMaterial({ uniforms: uni, transparent: true, depthWrite: false, side: THREE.DoubleSide,
       vertexShader: 'varying vec2 vUv; varying vec3 vP; void main(){ vUv = uv; vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: kind === 'whirl'
-        ? 'uniform float uT; varying vec2 vUv; varying vec3 vP; void main(){ float r = length(vP.xz) / 9.0; float a = atan(vP.z, vP.x) + 5.0 * log(max(r, 0.02)) - uT * 2.6; float b = smoothstep(0.35, 1.0, sin(a * 4.0)); vec3 c = mix(vec3(0.05, 0.22, 0.26), vec3(0.75, 0.95, 0.95), b * (0.35 + r * 0.6)); c = mix(vec3(0.0, 0.05, 0.08), c, smoothstep(0.0, 0.35, r)); gl_FragColor = vec4(c, (1.0 - smoothstep(0.85, 1.0, r)) * 0.92); }'
-        : 'uniform float uT; varying vec2 vUv; void main(){ float a = vUv.x * 6.2832 * 3.0 + vUv.y * 9.0 - uT * 5.0; float b = 0.5 + 0.5 * sin(a) * sin(vUv.x * 40.0 - uT * 7.0 + vUv.y * 20.0); vec3 c = mix(vec3(0.55, 0.44, 0.3), vec3(0.9, 0.8, 0.62), b); float al = (0.7 + 0.3 * b) * smoothstep(0.0, 0.08, vUv.y) * (1.0 - smoothstep(0.85, 1.0, vUv.y)); gl_FragColor = vec4(c, al); }' });
+        ? 'uniform vec3 uTone; uniform float uT; varying vec2 vUv; varying vec3 vP; void main(){ float r = length(vP.xz) / 9.0; float a = atan(vP.z, vP.x) + 5.0 * log(max(r, 0.02)) - uT * 2.6; float b = smoothstep(0.35, 1.0, sin(a * 4.0)); vec3 c = mix(vec3(0.05, 0.22, 0.26), vec3(0.75, 0.95, 0.95), b * (0.35 + r * 0.6)); c = mix(vec3(0.0, 0.05, 0.08), c, smoothstep(0.0, 0.35, r)); gl_FragColor = vec4(c * uTone, (1.0 - smoothstep(0.85, 1.0, r)) * 0.92); }'
+        : 'uniform vec3 uTone; uniform float uT; varying vec2 vUv; void main(){ float a = vUv.x * 6.2832 * 3.0 + vUv.y * 9.0 - uT * 5.0; float b = 0.5 + 0.5 * sin(a) * sin(vUv.x * 40.0 - uT * 7.0 + vUv.y * 20.0); vec3 c = mix(vec3(0.55, 0.44, 0.3), vec3(0.9, 0.8, 0.62), b); float al = (0.7 + 0.3 * b) * smoothstep(0.0, 0.08, vUv.y) * (1.0 - smoothstep(0.85, 1.0, vUv.y)); gl_FragColor = vec4(c * uTone, al); }' });
     const parts = [];
     if (kind === 'whirl') { // a funnel of spinning water sinking into the dark
       const fg = new THREE.CylinderGeometry(9, 0.6, 5, 48, 8, true); fg.translate(0, -2.5, 0); const f = new THREE.Mesh(fg, mat); f.renderOrder = 3; g.add(f);
@@ -2585,7 +2586,7 @@ function portalFx() {
     } else { // a tall funnel of sand, wide at the top, two layers turning against each other, with grit circling it
       for (const [k, sp] of [[1, 1], [0.92, -0.7]]) { const tg = new THREE.CylinderGeometry(26 * k, 3.4 * k, 90, 40, 12, true); tg.translate(0, 45, 0); const t = new THREE.Mesh(tg, mat); t.userData.sp = sp; t.renderOrder = 3; g.add(t); parts.push(t); }
       const n = 160, pp = new Float32Array(n * 3), meta = []; for (let i = 0; i < n; i++) meta.push([Math.random() * 6.283, Math.random() * 85, 0.5 + Math.random()]);
-      const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3)); const pts = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0x8a6a42, size: 0.7 })); pts.frustumCulled = false; g.add(pts);
+      const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3)); const pts = new THREE.Points(pg, gritMat()); pts.frustumCulled = false; g.add(pts);
       g.userData.grit = { pg, pp, meta };
     }
     out.push({ P, g, uni, parts });

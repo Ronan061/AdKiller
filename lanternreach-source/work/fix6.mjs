@@ -1,0 +1,2 @@
+import fs from 'fs'; let s = fs.readFileSync('src/nature.js', 'utf8'); const r = (a, b) => { if (s.split(a).length !== 2) throw new Error(a); s = s.replace(a, () => b); };
+r('mat === glow ? GLOWS :', 'mat === glow ? GLOWS : mat === capM ? CAPS :'); r('null, capMaterial(), 1.5);', 'null, capM, 1.5);'); r('GLOWS = [...TREE].map(', 'capM = capMaterial(), CAPS = TREE.map((b) => banded(capMaterial(), b, { see: 3 })), GLOWS = [...TREE].map('); fs.writeFileSync('src/nature.js', s);

@@ -207,10 +207,20 @@ function crystal(seed) { // six-sided shafts with cut tips
 }
 const lathe = (S, prof, n, col, tint = 1, bumps = 0, up = false) => { // from the top down; up = true for a profile that climbs
   const rows = prof.map(([r, y], i) => { const a = prof[Math.max(0, i - 1)], b = prof[Math.min(prof.length - 1, i + 1)], nn = unit([b[1] - a[1], a[0] - b[0], 0]); return Array.from({ length: n + 1 }, (_, j) => { const q = ((j % n) / n) * 6.283, w = 1 + bumps * Math.sin(q * 3 + 1); return S.v([Math.cos(q) * r * w, y, Math.sin(q) * r * w], [nn[0] * Math.cos(q), nn[1], nn[0] * Math.sin(q)].map((e) => (up ? e : -e)), uvAt('white', 0.5, 0.5), col(i, j), tint); }); }); for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < n; j++) S.quad(...(!up ? [rows[i][j], rows[i][j + 1], rows[i + 1][j + 1], rows[i + 1][j]] : [rows[i][j + 1], rows[i][j], rows[i + 1][j], rows[i + 1][j + 1]])); };
-function cap(lod) { // a glowing cap: bright crown with paler spots, darker gills underneath
-  if (lod > 1) { const S = new Shape(5); lathe(S, [[0.12, 2.42], [0.9, 2.16], [1.2, 1.66]], 7, (i) => [1.1, 0.92, 0.68][i], 1, 0.04); lathe(S, [[1.2, 1.66], [0.24, 1.76]], 5, (i) => 0.42 - i * 0.12, 1, 0, true); return S.geo(); }
-  const S = new Shape(5), n = lod ? 8 : 16; lathe(S, [[0.0, 2.44], [0.42, 2.4], [0.82, 2.22], [1.1, 1.95], [1.22, 1.68], [1.17, 1.6]], n, (i) => [1.12, 1.05, 0.95, 0.84, 0.7, 0.62][i], 1, 0.04); lathe(S, [[1.17, 1.6], [0.72, 1.72], [0.24, 1.8]], n, (i, j) => (j % 2 ? 0.34 : 0.52) * [1, 0.85, 0.6][i], 1, 0, true);
-  if (!lod) for (let k = 0; k < 9; k++) { const a = k * 2.4, t = 0.25 + (k / 9) * 0.85, o = [Math.sin(t) * Math.cos(a), Math.cos(t), Math.sin(t) * Math.sin(a)], c = [o[0] * 1.16, 1.68 + o[1] * 0.77, o[2] * 1.16], s = S.u(0.07, 0.15), r = unit(cross([0, 0, 1], o)), u = cross(o, r), m = S.v(add(c, o, 0.035), o, uvAt('white', 0.5, 0.5), 1.75, 0.6), e = Array.from({ length: 6 }, (_, j) => S.v(add(add(c, r, Math.cos(j * 1.047) * s), u, Math.sin(j * 1.047) * s), o, uvAt('white', 0.5, 0.5), 1.35, 0.7)); e.forEach((_, j) => S.i.push(m, e[j], e[(j + 1) % 6])); } return S.geo();
+// a giant mushroom's cap after Unreal's GlowTree and GlowMushroom: a dark dappled crown that takes the light, a wavy rim, and gills underneath that shine; little ones stand round its foot.
+// The second number of leafK is how much a corner shines by itself (see capMaterial)
+function cap(lod) {
+  const S = new Shape(5), W = uvAt('white', 0.5, 0.5), one = (x0, y0, z0, k, tilt, n, rings, seed, spots) => {
+    const ca = Math.cos(tilt), sa = Math.sin(tilt), at = (p) => [x0 + (p[0] * ca + (p[1] - 1.6) * sa) * k, y0 + (1.6 + (p[1] - 1.6) * ca - p[0] * sa) * k, z0 + p[2] * k], dir = (o) => unit([o[0] * ca + o[1] * sa, o[1] * ca - o[0] * sa, o[2]]);
+    const rim = (t) => 1 + 0.035 * Math.sin(t * 5 + seed) + 0.02 * Math.sin(t * 9 + seed * 2), R = 1.22, H = 0.82, rows = []; // crown, from the top to the rolled rim
+    for (let i = 0; i <= rings; i++) { const e = (i / rings) * 1.72, q = Math.sin(Math.min(e, 1.5708)) * (e > 1.5708 ? 1 - (e - 1.5708) * 0.35 : 1), y = 1.64 + Math.cos(e) * H; rows.push(Array.from({ length: n + 1 }, (_, j) => { const t = (j / n) * 6.2832, w = 1 + (rim(t) - 1) * q * q, x = Math.cos(t) * R * q * w, z = Math.sin(t) * R * q * w, m = 0.5 + 0.5 * Math.sin(x * 3.1 + seed + 1.3 * Math.sin(z * 2.7)) * Math.sin(z * 3.3 + 1.1 * Math.sin(x * 2.3 + seed)), edge = clamp((q - 0.86) / 0.14) * (e > 1.2 ? 1 : 0); return S.v(at([x, y + 0.05 * Math.sin(t * 5 + seed) * q * q * q, z]), dir([Math.cos(t) * Math.sin(e), Math.cos(e) + 0.05, Math.sin(t) * Math.sin(e)]), W, mix(0.13 + 0.27 * m, 0.8, edge * 0.75) * mix(1.12, 0.86, q), 1, edge * 0.4); })); }
+    const G = [[1, 1.5], [0.62, 1.68], [0.2, 1.78]], gr = G.map(([q, y], i) => Array.from({ length: n + 1 }, (_, j) => { const t = (j / n) * 6.2832, c = R * q * 0.955 * (i ? 1 : rim(t)), low = j % 2; return S.v(at([Math.cos(t) * c, y - (low ? 0.07 * q : 0) + (i ? 0 : 0.05 * Math.sin(t * 5 + seed)), Math.sin(t) * c]), dir([0, -1, 0]), W, (low ? 1.5 : 0.6) * [1, 0.95, 0.8][i], 0.8, 1); }));
+    for (const T of [rows, [rows[rings], gr[0]], gr]) for (let i = 0; i < T.length - 1; i++) for (let j = 0; j < n; j++) S.quad(T[i][j + 1], T[i][j], T[i + 1][j], T[i + 1][j + 1]);
+    for (let q = 0; q < spots; q++) { const t = q * 2.4 + seed, e = 0.22 + Math.sqrt((q + 0.5) / spots) * 0.98, o = [Math.sin(e) * Math.cos(t), Math.cos(e), Math.sin(e) * Math.sin(t)], c = [o[0] * R, 1.64 + o[1] * H, o[2] * R], s = S.u(0.05, 0.15) * (1.15 - 0.5 * e / 1.3), nn = unit([o[0] / R, o[1] / H, o[2] / R]), u1 = unit(cross([0.3, 0.1, 1], nn)), u2 = cross(nn, u1), mid = S.v(at(add(c, nn, 0.06)), dir(nn), W, 1.5, 0.75, 0.3), ring = Array.from({ length: 8 }, (_, j) => { const w = (j / 8) * 6.2832, z = s * (1 + 0.22 * Math.sin(w * 2 + q) + 0.12 * Math.sin(w * 3 + q * 2)); return S.v(at(add(add(add(c, u1, Math.cos(w) * z), u2, Math.sin(w) * z), nn, 0.034 - z * z * 0.3)), dir(add(nn, add([u1[0] * Math.cos(w), u1[1] * Math.cos(w), u1[2] * Math.cos(w)], u2, Math.sin(w)), 0.5)), W, 1.12, 0.85, 0.2); }); ring.forEach((_, j) => S.i.push(mid, ring[j], ring[(j + 1) % 8])); }
+  };
+  one(0, 0, 0, 1, 0.07, [36, 18, 10][lod], [10, 6, 4][lod], 1.3, [17, 9, 0][lod]);
+  if (lod < 2) for (const [t, q, k, l] of [[0.5, 0.78, 0.30, 0.16], [2.6, 0.92, 0.21, -0.12], [4.3, 0.72, 0.38, 0.1]].slice(0, lod ? 2 : 3)) { const x = Math.cos(t) * q, z = Math.sin(t) * q; one(x, -0.02, z, k, l, lod ? 8 : 14, lod ? 3 : 5, t * 3, lod ? 0 : 5); S.tube([[x, -0.05, z], [x + l * 0.2 * k, 0.8 * k, z], [x, 1.72 * k, z]], [0.34 * k, 0.2 * k, 0.22 * k], lod ? 5 : 8, 'white', (p, i) => { const c = mix(0.24, 0.44, i); return [c, c * 0.88, c * 0.7]; }); }
+  return S.geo();
 }
 function stem(lod) { const S = new Shape(6); lathe(S, lod ? [[0.46, -0.05], [0.26, 0.6], [0.22, 1.3], [0.25, 1.8]] : [[0.46, -0.05], [0.33, 0.22], [0.24, 0.8], [0.22, 1.3], [0.25, 1.8]], lod ? 6 : 10, (i, j) => { const k = (lod ? 0.93 : j % 2 ? 0.86 : 1) * (lod ? [0.5, 0.86, 0.95, 0.6][i] : [0.5, 0.72, 0.9, 0.95, 0.6][i]); return [0.42 * k, 0.37 * k, 0.29 * k]; }, 0, 0, true); lathe(S, [[0.23, 1.32], [0.42, 1.12], [0.4, 1.09]].slice(0, lod ? 2 : 3), lod ? 6 : 10, (i, j) => [0.45, j % 2 ? 0.32 : 0.42, 0.25][i], 0); return S.geo(); }
 function cactus(lod) {
@@ -309,6 +319,9 @@ const LEAF_DOT = `uniform vec3 diffuse, fogColor; uniform float opacity, alphaTe
     gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, vFogK );
     #include <dithering_fragment>
   }`;
+// the lit plants' material, for things that shine in places: how much is in leafK.y, and they do not sway
+const capShine = { value: 0.5 };
+function capMaterial() { const m = plantMaterial(2.1), was = m.onBeforeCompile; m.onBeforeCompile = (sh, x) => { was(sh, x); sh.uniforms.uShine = capShine; sh.vertexShader = 'uniform float uShine;\n' + sh.vertexShader.replace(SWAY, '#include <begin_vertex>').replace('vFogK = smoothstep', 'vLit = mix( vLit, vColor.rgb * uShine, leafK.y ); vFogK = smoothstep'); }; m.customProgramCacheKey = () => 'plantcap'; return m; }
 function plantMaterial(gain, basic) {
   const m = basic ? new MeshBasicMaterial({ map: leafTex, vertexColors: true }) : new MeshLambertMaterial({ map: leafTex, vertexColors: true, side: DoubleSide, alphaTest: 0.45, alphaToCoverage: GLASS }); m.color.setScalar(gain);
   m.onBeforeCompile = (sh) => {
@@ -316,7 +329,7 @@ function plantMaterial(gain, basic) {
     sh.vertexShader = '#ifdef USE_SHADOWMAP\n#define LEAF_SHADE\n#endif\n#undef USE_SHADOWMAP\n#undef USE_FOG\n' + LEAF_VARS + sh.vertexShader.replace('#include <common>', '#include <common>\n#include <packing>').replace('#include <project_vertex>', LEAF_LIGHT); sh.fragmentShader = LEAF_DOT;
   }; m.customProgramCacheKey = () => 'plant' + (basic ? 1 : 0); return m;
 }
-const shiny = [], shine = (m) => { shiny.push(m); return m; }; export const dimShine = (k) => { for (const m of shiny) m.color.setScalar(k); }; // what shines by itself is softer to a night eye
+const shiny = [], shine = (m) => { shiny.push(m); return m; }; export const dimShine = (k) => { for (const m of shiny) m.color.setScalar(k); capShine.value = 0.5 + 0.35 * (1 - k); /* by night the gills are the light of the wood */ }; // what shines by itself is softer to a night eye
 function stoneMaterial() {
   const m = new MeshLambertMaterial({ map: groundTex, vertexColors: true });
   m.onBeforeCompile = (sh) => {
@@ -437,13 +450,13 @@ function grassCarpet(parent, mat, { hAt, groundColor, collide, bare }) {
 export function dressNature(I, { hAt, groundColor, collide, bare, region, sunDir, time, grass, terrain, dry = null }) {
   softShadowRim(); leafSheet(); groundSheet(); sun = sunDir; wind = time; groundMaterial(terrain);
   const leaf = (band, o) => banded(plantMaterial(2.1), band, o), leaves = leaf([0, 0, 150, 170], { see: 3 }), glow = shine(plantMaterial(1, true)), rock = stoneMaterial(),
-    TREES = TREE.map((b, i) => leaf(b, i ? {} : { see: 9 })), THINGS = THING.map((b, i) => leaf(b, i ? {} : { see: 3 })), GLOWS = [...TREE].map((b) => shine(banded(plantMaterial(1, true), b))), ROCKS = THING.map((b, i) => banded(stoneMaterial(), b, i ? {} : { see: 3 })), meadow = leaf([0, 0, 52, 82], { small: true }), tall = leaf([0, 0, 30, 54], { small: true }), lawn = leaf([0, 0, 22, 30], { small: true, grass: true }), T = (f, ...a) => [f(...a, 0), f(...a, 1), f(...a, 2)];
+    TREES = TREE.map((b, i) => leaf(b, i ? {} : { see: 9 })), THINGS = THING.map((b, i) => leaf(b, i ? {} : { see: 3 })), capM = capMaterial(), CAPS = TREE.map((b) => banded(capMaterial(), b, { see: 3 })), GLOWS = [...TREE].map((b) => shine(banded(plantMaterial(1, true), b))), ROCKS = THING.map((b, i) => banded(stoneMaterial(), b, i ? {} : { see: 3 })), meadow = leaf([0, 0, 52, 82], { small: true }), tall = leaf([0, 0, 30, 54], { small: true }), lawn = leaf([0, 0, 22, 30], { small: true, grass: true }), T = (f, ...a) => [f(...a, 0), f(...a, 1), f(...a, 2)];
   // puts the things of one list into the scene in several shapes; pick(entry, number) says which. Whoever asks for a thing by its number still finds it.
   const split = (inst, kinds, pick, mat = leaves, wide = 1) => { // wide: small light things share a bigger patch of land, so they take fewer draws
     const Inst = inst.constructor, subs = kinds.map((g) => Object.assign(new Inst(inst.scene, g[0], mat, inst.cell && inst.cell * wide, inst.cast, inst.far), { kind: g })), where = [];
     inst.list.forEach((it, i) => { const s = subs[kinds.length > 1 ? pick(it, i) : 0]; where.push([s, s.list.length]); s.list.push(it); });
     inst.at = (i) => { const [s, j] = where[i]; return s.at(j); };
-    inst.build = () => { for (const s of subs) { if (!s.build()) continue; for (const [m] of s.map) m.receiveShadow = mat === rock; if (s.kind.length > 1) addLod(s, s.kind, (i) => (mat === rock ? ROCKS : mat === glow ? GLOWS : s.kind.length > 2 ? TREES : THINGS)[i], s.kind.length > 2 ? TREE : THING); } return (inst.mesh = subs.find((s) => s.mesh)?.mesh || null); };
+    inst.build = () => { for (const s of subs) { if (!s.build()) continue; for (const [m] of s.map) m.receiveShadow = mat === rock; if (s.kind.length > 1) addLod(s, s.kind, (i) => (mat === rock ? ROCKS : mat === glow ? GLOWS : mat === capM ? CAPS : s.kind.length > 2 ? TREES : THINGS)[i], s.kind.length > 2 ? TREE : THING); } return (inst.mesh = subs.find((s) => s.mesh)?.mesh || null); };
   };
   const pair = (top, trunk) => { trunk.at = (i) => top.at(i); trunk.build = () => null; }; // trunk and leaves are one mesh now
   const spot = (it) => (Math.abs(Math.round(it[0] * 7.3 + it[2] * 3.1)) % 97) / 97, bog = (it) => { const r = region(it[0], it[2]); return r === 'swamp' || r === 'fen'; };
@@ -462,7 +475,7 @@ export function dressNature(I, { hAt, groundColor, collide, bare, region, sunDir
   split(I.reeds, [[reeds(1), reeds(1)], [cattail(0), cattail(1)]], (it) => (spot(it) < 0.42 ? 1 : 0), leaves, 1.5); split(I.thorns, [[brambles(3)]]); split(I.flowers, [[flowers(1, false)], [flowers(2, true)]], (it) => (it[6] === 0xb08cff || it[6] === 0xc0a0e0 || it[6] === 0xffffff && spot(it) < 0.4 ? 1 : 0), meadow, 1.8); split(I.crops, [[crop(1)]], null, meadow);
   I.tufts.list = I.tufts.list.filter((it) => { if (region(it[0], it[2]) !== 'ridge') return true; it[6] = 0xb9c6d2; it[4] *= 0.8; it[5] *= 0.7; return spot(it) < 0.3; }); // on the snow: few, low and frosted
   I.tufts.far = 56; split(I.tufts, [[tallGrass(1)], [fern(2)]], (it) => { const r = region(it[0], it[2]); return (r === 'swamp' || r === 'vale') && spot(it) < 0.22 ? 1 : 0; }, tall);
-  split(I.caps, [[cap(0), cap(1), cap(2)]], null, glow, 1.5); split(I.stems, [[stem(0), stem(1)]], null, leaves, 1.5); split(I.crystals, [[crystal(1)]], null, glow);
+  split(I.caps, [[cap(0), cap(1), cap(2)]], null, capM, 1.5); split(I.stems, [[stem(0), stem(1)]], null, leaves, 1.5); split(I.crystals, [[crystal(1)]], null, glow);
   split(I.cacti, [[cactus(0), cactus(1)]]); split(I.barrels, [[barrel()], [yucca(0), yucca(1)]], (it) => { if (spot(it) >= 0.4) return 0; it[4] *= 1.4; it[5] *= 1.4; return 1; }); // a yucca's trunk stands inside the circle a barrel cactus had
   const twice = (g) => [g, g], st = [false, true].flatMap((s) => [stone(3, s), stone(17, s), stone(29, s), stone(5, s, { tall: true }), stone(8, s, { flat: true })]).map(twice); // near and far are the same shape, but only the near ones throw a shadow
   split(I.rocks, st, (it) => { const k = it[5] / it[4]; return (k > 1.7 ? 3 : k < 0.4 ? 4 : Math.floor(spot(it) * 2.999)) + (Math.max(it[4], it[5]) < 1.1 ? 5 : 0); }, rock, 1.75);

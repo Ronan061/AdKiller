@@ -7,7 +7,7 @@ export const height = (h) => 90 * Math.sin(TAU * (h / 24 - 0.25));
 export const HR = { h: START, day: 1, gold: 0, night: 0, lamp: 0, stars: 0, high: 1, low: 0, dark: false, sun: new Vector3(), moon: new Vector3(), light: new Vector3(), beam: new Color(1, 1, 1), above: new Color(1, 1, 1), fill: 1, air: new Color(1, 1, 1), tone: new Color(1, 1, 1) };
 // for shaders: tone is what the open sky's light does to a thing whose light was worked out ahead; lamps are the nearest ones, [x, y, z, how strong]
 export const EVE = { tone: { value: HR.tone }, lamp: { value: 0 }, near: { value: Float32Array.from({ length: NEAR * 4 }, () => 0) }, sky: { value: { x: 1, y: 0, z: 0, w: 1 } } };
-const GOLD = new Color(1, 0.56, 0.24), MOON = new Color(0.5, 0.68, 1), BLUE = new Color(0.33, 0.48, 1), NAVY = new Color(0.026, 0.046, 0.105), RUST = new Color(1, 0.74, 0.55), ONE = new Color(1, 1, 1), way = (v, el, az) => v.set(Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az));
+const GOLD = new Color(1, 0.56, 0.24), MOON = new Color(0.5, 0.68, 1), BLUE = new Color(0.43, 0.54, 1), NAVY = new Color(0.026, 0.046, 0.105), RUST = new Color(1, 0.74, 0.55), ONE = new Color(1, 1, 1), way = (v, el, az) => v.set(Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az));
 const now = new Vector3(); let seen = -1;
 export function pass(dt) { if (HR.dark) { HR.h = 0; return; } HR.h = (HR.h + (24 * dt * (height(HR.h) < -6 ? 2.5 : 1)) / (DAY_MIN * 60)) % 24; }
 // what the light is at hour h. It only counts when the hour has moved
@@ -17,7 +17,7 @@ export function look(h) {
   way(HR.sun, TOP * (e / 90), turn); way(HR.moon, clamp(-e * 0.4, 11, 24) * RAD, turn + Math.PI);
   if (e > -3.5) way(now, Math.max(7 * RAD, TOP * (e / 90)), turn); else now.copy(HR.moon); if (jump || now.dot(HR.light) < 0.99999) HR.light.copy(now); // in steps of a quarter of a degree, so shadows do not crawl
   const up = e > -3.5; HR.beam.copy(up ? ONE : MOON); if (up) HR.beam.lerp(GOLD, HR.gold); HR.beam.multiplyScalar(up ? HR.high : 0.17 * HR.low); // the sun, or the moon
-  HR.above.copy(BLUE).lerp(ONE, HR.day); HR.fill = mix(HR.dark ? 0.18 : 0.3, 1, HR.day); HR.air.copy(NAVY).lerp(ONE, HR.day).lerp(RUST, HR.gold * 0.55 * HR.day); HR.tone.setRGB(mix(0.13, 1, HR.day), mix(0.2, 1, HR.day), mix(0.4, 1, HR.day)).lerp(GOLD, HR.gold * 0.35 * HR.day);
+  HR.above.copy(BLUE).lerp(ONE, HR.day); HR.fill = mix(HR.dark ? 0.18 : 0.33, 1, HR.day); HR.air.copy(NAVY).lerp(ONE, HR.day).lerp(RUST, HR.gold * 0.55 * HR.day); HR.tone.setRGB(mix(0.13, 1, HR.day), mix(0.2, 1, HR.day), mix(0.4, 1, HR.day)).lerp(GOLD, HR.gold * 0.35 * HR.day);
   EVE.lamp.value = HR.lamp; const s = EVE.sky.value; s.x = HR.day; s.y = HR.gold; s.z = HR.stars; s.w = HR.high; return HR;
 }
 export const clock = (h) => { const m = Math.floor(h * 6) * 10, a = Math.floor(m / 60) % 24; return `${a % 12 || 12}:${String(m % 60).padStart(2, '0')} ${a < 12 ? 'AM' : 'PM'}`; };

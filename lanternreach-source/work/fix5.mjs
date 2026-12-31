@@ -1,0 +1,7 @@
+import fs from 'fs'; const F = {}; const r = (f, a, b) => { F[f] ??= fs.readFileSync('src/' + f, 'utf8'); if (F[f].split(a).length !== 2) throw new Error(f + ' ' + a); F[f] = F[f].replace(a, () => b); }; const N = 'nature.js';
+r(N, 'mix(0.30 + 0.34 * m, 0.85, edge * 0.7)', 'mix(0.13 + 0.27 * m, 0.8, edge * 0.75)'); r(N, 'W, (low ? 1.05 : 0.42) * [0.95, 0.85, 0.6][i], 1, low ? 0.95 : 0.7)', 'W, (low ? 1.5 : 0.6) * [1, 0.95, 0.8][i], 0.8, 1)');
+r(N, 'add(c, nn, 0.045)', 'add(c, nn, 0.06)'); r(N, 'nn, 0.012 - z * z * 0.32)', 'nn, 0.034 - z * z * 0.3)');
+r(N, 'capShine.value = 0.62 - 0.2 * (1 - k);', 'capShine.value = 0.5 + 0.35 * (1 - k); /* by night the gills are the light of the wood */');
+r('hours.js', 'HR.dark ? 0.18 : 0.3', 'HR.dark ? 0.18 : 0.33');
+r('main.js', 'new THREE.PointsMaterial({ color: 0x8a6a42, size: 0.7 }))', 'gritMat())'); r('main.js', 'const PORTAL_T = {', "const gritMat = () => { const m = new THREE.PointsMaterial({ color: 0x8a6a42, size: 0.42 }); m.onBeforeCompile = sh => { sh.uniforms.uTone = EVE.tone; sh.fragmentShader = 'uniform vec3 uTone;\\n' + sh.fragmentShader.replace('#include <map_particle_fragment>', '{ vec2 q = gl_PointCoord - 0.5; if ( dot( q, q ) > 0.2 - 0.09 * sin( atan( q.y, q.x ) * 3.0 ) ) discard; diffuseColor.rgb *= uTone; }'); }; return m; }; // grains, not squares\nconst PORTAL_T = {");
+for (const f in F) fs.writeFileSync('src/' + f, F[f]);
