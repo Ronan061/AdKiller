@@ -1,0 +1,6 @@
+import fs from 'fs'; let s = fs.readFileSync('src/main.js', 'utf8'); const a = s.indexOf("  if (k === 'herb' || k === 'goldherb'"), b = s.indexOf("  g.add(lit); g.userData.lit = lit;", a); if (a < 0 || b < 0) throw 1;
+const gone = ['mushroom', 'wool', 'wood', 'crate', 'keg', 'relic', 'lamp', 'ore', 'mound', 'eggsac', 'post', 'chalk', 'tools', 'coldlamp', 'rune', 'stones', 'trap', 'banner', 'cheese', 'totem', 'brazier'], keep = s.slice(a, b).split('\n').slice(1).filter((l) => l.trim() && !/^    /.test(l) && !gone.some((k) => l.includes(`if (k === '${k}')`))); console.log(keep.map((l) => l.slice(0, 50)).join('\n'));
+if (!keep.every((l) => l.startsWith('  else if'))) throw 2;
+s = s.slice(0, a) + `  const F = find(k), MT = houseMaterials(), put = (to, G) => { if (!G) return; for (const [i, geo] of G.entries()) if (geo) { const o = new THREE.Mesh(geo, i ? MT.glow : MT.solid); o.castShadow = o.receiveShadow = !i; to.add(o); } };
+  if (F) { put(g, F.still); put(lit, F.lit); if (k === 'brazier') { const b = blaze([[0, 1.3, 0, 0.5, 0.95, WARM, 4, 0.5]]); b.renderOrder = 4; lit.add(b); } } // finds.js
+` + keep.join('\n') + '\n' + s.slice(b); s = s.replace("import { wain, WHEEL } from './goods.js';", "import { wain, WHEEL } from './goods.js';\nimport { find } from './finds.js';"); fs.writeFileSync('src/main.js', s);
