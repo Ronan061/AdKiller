@@ -484,19 +484,24 @@ export function stepAside() {}
 /* ---------- grass round you ----------
    One mesh of small grass patches that follows you: a patch that falls behind is planted again ahead, always the same way in the same spot. */
 function grassCarpet(parent, mat, { hAt, groundColor, collide, bare }) {
-  const S = new Shape(31), up = () => [0, 1, 0]; for (let i = 0; i < 3; i++) { const a = i * 1.05 + 0.2, u0 = [0, 0.5, 0.25][i], w = 0.74; S.card([Math.cos(a + 1.5) * (i - 1) * 0.34, 0.14, Math.sin(a + 1.5) * (i - 1) * 0.34], [Math.cos(a) * w, 0, Math.sin(a) * w], [Math.cos(a + 1.57) * (i % 2 ? 0.1 : -0.1), 0.17, Math.sin(a + 1.57) * (i % 2 ? 0.1 : -0.1)], 'grassA', up, (p) => (p[1] < 0.1 ? [0.5, 0.56, 0.5] : [0.82, 1.02, 0.7]), { sway: (p) => (p[1] > 0.2 ? 0.12 : 0), u0, u1: u0 + 0.5 }); }
+  // Dec 31: six short tufts that lean outward, each its own way. Three wide upright strips stood there before, and from the player's height one saw their upper edges: straight lines all over the lawn
+  const S = new Shape(31), up = () => [0, 1, 0]; for (let i = 0; i < 6; i++) { const t = i * 2.4 + 0.3, r = i ? 0.24 + i * 0.075 : 0.05, a = t + 1.57 + [0, 0.5, -0.6, 0.35, -0.3, 0.65][i], w = 0.27 + (i % 3) * 0.05, u0 = [0, 0.6, 0.2, 0.75, 0.4, 0.08][i], l = 0.11 + (i % 2) * 0.05, y = 0.15 + (i % 3) * 0.018, ox = Math.sin(a), oz = -Math.cos(a), out = ox * Math.cos(t) + oz * Math.sin(t) < 0 ? -1 : 1;
+    S.card([Math.cos(t) * r + ox * l * out, y - 0.03, Math.sin(t) * r + oz * l * out], [Math.cos(a) * w, 0, Math.sin(a) * w], [ox * l * out, y, oz * l * out], 'grassA', up, (p) => (p[1] < 0.1 ? [0.5, 0.56, 0.5] : [0.82, 1.02, 0.7]), { sway: (p) => (p[1] > 0.2 ? 0.12 : 0), u0, u1: u0 + w / 1.48 }); }
   const step = 1.2, N = PC ? 96 : 72, n = N * N, geo = S.geo(), M = new InstancedMesh(geo, mat, n), m = new Matrix4(), c = new Color(), had = new Int32Array(n * 2).fill(1e9), hash = (i, j, k) => { let h = (Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(k, 2147483647)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
-  for (let i = 0; i < n; i++) { M.setMatrixAt(i, m.makeScale(0, 0, 0)); M.setColorAt(i, c); } M.frustumCulled = false; M.receiveShadow = true; M.castShadow = false; parent.add(M); let lx = 1e9, lz = 1e9, grown = 0; const grows = new Uint8Array(n);
+  M.setColorAt(0, c); M.count = 0; const MM = new Float32Array(n * 16), CC = new Float32Array(n * 3); /* every patch; the mesh itself gets only those near enough to be seen */ M.frustumCulled = false; M.receiveShadow = true; M.castShadow = false; parent.add(M); let lx = 1e9, lz = 1e9, lw = 0; const grows = new Uint8Array(n);
   return (x, z) => {
-    if (Math.abs(x - lx) + Math.abs(z - lz) < 1 || !parent.visible) return; lx = x; lz = z; const ci = Math.round(x / step), cj = Math.round(z / step); let changed = false;
+    const w = HERE.value.w; if ((Math.abs(x - lx) + Math.abs(z - lz) < 1 && Math.abs(w - lw) < 0.03) || !parent.visible) return; lx = x; lz = z; lw = w; const ci = Math.round(x / step), cj = Math.round(z / step);
     for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) {
-      const gi = ci - N / 2 + a, gj = cj - N / 2 + b, k = (((gi % N) + N) % N) * N + (((gj % N) + N) % N); if (had[k * 2] === gi && had[k * 2 + 1] === gj) continue; had[k * 2] = gi; had[k * 2 + 1] = gj; changed = true;
+      const gi = ci - N / 2 + a, gj = cj - N / 2 + b, k = (((gi % N) + N) % N) * N + (((gj % N) + N) % N); if (had[k * 2] === gi && had[k * 2 + 1] === gj) continue; had[k * 2] = gi; had[k * 2 + 1] = gj;
       const px = (gi + hash(gi, gj, 1) * 0.9) * step, pz = (gj + hash(gi, gj, 2) * 0.9) * step, h = hAt(px, pz); let s = 0;
       if (h > 0.5 && h < 26 && !bare(px, pz)) { groundColor(px, pz, c); const gr = c.g / c.r, bg = c.b / c.g; s = clamp((gr - 0.86) * 3.2) * clamp((0.72 - bg) * 6); if (s > 0.05) { const e = 0.5, dx = hAt(px + e, pz) - hAt(px - e, pz), dz = hAt(px, pz + e) - hAt(px, pz - e); if (Math.abs(dx) + Math.abs(dz) > 1.3) s = 0; else { const [qx, qz] = collide(px, pz, 0.25); if (qx !== px || qz !== pz) s = 0; else {
         s *= 0.72 + hash(gi, gj, 3) * 0.62; const r = hash(gi, gj, 4) * 6.283, ca = Math.cos(r) * s, sa = Math.sin(r) * s, sy = s * (0.8 + hash(gi, gj, 5) * 0.55); // leaned with the slope so it never floats
         m.set(ca, 0, sa, px, dx * ca - dz * sa, sy, dx * sa + dz * ca, h - 0.03, -sa, 0, ca, pz, 0, 0, 0, 1); const v = 0.92 + hash(gi, gj, 6) * 0.3, y = hash(gi, gj, 7); c.setRGB(Math.min(c.r, c.g * 0.72) * v * (0.8 + y * 0.4), c.g * v, c.b * v); } } } }
-      const g = s > 0.05 ? 1 : 0; grown += g - grows[k]; grows[k] = g; if (!g) m.makeScale(0, 0, 0); M.setMatrixAt(k, m); M.setColorAt(k, c);
-    } if (changed) { M.visible = grown > 0; M.instanceMatrix.needsUpdate = true; M.instanceColor.needsUpdate = true; } }; // no patch grows on stone, sand or snow
+      if ((grows[k] = s > 0.05 ? 1 : 0)) { m.toArray(MM, k * 16); c.toArray(CC, k * 3); }
+    }
+    const A = M.instanceMatrix.array, D = M.instanceColor.array, far = (30 * w + 3.2) ** 2; let q = 0; // the blades are gone at 30 m times w (lawn's band); 3.2: a patch's own size and what you walk before this runs again
+    for (let k = 0; k < n; k++) { if (!grows[k]) continue; const o = k * 16; if ((MM[o + 12] - x) ** 2 + (MM[o + 14] - z) ** 2 > far) continue; for (let i = 0; i < 16; i++) A[q * 16 + i] = MM[o + i]; for (let i = 0; i < 3; i++) D[q * 3 + i] = CC[k * 3 + i]; q++; }
+    M.count = q; M.visible = q > 0; M.instanceMatrix.needsUpdate = true; M.instanceColor.needsUpdate = true; }; // no patch grows on stone, sand or snow
 }
 
 /* ---------- putting it all in ---------- */
