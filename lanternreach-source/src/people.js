@@ -80,7 +80,7 @@ const traits = (id) => { const T = {}; for (const m of (TRAITS[id] || '').matchA
 function build(o) { // how this body differs from the one the clothes were cut on
   const W = o.big ? 1.13 : o.thin ? 0.9 : 1, D = o.big ? 1.12 : o.thin ? 0.92 : 1, F = o.f ? 1 : 0, r = (k, a) => (((o.h >>> k) % 32) / 31 - 0.5) * 2 * a;
   const face = { jaw: r(2, 0.13) + (o.big ? 0.08 : 0) - F * 0.03, long: r(7, 0.09), wide: r(12, 0.045), nose: 0.003 + r(17, 0.0065), nw: r(22, 0.2), cheek: r(4, 0.006), brow: r(9, 0.0035), tilt: r(14, 0.12), lip: r(19, 0.003), eye: r(24, 0.07), chin: r(27, 0.006) };
-  const T = o.face, q = (k) => T[k] || 0; if (T) { for (const [k, m] of [['w', 'wide'], ['j', 'jaw'], ['nl', 'nose'], ['nw', 'nw'], ['cb', 'cheek'], ['l', 'lip'], ['cl', 'long']]) if (T[m === 'long' ? 'cl' : k]) face[m] *= 0.3; face.wide += q('w') * 0.07; face.jaw += q('j') * 0.17; } // a chosen feature wins from a drawn one
+  const T = o.face, q = (k) => (T[k] || 0) * 2.1; if (T) { for (const [k, m] of [['w', 'wide'], ['j', 'jaw'], ['nl', 'nose'], ['nw', 'nw'], ['cb', 'cheek'], ['l', 'lip'], ['cl', 'long']]) if (T[m === 'long' ? 'cl' : k]) face[m] *= 0.3; face.wide += q('w') * 0.055; face.jaw += q('j') * 0.13; } // a chosen feature wins from a drawn one
   const shift = (x) => (W - 1) * x - F * 0.013 * Math.sign(x); // arms move out or in with the shoulders
   const at = (q, side) => [q[0] * side + shift(q[0] * side), q[1], q[2]];
   const flesh = (v, limb) => { // cloth and armour
@@ -94,7 +94,7 @@ function build(o) { // how this body differs from the one the clothes were cut o
     if (T) { // the named ones
       const nose = g(0, 0.1, 0.112, 0.024), tip = g(0, 0.094, 0.122, 0.016), bridge = g(0, 0.127, 0.098, 0.019), full = g(0.05, 0.062, 0.062, 0.034), bone = g(0.056, 0.104, 0.062, 0.025), brow = g(0.034, 0.158, 0.085, 0.024), mouth = Math.exp(-(((y - 0.056) / 0.016) ** 2)) * ss(0.05, 0.08, z), chin = ss(0.05, 0.012, y) * ss(0.0, 0.05, z) * hd, ear = hair ? 0 : g(0.082, 0.112, -0.004, 0.034);
       const dy = -nose * 0.011 * q('nl') + tip * 0.005 * q('nt') + mouth * 0.006 * q('mh') + brow * 0.007 * q('bh') - chin * 0.013 * q('cl') + ear * (y - 0.112) * 0.5 * q('e');
-      z += nose * 0.009 * q('nl') + tip * 0.009 * q('nt') + bridge * 0.011 * q('nb') + full * 0.007 * q('ch') + bone * 0.004 * q('cb') + brow * 0.01 * q('bd') + mouth * 0.005 * q('l') + chin * 0.006 * q('cl'); x += x * (nose * 0.5 * q('nw') + tip * 0.35 * q('nt') + mouth * 0.24 * q('mw') + chin * 0.36 * q('cw')) + s * (full * 0.013 * q('ch') + bone * 0.009 * q('cb') + ear * 0.017 * q('e')); y += dy; }
+      z += nose * 0.009 * q('nl') + tip * 0.009 * q('nt') + bridge * 0.011 * q('nb') + full * 0.007 * q('ch') + bone * 0.004 * q('cb') + brow * 0.01 * q('bd') + mouth * 0.005 * q('l') + chin * 0.006 * q('cl'); x += x * (nose * 0.5 * q('nw') + tip * 0.35 * q('nt') + mouth * 0.24 * q('mw') + chin * 0.26 * Math.exp(-((ax / 0.05) ** 2)) * q('cw')) + s * (full * 0.013 * q('ch') + bone * 0.009 * q('cb') + ear * 0.017 * q('e')); y += dy; }
     x *= 1 + (face.wide + face.jaw * ss(0.115, 0.02, y)) * hd; if (y < 0.13) y = 0.13 + (y - 0.13) * (1 + face.long * hd); return [x, y + HEAD[1], z + HEAD[2]]; };
   const eye = (v) => { const s = v[0] < 0 ? -1 : 1, c = [0.0355 * s, HEAD[1] + 0.1345, HEAD[2] + 0.0765], k = 1 + face.eye; return skull([c[0] + (v[0] - c[0]) * k, c[1] + (v[1] - c[1]) * k, c[2] + (v[2] - c[2])]); };
   return { flesh, skull, eye, shift, at, W, tall: 1 + r(1, 0.025) - F * 0.028 + (o.big ? 0.015 : 0) };
