@@ -1,5 +1,6 @@
 // Hollowmere's new look: puts the houses in the world and builds the townsfolk.
 // buildHollowmere() is called once from world.js, townsperson() from main.js where the villagers are made.
+import { shadeFar } from './nature.js';
 import { farther } from './far.js';
 import { BufferAttribute, BufferGeometry, Bone, DoubleSide, Group, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, Skeleton, SkinnedMesh, Sphere, SRGBColorSpace, Texture, Vector3 } from 'three';
 import { DESIGNS } from './village-houses.js';
@@ -75,7 +76,7 @@ export function buildHollowmere(parent, spots, ground) {
   });
   const walls = new Mesh(packGeometry(solid), houseMaterials().solid); walls.receiveShadow = true;
   const lights = new Mesh(packGeometry(glow), houseMaterials().glow);
-  const caster = new Mesh(packGeometry(shade), new MeshBasicMaterial({ colorWrite: false, depthWrite: false })); caster.castShadow = true;
+  const caster = new Mesh(packGeometry(shade), new MeshBasicMaterial({ colorWrite: false, depthWrite: false })); caster.castShadow = true; shadeFar(caster);
   parent.add(walls, lights, caster); return { walls, lights, caster };
 }
 

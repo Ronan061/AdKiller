@@ -1,7 +1,7 @@
 import { EVE } from './hours.js';
 // Terrain, scenery and collision for Mossbrook Vale.
 import { dressTowns } from './towns.js';
-import { addLod, dressNature, natureTick } from './nature.js';
+import { addLod, dressNature, natureTick, shadeFar } from './nature.js';
 import { dressProps, sledge } from './props.js';
 import { frostwatch as frostCity, PLACES } from './frost-city.js';
 import { sunspan } from './sun-city.js';
@@ -975,6 +975,7 @@ export function buildWorld(scene) {
   dressProps(stat, { well: wellG, shrine: shrineG, forge: forgeG, logs: logsG, tower: towerG, brazier: brazG, scarecrow: scareG, sign: signG, fire: fireG, fire2: fire2G, cart: W(FROST.cart[0], FROST.cart[1]), spring: [W(P.kettle.x - 5, P.kettle.z - 6), W(P.kettle.x + 6, P.kettle.z + 5)], pyramid: W(P.temple.x, P.temple.z) },
     { posts, glows, stakes, fpost, rail, crates }, tents.map(([x, z, ry, c]) => [...W(x, z), ry, c]), addLod);
   FARM.dress({ crops, fpost, rail, cells, scene: stat });
+  stat.traverse(o => { if (o.isMesh && !o.isInstancedMesh && o.castShadow) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere.radius * o.scale.x > 1.2) shadeFar(o); } }); // wells, stalls, towers: their shadows are seen from afar too
   { // Dec 30: nothing tall stands right before a dungeon's door. They are shrunk away, not left out, so every other plant keeps its place
     const gone = new Set(); for (const inst of [birches, birchTrunks, oaks, oakTrunks, pines, pineTrunks, caps, stems, deads, cacti, barrels, palms, palmTrunks]) for (const it of inst.list) if (beforeDoor(it[0], it[2])) { it[4] = it[5] = 1e-3; gone.add(it[0].toFixed(2) + ',' + it[2].toFixed(2)); }
     const kept = q => !gone.has(q.x.toFixed(2) + ',' + q.z.toFixed(2)); for (const L of [colliders, occl]) for (let i = L.length - 1; i >= 0; i--) if (!kept(L[i])) L.splice(i, 1);
