@@ -32,6 +32,8 @@ export function floor(x, z) {
   for (const g of C.gates) { const [l, o] = along(g, x, z); if (l > 0 && Math.abs(o) < g.w + 1) return C.T + ((g.g ?? C.T) - C.T) * ease((l - 57) / (C.RO - 57)); }
   { const [l, o] = along(C.hall, x, z); if (l > 0 && l < C.hall.end + 1 && Math.abs(o) < C.hall.w + 1) return C.T; } return null;
 }
+// the high seat at the end of the hall: where its wall stands (metres from the middle of the city), how deep the niche is, how far the steps come out and half their width
+export const SEAT = { wall: 67.65, deep: 0.38, front: 2.4, half: 2.9 };
 // round things in the way: [x, z, radius, height]
 export const SOLID = []; { const put = (a, r, q, h) => { const [x, z] = at(a, r); SOLID.push([x, z, q, h]); }; put(...C.heart, 7); for (const [a, r] of C.stalls) put(a, r, 1.55, 3); put(C.smithy[0] - 9, C.smithy[1] - 0.6, 1.5, 3); put(C.smithy[0] + 8, C.smithy[1] - 0.6, 1.2, 2); put(2, 25, 0.55, 3); }
 const FRONT = C.houses.map(([a, w, r]) => [a, w / 2 + 0.15, r - 0.1]); FRONT.push([C.falls[0], 5.4, C.falls[1] - 2.6]);
@@ -59,7 +61,7 @@ export function collide(x, z, r) { // keeps a walker of radius r out of walls, s
   }
   if (d > C.RW - r) { // the rock, with its gates and the great hall
     for (const g of C.gates) { const [l, o] = along(g, x, z); if (l > 0 && Math.abs(o) < g.w + 0.4) { const m = g.w - 0.35 - r, p = Math.max(-m, Math.min(m, o)); return p === o ? [x, z] : [x + (o - p) * Math.sin(g.a * D2R), z - (o - p) * Math.cos(g.a * D2R)]; } }
-    { const g = C.hall, [l, o] = along(g, x, z); if (l > 0 && l < g.end + 2 && Math.abs(o) < g.w + 0.4) { const w = l < C.RW + 1.6 ? 3.9 : g.w - 0.5, p = Math.max(-w + r, Math.min(w - r, o)), q = Math.min(l, g.end - 0.6 - r), c = Math.cos(g.a * D2R), s = Math.sin(g.a * D2R); return [q * c - p * s, q * s + p * c]; } }
+    { const g = C.hall, [l, o] = along(g, x, z); if (l > 0 && l < g.end + 2 && Math.abs(o) < g.w + 0.4) { const w = l < C.RW + 1.6 ? 3.9 : g.w - 0.5; let p = Math.max(-w + r, Math.min(w - r, o)), c = Math.cos(g.a * D2R), s = Math.sin(g.a * D2R); let q = Math.min(l, SEAT.wall - 0.2 - r); { const f = q - (SEAT.wall - SEAT.front - r), e = SEAT.half + r - Math.abs(p); if (f > 0 && e > 0) { if (f <= e) q -= f; else p += Math.sign(p) * e; } } return [q * c - p * s, q * s + p * c]; } }
     out(d < 64.5 ? C.RW - r : C.RO + 1.5); return [x, z];
   }
   for (const [ha, hw, hr] of FRONT) { const t = turn(a, ha), o = t * D2R * d; if (Math.abs(o) < hw + r && d > hr - r) { const side = hw + r - Math.abs(o), front = d - hr + r; if (front <= side || side > 1) out(hr - r); else [x, z] = at(ha + (Math.sign(o) * (hw + r)) / d / D2R, d); break; } }
@@ -73,7 +75,7 @@ const free = (x, y, z) => { // is this a place a camera can be?
   if (d > C.RM - 0.5 && d < C.RM + 0.9 && y < C.T + 1.3 && !(stairAt(a) && stairAt(a)[0] < 0.4)) return false; if (d > C.RM && d < C.RW && y < C.T + 0.4) return false; if (d > C.RS - 0.4 && d < C.RM && y < floor(x, z) + 0.4) return false;
   if (d < C.RW - 0.4) { if (y > roofAt(d) - 1.5) return false; if (d > 46) for (const [ha, hw, hr] of FRONT) if (d > hr - 0.3 && Math.abs(turn(a, ha) * D2R * d) < hw + 0.3 && y < C.T + 11) return false; return true; }
   for (const g of C.gates) { const [l, o] = along(g, x, z); if (l > 0 && l < C.RO + 0.6 && Math.abs(o) < g.w - 0.3) return y < floor(x, z) + g.h - 0.7 - (o / g.w) ** 2 * 2; }
-  { const g = C.hall, [l, o] = along(g, x, z); if (l > 0 && l < g.end - 0.4 && Math.abs(o) < g.w - 0.4) return y < C.T + 7.5; }
+  { const g = C.hall, [l, o] = along(g, x, z); if (l > 0 && l < SEAT.wall - 0.3 && Math.abs(o) < g.w - 0.4) return y < C.T + 7.5 && !(l > SEAT.wall - 1.6 && Math.abs(o) < 1.5 && y < C.T + 6); }
   return d > C.RO + 0.5 + Math.max(0, 0) || y > C.T + 16 + (C.RO - d) * 1.6;
 };
 // how much of the way from the hero's head to the camera is clear, 0 to 1

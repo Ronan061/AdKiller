@@ -1,0 +1,4 @@
+// can nobody walk through the high seat, and is nobody caught beside it? node work/hallwalk.mjs (plain sums, no browser)
+import { collide, floor, SEAT, CITY as C } from '../src/frost-plan.js'; const D = Math.PI / 180, a = C.hall.a * D, c = Math.cos(a), s = Math.sin(a), to = (l, o) => [l * c - o * s, l * s + o * c], back = (x, z) => [x * c + z * s, -x * s + z * c]; let inside = 0, stuck = 0, n = 0, nan = 0; const r = 0.45;
+for (let l = 57.5; l < 69.4; l += 0.1) for (let o = -6.4; o <= 6.4; o += 0.1) { n++; let [x, z] = collide(...to(l, o), r); [x, z] = collide(x, z, r); const [p, q] = back(x, z); if (!(p < 90)) nan++; if (p > SEAT.wall - SEAT.front + 0.01 && Math.abs(q) < SEAT.half - 0.01) inside++; let m = [x, z]; for (let i = 0; i < 300; i++) { const [u, v] = back(...m), dl = u > 65 && Math.abs(v) < 6.1 ? -0.08 : -0.08; m = collide(...to(u + dl, v), r); } if (back(...m)[0] > 57) stuck++; }
+console.log({ tried: n, inside, stuck, nan });
