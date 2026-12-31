@@ -1,3 +1,4 @@
+import { firstLantern, ironDoor } from './last-things.js';
 import { TALE_CHAT, TALE_TOPICS } from './tales-data.js';
 // Lanternreach: how the story in story.js shows up while you play. There is no story text in here: all of it is in story.js.
 // main.js calls initStory once, storyTick every frame, and asks storyGreet / storyTopics / storyLog for words when it draws a sheet.
@@ -137,31 +138,17 @@ function fights() {
 
 // ---------- the iron door, the First Lantern, and the Long Dark ----------
 let door = null, mouth = null, first = null, doorT = 0;
-function box(w, h, d, mat, x, y, z, p) { const m = new C.THREE.Mesh(new C.THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); p.add(m); return m; }
 function buildDoor() {
   mouth = C.mouths.find(m => m.cave === STORY_MOUTH.cave); if (!mouth) return;
-  const T = C.THREE, iron = new T.MeshLambertMaterial({ color: 0x3a3a46 }), rim = new T.MeshLambertMaterial({ color: 0x5a5866 }), glow = new T.MeshBasicMaterial({ color: 0x8a7aff });
-  door = new T.Group(); box(12.4, 9.5, 0.7, iron, 0, 4.2, 0, door);
-  for (const y of [1.4, 4.4, 7.4]) box(12.4, 0.5, 0.9, rim, 0, y, 0, door);
-  for (const x of [-4.2, 0, 4.2]) box(0.45, 9.5, 0.9, rim, x, 4.2, 0, door);
-  box(0.3, 1.1, 0.5, rim, 0, 3.1, -0.7, door); box(1.1, 0.25, 0.5, rim, 0, 2.6, -0.7, door);
-  for (const x of [-2.1, 2.1]) box(0.5, 0.5, 0.3, glow, x, 5.6, -0.45, door); // two small panes, like eyes
+  door = ironDoor(); // last-things.js
   door.position.set(mouth.x, C.hAt(mouth.x, mouth.z) - 0.3, mouth.z + 2.4); C.castAll(door); C.scene.add(door);
 }
 function buildLantern() {
-  const T = C.THREE, g = new T.Group(), brass = new T.MeshLambertMaterial({ color: 0xa8843c }), tin = new T.MeshLambertMaterial({ color: 0x6a6a72 }), stone = new T.MeshLambertMaterial({ color: 0x4a4660 });
-  const pane = new T.MeshBasicMaterial({ color: 0x5a4fae, transparent: true, opacity: 0.85 }), core = new T.MeshBasicMaterial({ color: 0xffc860 });
-  const cyl = (a, b, h, n, m, y) => { const c = new T.Mesh(new T.CylinderGeometry(a, b, h, n), m); c.position.y = y; g.add(c); return c; };
-  cyl(3.4, 4.2, 1.1, 6, stone, 0.5); cyl(1.9, 2.4, 0.5, 6, brass, 1.3); cyl(0.3, 2.3, 1.5, 6, brass, 7.1); cyl(0.7, 0.7, 0.5, 8, brass, 8);
-  for (let i = 0; i < 6; i++) {
-    const a = i / 6 * Math.PI * 2, s = new T.Group(); s.rotation.y = a; g.add(s);
-    box(1.75, 4.6, 0.12, i === 3 ? tin : pane, 0, 3.9, 1.62, s); box(0.22, 4.8, 0.22, brass, 1.0, 3.9, 1.6, s);
-  }
-  const flame = new T.Mesh(new T.SphereGeometry(0.75, 12, 10), core); flame.position.y = 3.6; flame.scale.y = 1.6; g.add(flame);
+  const T = C.THREE, { g, pane, low, high } = firstLantern(); // last-things.js
   g.position.set(CAVE_OX, C.hAt(CAVE_OX, CAVE_OZ + 266), CAVE_OZ + 266.5); C.scene.add(g);
   const halo = new T.Group(), ray = (r, h, o, y) => { const m = new T.Mesh(new T.CylinderGeometry(r, r, h, 28), new T.MeshBasicMaterial({ color: 0xffcf7a, transparent: true, opacity: o, depthWrite: false })); m.position.y = y; m.renderOrder = 3; halo.add(m); };
   ray(24, 0.04, 0.16, 0.16); ray(16, 0.04, 0.2, 0.2); ray(9, 0.04, 0.25, 0.24); halo.visible = false; g.add(halo);
-  first = { g, pane, core, flame, halo, open: null };
+  first = { g, pane, low, high, halo, open: null };
 }
 function land(dt) {
   const p = C.player, shut = !(ready('nl_door'));
@@ -173,8 +160,8 @@ function land(dt) {
     } else doorT -= dt;
   }
   if (first) {
-    const open = ready('nl_end'); first.flame.scale.setScalar((open ? 1.7 : 0.75) * (1 + Math.sin(now * 9) * 0.05)); first.flame.scale.y *= 1.5;
-    if (first.open !== open) { first.open = open; first.halo.visible = open; first.pane.color.set(open ? 0xffe6a0 : 0x5a4fae); first.core.color.set(open ? 0xfffbe6 : 0xffc860); }
+    const open = ready('nl_end');
+    if (first.open !== open) { first.open = open; first.halo.visible = open; first.pane.color.set(open ? 0xffdc94 : 0x5a4fae); first.pane.opacity = open ? 0.78 : 0.6; first.low.visible = !open; first.high.visible = open; }
   }
   const dark = longDark(), out = p.x < 1500;
   if (C.longDark) C.longDark(dark); $('stdark').classList.toggle('on', dark && out);
