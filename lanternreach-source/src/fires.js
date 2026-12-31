@@ -1,11 +1,12 @@
 // Fires that burn: cards that turn to the camera, with gas that rises, bends and is worn away toward its tips. Every fire of a place is one mesh.
 // Used by the camps and the beacon (world.js), torches, bowls and candles underground (cavern.js) and Frostwatch (frostwatch-art.js).
-import { BufferAttribute, BufferGeometry, CustomBlending, Mesh, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial, Sphere, Vector3 } from 'three';
+// Only what frost-city.js puts in window.__LRT may be imported from three here: Frostwatch's own file uses this too. 5, 201, 205: custom blending, one, one minus alpha
+import { BufferAttribute, BufferGeometry, Mesh, ShaderMaterial, Sphere, Vector3 } from 'three';
 export const fireTime = { value: 0 }, WARM = [[1.0, 0.2, 0.016], [1.0, 0.62, 0.17]];
 const mats = new Map(), hash = (i) => { const v = Math.sin(i * 91.7 + 3.1) * 43758.5453; return v - Math.floor(v); };
 function paint(time) {
   if (mats.has(time)) return mats.get(time);
-  const m = new ShaderMaterial({ transparent: true, depthWrite: false, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, uniforms: { uT: time },
+  const m = new ShaderMaterial({ transparent: true, depthWrite: false, blending: 5, blendSrc: 201, blendDst: 205, uniforms: { uT: time },
     vertexShader: `uniform float uT; attribute vec4 q; attribute vec2 s; attribute vec3 a, b; varying vec2 vQ; varying vec3 vA, vB; varying vec3 vS;
       void main() { vQ = q.xy; vA = a; vB = b; vec4 w = modelMatrix * vec4( position, 1.0 ); vec3 r = normalize( vec3( viewMatrix[0][0], 0.0, viewMatrix[2][0] ) ), c = vec3( viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1] ), u = normalize( mix( vec3( 0.0, 1.0, 0.0 ), c, 0.3 ) );
         vec3 to = cameraPosition - w.xyz; float d = length( to ); w.xyz += r * q.x * q.z * 0.5 + u * q.y * q.w * ( abs( s.y - 0.25 ) < 0.1 ? smoothstep( 0.0, 0.8, sin( uT * 0.6 + s.x * 44.0 ) ) : 1.0 ) + to / d * min( q.z * 0.3, d * 0.3 ); vS = vec3( s, q.w / q.z ); gl_Position = projectionMatrix * viewMatrix * w; }`,

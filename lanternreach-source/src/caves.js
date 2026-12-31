@@ -1,4 +1,4 @@
-import { CLEAR, GATE_BLOCKS } from './gates.js';
+import { CLEAR, GATE_BLOCKS, ringSpots } from './gates.js';
 import { STORY_CAVE, STORY_PAL, STORY_MOUTH } from './story.js'; /* story */
 // Dec 22: the heart of Rustbottom Quarry. Six towering rock spires stand on the quarry floor, and two tunnel mouths lead
 // down into the rat kobolds' caves: the Gnawtooth Warren and the Gilded Burrow, where the Rat King keeps his court.
@@ -456,7 +456,8 @@ export function buildQuarry(scene, hAt, colliders, occl) {
   { const { x, z } = CAMP, y = hAt(x, z); parts.push([tr(new THREE.ConeGeometry(2.4, 3.2, 4), x - 5, hAt(x - 5, z - 4) + 1.6, z - 4, 0, 0.7, 0), 0x6a7a4a], [tr(new THREE.BoxGeometry(1.1, 0.9, 0.9), x + 4, y + 0.45, z - 3), 0x8a6a3a], [tr(new THREE.BoxGeometry(0.9, 0.8, 0.8), x + 4.3, y + 1.3, z - 3, 0, 0.5, 0), 0x7a5a32]);
     for (let k = 0; k < 6; k++) parts.push([tr(new THREE.BoxGeometry(0.5, 0.12, 0.5), x + 4 + Math.cos(k) * 1.4, y + 0.06, z + 1 + Math.sin(k) * 1.4, 0, k, 0), 0x5a5a60]); // empty rat traps
     colliders.push({ x: x - 5, z: z - 4, r: 2.2 }, { x: x + 4, z: z - 3, r: 1 }); }
-  scene.add(dressQuarry({ parts, spires: spireGeos, camp: CAMP, hAt, pals: id => palOf(caveById(id)), floorS: tubeFloorS, mouths: mouths.map(m => ({ ...m, pal: caveById(m.cave).pal })), HW: TUBE_HW, HT: TUBE_H }));
+  for (const P of PORTALS) for (const [a, c, , w] of ringSpots(P.cave)) colliders.push({ x: P.x + a, z: P.z + c, r: w * 0.9 }); // the old stones round them
+  scene.add(dressQuarry({ parts, rings: PORTALS, spires: spireGeos, camp: CAMP, hAt, pals: id => palOf(caveById(id)), floorS: tubeFloorS, mouths: mouths.map(m => ({ ...m, pal: caveById(m.cave).pal })), HW: TUBE_HW, HT: TUBE_H }));
   for (const m of mouths) buildTubeMeshes(scene, m.tb);
   return { spires, mouths };
 }
