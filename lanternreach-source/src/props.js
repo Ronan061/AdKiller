@@ -1,6 +1,7 @@
 // Wells, forges, carts, lamps, crates, tents and camps, built from the same kit and picture sheet as the houses.
 // dressProps() is called once from buildWorld(), before the scenery is put in the scene. Everything keeps its place and size.
-import { Mesh } from 'three';
+import { blaze, WARM } from './fires.js';
+import { BufferAttribute, BufferGeometry, Mesh } from 'three';
 import { Kit, add, lin, mul, NZ, range, ROOF, sub, unit, X, Y, Z } from './village-kit.js';
 import { blanket, SNOW, snowOn } from './town-houses.js';
 import { houseMaterials, packGeometry } from './village.js';
@@ -108,10 +109,6 @@ const D = {
     for (let i = 0; i < 20; i++) k.with({ tint: mul(S, k.u(1.05, 1.25)) }, () => k.box([0, 0.75 + i * 1.5, -22.4 + i * 0.8], [6, 1.5, 1.6], 'plaster', 0, 'xXYzZ')); for (const s of [-1, 1]) for (let i = 0; i < 10; i++) k.with({ tint: mul(S, 1.0) }, () => k.box([s * 3.4, 1.9 + i * 3, -22 + i * 1.6], [0.9, 3.4, 2.6], 'plaster', 0, 'xXYzZ')); for (const sx of [-1, 1]) for (const sz of [-1, 1]) { k.with({ tint: mul(S, 1.1) }, () => { k.box([sx * 21, 4, sz * 21], [2.4, 8, 2.4], 'plaster', 0, 'xXYzZ', 0.86); k.box([sx * 21, 8.15, sz * 21], [2.7, 0.5, 2.7], 'plaster'); }); k.blob([sx * 21, 9.3, sz * 21], 1.2, [2, 1.45, 0.4], 1, 10, 6, 0); }
     const G = [2, 1.5, 0.45]; for (let i = 0; i < 4; i++) { const a = polar(i * 1.5708 + 0.785, 5, 30.4), b = polar((i + 1) * 1.5708 + 0.785, 5, 30.4); k.with({ tint: G }, () => k.face([b, a, [0, 38, 0]], k.rect('white').slice(0, 3))); } k.with({ glow: true, tint: [1.5, 1.2, 0.5] }, () => { for (let i = 0; i < 20; i++) { const p = (q) => [Math.cos((q / 20) * TAU) * 2.4, 40 + Math.sin((q / 20) * TAU) * 2.4, 0]; k.beam(p(i), p(i + 1), 0.7, 0.7, Z, { back: true, ends: false }); } }); return kitMesh(k, { shade: (p) => 0.72 + 0.28 * Math.min(1, Math.max(0, (p[1] % 6) / 2.2)) });
   },
-  bigfire() { return [flames(2.1, 7, 0.8), null]; },
-  bigfire2() { return [flames(1.4, 4, 0.42), null]; },
-  fire() { return [flames(0.95, 5, 0.34), null]; },
-  fire2() { return [flames(0.62, 3, 0.18), null]; },
   brazier() { const k = new Kit(103); for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU; k.stone(polar(a, 0.88, 0.14), [0.62, 0.3, 0.46], -a + 1.57); } for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; k.stone(polar(a, 0.48, 0.34), [0.5, 0.26, 0.5], -a + 1.57); } const t = [1.25, 1.25, 1.35]; k.with({ tint: t }, () => { for (let i = 0; i < 4; i++) { const a = i * 1.5708 + 0.78; k.beam(polar(a, 0.52, 0.4), polar(a, 0.2, 1.3), 0.09, 0.09, [Math.cos(a), 0, Math.sin(a)], { back: true }); k.beam(polar(a, 0.2, 1.3), polar(a, 0.9, 2.05), 0.08, 0.08, [Math.cos(a), 0, Math.sin(a)], { back: true }); } k.tube([0, 1.35, 0], [0, 1.45, 0], 0.27, 0.27, 10, 'iron', { cap: 'iron' }); k.tube([0, 1.7, 0], [0, 2.4, 0], 0.55, 1.1, 14, 'iron', { rings: 2, bulge: 0.08 }); k.tube([0, 2.34, 0], [0, 2.42, 0], 1.13, 1.15, 14, 'iron'); }); k.with({ tint: [0.2, 0.17, 0.15] }, () => k.tube([0, 2.28, 0], [0, 2.3, 0], 1.02, 1.02, 14, 'iron', { cap: 'iron' })); return kitMesh(k); },
   tower() { // the old watchtower: battered stone, broken crown, a barred door and slits
     const k = new Kit(107), n = 14, R = (y) => 4.8 - 0.8 * Math.min(1, y / 10.5) + (y > 10.2 ? 0.25 : 0), P = (i, y, d = 0) => polar(-(i / n) * TAU, R(y) + d, y), Q = range(0, 10.5, 8); for (let r = 0; r < Q.length - 1; r++) for (let i = 0; i < n; i++) { const A = P(i, Q[r]), B = P(i + 1, Q[r]), C = P(i + 1, Q[r + 1]), E = P(i, Q[r + 1]), u = (r + i) % 3 * 0.2; k.with({ tint: mul([1, 1, 1], k.u(0.92, 1.08)) }, () => k.face([A, B, C, E], k.rect('stone', u, ((r * 5) % 4) * 0.12, u + 0.6, ((r * 5) % 4) * 0.12 + 0.6))); }
@@ -120,8 +117,6 @@ const D = {
     k.ivy([3.2, 0.3, 3.1], unit([-1, 0, 1]), unit([1, 0, 1]), 3.4, 6.5, 260); k.ivy([-3.4, 0.3, -2.9], unit([1, 0, -1]), unit([-1, 0, -1]), 3.2, 5, 200); return kitMesh(k, { shade: (p) => 0.62 + 0.38 * Math.min(1, p[1] / 3) });
   },
 };
-// tongues of flame round the middle, the same height as the plain cone the game flickers
-function flames(h, n, r) { const k = new Kit(7); for (let q = 0; q < n; q++) { const a = (q / n) * TAU, tip = q ? h * k.u(0.45, 0.75) : h * 1.05, d = q ? r * 0.75 : 0, R = q ? r * 0.62 : r * 0.95; k.smooth(); const P = [[0.55, 0], [1, 0.16], [0.82, 0.42], [0.4, 0.72], [0.02, 1]].map(([w, y], i) => Array.from({ length: 7 }, (_, j) => { const b = (j / 6) * TAU; return [Math.cos(a) * d * (1 - y * 0.6) + Math.cos(b) * R * w + Math.sin(y * 5 + q) * 0.05 * y, y * tip - h * 0.5, Math.sin(a) * d * (1 - y * 0.6) + Math.sin(b) * R * w + Math.cos(y * 4 + q) * 0.05 * y]; })); for (let i = 0; i < 4; i++) for (let j = 0; j < 6; j++) k.face([P[i][j + 1], P[i][j], P[i + 1][j], P[i + 1][j + 1]], k.rect('white')); k.g = 0; } return kitMesh(k, { shade: () => 1 })[0]; }
 function lampBox(s) { const k = new Kit(3); k.with({ tint: [1.5, 0.8, 0.22] }, () => k.box([0, 0, 0], [0.165 * s, 0.29 * s, 0.165 * s], 'white', 0, 'xXyYzZ')); k.with({ tint: [1.6, 1.35, 0.8] }, () => k.box([0, -0.02 * s, 0], [0.175 * s, 0.13 * s, 0.05 * s], 'white')); k.gidx = k.idx; k.idx = []; return kitMesh(k); }
 
 // Frostwatch's square. spots: [x, y, z, turn] in the order world.js lays them: bonfire, smithy, two stalls, gate towers, sledge
@@ -135,10 +130,11 @@ export function sledge(stat, [x, y, z, ry]) { const M = houseMaterials(), [solid
 export function dressProps(stat, known, inst, tents, lod) {
   const M = houseMaterials(), make = {}, get = (n, ...a) => make[n + a] || (make[n + a] = D[n](...a));
   const dress = (o, [solid, glow]) => { o.geometry = solid || glow; o.material = solid ? M.solid : M.glow; o.receiveShadow = !!solid; o.castShadow = !!solid; if (solid && glow) o.add(new Mesh(glow, M.glow)); };
+  const none = new BufferGeometry(); none.setAttribute('position', new BufferAttribute(new Float32Array(9), 3)); none.computeBoundingSphere();
   const at = (o, x, z) => Math.abs(o.position.x - x) < 0.02 && Math.abs(o.position.z - z) < 0.02;
   for (const o of [...stat.children]) {
-    if (!o.isMesh) continue; const g = o.geometry, flame = g === known.fire ? 'fire' : g === known.fire2 ? 'fire2' : null; if (g.type === 'ConeGeometry' && (g.parameters.radius === 0.85 || g.parameters.radius === 0.5) && g.parameters.radialSegments === 7 && o.parent === stat) { o.geometry = get(g.parameters.radius === 0.5 ? 'bigfire2' : 'bigfire')[0]; continue; }
-    if (flame) { o.geometry = get(flame)[0]; continue; } // keeps its own colour and flicker
+    if (!o.isMesh) continue; const g = o.geometry, flame = g === known.fire ? 'fire' : g === known.fire2 ? 'fire2' : null; if (g.type === 'ConeGeometry' && (g.parameters.radius === 0.85 || g.parameters.radius === 0.5) && g.parameters.radialSegments === 7 && o.parent === stat) { if (g.parameters.radius === 0.5) { o.geometry = none; continue; } const b = blaze([[0, -1.05, 0, 2.1, 3.1, WARM, 5, 1]]); o.geometry = b.geometry; o.material = b.material; o.renderOrder = 4; continue; }
+    if (flame) { if (flame === 'fire2') { o.geometry = none; continue; } const b = blaze([[0, -0.46, 0, 0.95, 1.45, WARM, 4, 0.9]]); o.geometry = b.geometry; o.material = b.material; o.renderOrder = 4; continue; } // fires.js moves it
     if (g.type === 'OctahedronGeometry' && g.parameters.radius === 0.35) { dress(o, get('shrineLamp')); continue; }
     const n = Object.keys(known).find((e) => (Array.isArray(known[e]) ? (Array.isArray(known[e][0]) ? known[e].some((q) => at(o, ...q)) : at(o, ...known[e])) : known[e] === g)), t = tents.find(([x, z]) => at(o, x, z)); if (n) dress(o, get(n)); else if (t) dress(o, get('tent', t[3]));
   }

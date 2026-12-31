@@ -12,6 +12,7 @@ import { makeSky, softBeam } from './sky.js';
 import { townsperson } from './village.js';
 import * as THREE from 'three';
 import { CRAGS, openCrags } from './crags.js';
+import { fireTime } from './fires.js';
 import { Inst as LandInst, buildWorld, hAt as hAtW, collide, deep, PW as P, P as PD, PATHS, EXT, ZE, ZE_S, DZ, SZ, ZMIN, groundColor, rng, occl, colliders, occlAround, cullScenery, treeTime, SUNW, updateGlow, waterTime, pathDist, inOutpost, inBounds } from './world.js';
 import { startSamples, boneTick, play as sample, need as needVoice, say as voice, throat, hitOn, samplesDebug } from './samples.js';
 import { startSound, duckMusic, setBiome, setMuted, snapBiome, soundDebug, setWeatherSound } from './sound.js';
@@ -2896,7 +2897,7 @@ function loop(t) {
   raf = requestAnimationFrame(loop);
   let dt = (t - last) / 1000; last = t; if (dt > 0.1) dt = 0.1; if (dt <= 0) return;
   const see = paceStep(t);
-  now += dt; treeTime.value = now; waterTime.value = now; updateGlow(now);
+  now += dt; treeTime.value = now; fireTime.value = now; waterTime.value = now; updateGlow(now);
   if (!S || !heroModel) { CITY.ask(CITY_FILE); CITY.build(4); cullT -= dt; if (cullT <= 0) { cullT = 0.25; cullScenery(SELX, SELZ); } if (see) renderer.render(scene, camera); return; }
   if (!paused) for (let k = 0; k < TS; k++) { updatePlayer(dt); updateMinions(dt); updateMobs(dt); updateShots(dt); }
   if (!paused && started) { markTowns(dt); checkPortals(); updatePortalRide(dt); } if (portalCd > 0) portalCd -= dt; updatePortalFx(dt); updateTempleFar();
@@ -2910,6 +2911,7 @@ function loop(t) {
   applyWeatherAir(); cityTick(); cragTick(); setFar(natureHere(dt, selOpen && selModel ? SELX : player.x, selOpen && selModel ? SELZ : player.z, farW, grassW)); setWeatherSound(WX.state.rain * (1 - CITY.inside), WX.state.wind * (1 - CITY.inside), thunderSoon); thunderSoon = false;
   if (dbgShot) { // test hook: look from a given spot with the sky hidden and a magenta background, and count the magenta pixels (gaps in the world)
     const o = dbgShot; dbgShot = null; if (o.p) { camera.position.set(o.p[0], o.p[1], o.p[2]); camera.lookAt(o.t[0], o.t[1], o.t[2]); } camera.updateMatrixWorld();
+    if (o.keep === 'real') { warmG.before(); renderer.render(scene, camera); warmG.after(); o.done({ n: 0, img: renderer.domElement.toDataURL('image/png') }); return; }
     const bg = scene.background.clone(), fog = scene.fog, sv = scene.userData.sky ? scene.userData.sky.visible : false, cv = clouds.visible; scene.background.setRGB(1, 0, 1); scene.fog = null; if (scene.userData.sky) scene.userData.sky.visible = false; clouds.visible = false;
     renderer.render(scene, camera); const gl = renderer.getContext(), Wd = gl.drawingBufferWidth, Hd = gl.drawingBufferHeight, buf = new Uint8Array(Wd * Hd * 4); gl.readPixels(0, 0, Wd, Hd, gl.RGBA, gl.UNSIGNED_BYTE, buf);
     const V3 = THREE.Vector3, cp = camera.position, d00 = new V3(-1, -1, 1).unproject(camera).sub(cp), d10 = new V3(1, -1, 1).unproject(camera).sub(cp), d01 = new V3(-1, 1, 1).unproject(camera).sub(cp);

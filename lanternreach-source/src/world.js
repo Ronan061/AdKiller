@@ -17,6 +17,7 @@ import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { LANTERNS as LANTERNS_W, BEACON as BEACON_W, SHRINE as SHRINE_W, SHRINES as SHRINES_W } from './data.js';
 import { W, U, S, sAt, K, Z0, ZA } from './warp.js';
+import { blaze, WARM } from './fires.js';
 import { CAVE_X0, caveFloor, caveCollide, caveInside, inTubeArea, inTubeCorridor, beforeDoor, TUBE_UNI } from './caves.js';
 
 export const EXT = 1310; // x reach of the land (the stretched snow and south are wide)
@@ -916,8 +917,7 @@ export function buildWorld(scene) {
   const brazG = merge([[tr(new THREE.CylinderGeometry(0.9, 1.2, 0.5, 8), 0, 0.25), 0x77736a], [tr(new THREE.CylinderGeometry(0.25, 0.35, 1.4, 6), 0, 1.2), 0x3a3530], [tr(new THREE.CylinderGeometry(1.1, 0.5, 0.6, 8), 0, 2.1), 0x4a4038]]);
   add(brazG, lambert(0xffffff, vc), bz.x, by, bz.z); cpush({ x: bz.x, z: bz.z, r: 1.1 });
   const beaconFire = new THREE.Group(); beaconFire.position.set(BEACON_W.x, by + 2.4, BEACON_W.z); stat.add(beaconFire);
-  beaconFire.add(new THREE.Mesh(new THREE.ConeGeometry(0.9, 2.2, 7), basic(0xff8a2a, { transparent: true, opacity: 0.9 })));
-  const bf2 = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.5, 7), basic(0xfff0a0)); bf2.position.y = -0.2; beaconFire.add(bf2);
+  beaconFire.add(blaze([[0, -1.1, 0, 2.7, 4.2, WARM, 6, 1.2]]));
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 1.0, 40, 10, 1, true), basic(0xffc85a, { transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide })); beam.position.y = 20; beaconFire.add(beam);
   beaconFire.visible = false;
   // lamp posts along roads
