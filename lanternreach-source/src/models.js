@@ -1,5 +1,6 @@
 // Characters built from smooth, rounded shapes, with jointed limbs and eased procedural animation.
 import { person as dressedPerson } from './people.js';
+import { walks } from './gait.js';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -741,8 +742,9 @@ export function animCreature(g, s, dt) {
   const u = g.userData.u, body = g.userData.body, kind = g.userData.kind;
   s.sm = lerp(s.sm || 0, s.speed, Math.min(1, dt * 7));
   const sp = Math.min(1, s.sm / 4);
-  s.ph = (s.ph || 0) + dt * (4 + s.sm * 2.1);
-  s.t = (s.t || 0) + dt;
+  s.ph = s.ph || 0; s.t = (s.t || 0) + dt; const bk0 = body.userData.k || 1;
+  if (walks(g, s, dt)) { if (s.hit > 0) { const k = 1 + Math.sin(s.hit / 0.18 * Math.PI) * 0.05; body.scale.set(k * bk0, (2 - k) * bk0, k * bk0); } else body.scale.set(bk0, bk0 * (1 + Math.sin(s.t * 2.2) * (1 - sp) * 0.012), bk0); return; }
+  s.ph += dt * (4 + s.sm * 2.1);
   const sw = Math.sin(s.ph), breath = Math.sin(s.t * (kind === 'rootjaw' ? 1.1 : 2.2)) * (1 - sp);
   if (u.hop) {
     const hp = Math.abs(sw) * sp;
@@ -772,7 +774,8 @@ export function animCreature(g, s, dt) {
   if (u.sting) u.sting.rotation.x = lerp(u.sting.rotation.x, -lunge * 0.7 + breath * 0.05, Math.min(1, dt * 14));
   // death
   if (s.dead) { s.dt = (s.dt || 0) + dt; const t = ease(Math.min(1, s.dt * 2.2)); body.rotation.z = t * Math.PI / 2 * 0.95; body.position.y = (u.fly ? u.fly * (1 - t) : 0) - t * 0.2 - Math.max(0, s.dt - 3) * 0.4; }
-  else if (body.rotation.z) { body.rotation.z = 0; s.dt = 0; }
+  else { s.dt = 0; body.rotation.z = 0; if (u.fly) { let d = g.rotation.y - (s.was ?? g.rotation.y); s.was = g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); s.turn = lerp(s.turn || 0, dt > 0.001 ? Math.max(-4, Math.min(4, d / dt)) : 0, Math.min(1, dt * 5)); body.rotation.z = -Math.max(-0.4, Math.min(0.4, s.turn * 0.15)) * sp; body.rotation.x = 0.16 * sp + 0.14 * lunge; } // flyers lean into their turns
+    else if (kind === 'toad') body.rotation.x = -0.26 * Math.cos(s.ph) * Math.sign(sw) * sp; } // up nose first, down nose first
   const bk = body.userData.k || 1;
   if (s.hit > 0) { const k = 1 + Math.sin(s.hit / 0.18 * Math.PI) * 0.08; body.scale.set(k * bk, (2 - k) * bk, k * bk); }
   else body.scale.set(bk, bk * (1 + breath * 0.015), bk);

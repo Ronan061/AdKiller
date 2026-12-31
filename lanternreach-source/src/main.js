@@ -1,6 +1,7 @@
 import { smallCrowds, TOWNS } from './folk.js';
 import { settleTowns } from './market.js';
 import { fpsBox, makePace } from './pace.js';
+import { lie } from './gait.js';
 import { cullSparks, freezeWorld, makeWarm, oneSkin } from './rig.js';
 import { cells as landCells, CITY, CITY_AT, onShown, setFar, SUN, FARM } from './world.js';
 import { natureHere, stepAside, wholeSteps } from './nature.js';
@@ -2385,7 +2386,7 @@ function updateVisuals(dt) {
   if (p.mounted && p.dead) dismount('');
   const rideY = p.mounted ? SEAT - HIP_Y + hopY(steed) : 0;
   heroModel.position.set(p.x, p.y + p.jy + rideY + (p.lift || 0), p.z); heroModel.rotation.y = p.ry; heroModel.visible = true;
-  steed.visible = !!p.mounted; if (p.mounted) { steed.position.set(p.x, p.y + p.jy, p.z); steed.rotation.y = p.ry; steedAnim.speed = p.anim.speed * 0.4; animCreature(steed, steedAnim, dt); if (!p.air) steps(p, steedAnim, 1, 1.9, true); }
+  steed.visible = !!p.mounted; if (p.mounted) { steed.position.set(p.x, p.y + p.jy, p.z); steed.rotation.y = p.ry; steedAnim.speed = p.anim.speed * 0.4; steedAnim.k = 2.5; animCreature(steed, steedAnim, dt); if (!p.air) steps(p, steedAnim, 1, 1.9, true); }
   if (p.dead) { heroModel.rotation.z = 0; heroModel.position.y = p.y - 0.4; heroModel.rotation.x = -1.3; } else heroModel.rotation.x = 0;
   animHuman(heroModel, p.anim, dt); FXS.swipe(heroModel, p.anim, 0xffe6bc); if (!p.mounted && !p.air && !p.dead && !p.cart && !p.dash) steps(p, p.anim, 0, 1, true); readyVoices(dt);
   for (const mn of minions) { mn.y = SUN.y(mn.x, mn.z, mn) ?? hAt(mn.x, mn.z); mn.g.position.set(mn.x, mn.y - (1 - mn.rise) * 1.9, mn.z); mn.g.rotation.y = mn.ry; animHuman(mn.g, mn.anim, dt); FXS.swipe(mn.g, mn.anim, 0x9dffb8); boneSteps(mn, mn.anim); mn.sh.position.set(mn.x, mn.y + 0.05, mn.z); }
@@ -2403,7 +2404,7 @@ function updateVisuals(dt) {
     }
     m.y = hAt(m.x, m.z); const sink = m.kind === 'lurker' ? Math.min(0, Math.max(-0.5, m.y)) : 0;
     m.g.position.set(m.x, Math.max(m.y, m.kind === 'lurker' ? -0.45 : m.y) - (m.kind === 'lurker' && m.y < 0 ? 0 : sink), m.z); m.g.rotation.y = m.ry;
-    if (m.g.visible) { animCreature(m.g, m.anim, dt); const u = m.g.userData.u; if (u && !u.fly && (u.legs || u.hop)) steps(m, m.anim, u.hop ? 1 : 0, m.r / 0.55); }
+    if (m.g.visible) { m.anim.wary = m.st !== 'idle' && m.st !== 'wander'; lie(m, dt, hAt); animCreature(m.g, m.anim, dt); const u = m.g.userData.u; if (u && !u.fly && (u.legs || u.hop)) steps(m, m.anim, u.hop ? 1 : 0, m.r / 0.55); }
     m.sh.position.set(m.x, Math.max(m.y, 0.02) + 0.04, m.z);
   }
   for (const n of npcs) {
@@ -2796,7 +2797,7 @@ function mpUpdate(dt) {
     const gy = hAt(o.x, o.z);
     o.g.position.set(o.x, Math.max(o.y, gy - 0.2) + (o.mounted ? SEAT - HIP_Y + (o.steed ? hopY(o.steed) : 0) : 0), o.z); o.g.rotation.y = o.ry;
     if (o.mounted && !o.steed) { o.steed = mkSteed(); o.sa = { speed: 0 }; scene.add(o.steed); }
-    if (o.steed) { o.steed.visible = o.mounted; if (o.mounted) { o.steed.position.set(o.x, Math.max(o.y, gy - 0.2), o.z); o.steed.rotation.y = o.ry; o.sa.speed = o.anim.speed * 0.5; animCreature(o.steed, o.sa, dt); } }
+    if (o.steed) { o.steed.visible = o.mounted; if (o.mounted) { o.steed.position.set(o.x, Math.max(o.y, gy - 0.2), o.z); o.steed.rotation.y = o.ry; o.sa.speed = o.anim.speed * 0.5; o.sa.k = 2; animCreature(o.steed, o.sa, dt); } }
     if (o.dead) { o.g.position.y = gy - 0.4; o.g.rotation.x = -1.3; o.anim.speed = 0; } else o.g.rotation.x = 0;
     animHuman(o.g, o.anim, dt); FXS.swipe(o.g, o.anim, 0xffe6bc); if (!o.mounted && !o.dead) steps(o, o.anim, 0, 1);
     o.sh.position.set(o.x, gy + 0.05, o.z); o.lab.position.set(o.x, Math.max(o.y, gy) + 2.6, o.z);
