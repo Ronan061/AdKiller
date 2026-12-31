@@ -1,6 +1,7 @@
 // Frostwatch, stone by stone: a round market in a hollow, a ring street above it, and one great roof of rock over all.
 import { CITY as C, at, floor, roofAt } from './frost-plan.js';
 import { forge } from './frost-forge.js';
+import { gateFront } from './frost-gate.js';
 import { add, Build, hex, rand, sub, unit } from './city-build.js';
 const D = Math.PI / 180, { T, M, RS, RM, RW, RO } = C, mix = (a, b, f) => a + (b - a) * f, ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t)), turn = (a, b) => ((a - b + 540) % 360) - 180;
 export const PARTS = 14; // eight slices of the ring, the market, the four gates' tunnels, the rock outside
@@ -148,7 +149,7 @@ export function* frostSteps() {
   const out = (an, v) => { const c = Math.cos(an), s = Math.sin(an), t = v, r = (RO + 0.6) * Math.cos((t * Math.PI) / 2) ** 0.8, y = T - 6 + 48 * Math.sin((t * Math.PI) / 2) ** 0.85, d = (rough(c * r * 0.8, y * 0.6, s * r * 0.8) - 0.5) * 11 * Math.min(1, t * 4) * (1 - t * 0.3), e = noise(c * 2.2 + 5, 1, s * 2.2) * 12 * t; return [c * (r + d * (1 - t)), y + d * 0.6 + e - 6 * t, s * (r + d * (1 - t))]; };
   const gateOut = (a, y) => C.gates.some((g) => Math.abs(turn(a, g.a)) * D * RO < g.w + 1.2 && y < (g.g ?? T) + g.h + 2.2);
   B.sheet((u, v) => out(u * 2 * Math.PI, v), 96, 20, 'rock', (u, v) => [u * 2 * Math.PI * RO, v * 62], { c: outC, flip: true, skip: (u, v) => { const p = out(u * 2 * Math.PI, v); return v < 0.35 && gateOut(u * 360, p[1]); } });
-  yield; for (const g of C.gates) outward(g.a, RO + 0.4, g.g ?? T, () => { B.part = PARTS - 1; const h = g.h + 2.8, w = g.w + 2; B.with({ tint: [1, 1, 1.04] }, () => { arched(B, [0, 0, 0.6], g.w, g.h, w, h, 3); B.ring([0, 0, 0.6], g.w, g.h, 0.6, 0.22, 'gold', [1.3, 1.15, 0.85]); B.box([0, h + 0.3, -0.6], [w * 2 + 0.9, 0.6, 3.2], 'smooth'); for (const s of [-1, 1]) B.lathe([s * (w - 0.2), -1, 0.9], [[0.95, 0], [0.95, 1.6], [0.66, 1.9], [0.6, h], [0.95, h + 0.7]], 10, 'ashlar'); }); B.with({ tint: [1.5, 1.6, 1.75] }, () => B.box([0, h + 0.75, -0.6], [w * 2 + 0.8, 0.35, 3], 'plaster', { taper: 0.94 })); B.with({ tint: PALE }, () => B.face([[-1, g.h + 0.7, 0.75], [1, g.h + 0.7, 0.75], [1, g.h + 2.7, 0.75], [-1, g.h + 2.7, 0.75]], [[0, 0], [1, 0], [1, 1], [0, 1]], 'seal')); for (const s of [-1, 1]) { B.cloth([s * (g.w + 1), g.h + 1, 0.85], 1.2, 4.4, hex(CLOTH[0], 2)); bowl(B, [s * (w + 1.6), 0, 2.6], 0.7); } if (g.main) for (const s of [-1, 1]) warden(B, [s * (w + 3.4), -0.3, 2.4], 1.25); });
+  yield; for (const g of C.gates) { outward(g.a, RO + 0.4, g.g ?? T, () => { B.part = PARTS - 1; gateFront(B, g, { bowl, cloth: hex(CLOTH[0], 2) }); }); yield; }
   return B;
 }
 /* ---------- things ---------- */

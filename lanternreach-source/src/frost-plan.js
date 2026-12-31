@@ -36,6 +36,8 @@ export function floor(x, z) {
 export const SEAT = { wall: 67.65, deep: 0.38, front: 2.4, half: 2.9 };
 // round things in the way: [x, z, radius, height]
 export const SOLID = []; { const put = (a, r, q, h) => { const [x, z] = at(a, r); SOLID.push([x, z, q, h]); }; put(...C.heart, 7); for (const [a, r] of C.stalls) put(a, r, 1.55, 3); put(C.smithy[0] - 9, C.smithy[1] - 0.6, 1.5, 3); put(C.smithy[0] + 8, C.smithy[1] - 0.6, 1.2, 2); put(2, 25, 0.55, 3); }
+// the towers of the gates and the two stone wardens before the main one (frost-gate.js), from outside
+for (const g of C.gates) for (const q of [-1, 1]) { const u = g.main ? 1 : 0.68, c = Math.cos(g.a * D2R), s = Math.sin(g.a * D2R), put = (side, z, r) => SOLID.push([c * (C.RO + 0.4 + z) + s * side * q, s * (C.RO + 0.4 + z) - c * side * q, r, 6]); put(g.w + 3.5 * u, 1.9 - 0.9 * u, 1.9 * u); if (g.main) put(g.w + 4.25, 5.45, 2.1); }
 const FRONT = C.houses.map(([a, w, r]) => [a, w / 2 + 0.15, r - 0.1]); FRONT.push([C.falls[0], 5.4, C.falls[1] - 2.6]);
 
 // the forge: a walker may cross the four bridges and stand on the islands before the furnaces

@@ -1,0 +1,4 @@
+// packs work/blender/out/warden.json into src/warden-data.js: node work/blender/warden-pack.mjs
+import fs from 'fs'; const j = JSON.parse(fs.readFileSync('work/blender/out/warden.json')); if (j.error) throw Error(j.error); const n = j.s.length, b = Buffer.alloc(n * 7 + j.i.length * 2);
+for (let i = 0; i < n * 3; i++) b.writeInt16LE(Math.round(j.p[i] * 15000), i * 2); for (let i = 0; i < n; i++) b[n * 6 + i] = Math.max(0, Math.min(255, Math.round(j.s[i] * 200))); j.i.forEach((v, k) => b.writeUInt16LE(v, n * 7 + k * 2));
+fs.writeFileSync('src/warden-data.js', `// the stone warden of the Unreal version, slimmed (work/blender/warden.py, warden-pack.mjs): ${n} points, ${j.i.length / 3} triangles; places x 15000, shade x 200, corners\nexport const LAMP_AT = ${JSON.stringify(j.was[4].map((e) => +e.toFixed(3)))}, LOW = ${j.was[2][2].toFixed(3)}, COUNT = ${n};\nexport const WARDEN = '${b.toString('base64')}';\n`); console.log(n, j.i.length / 3, b.length);
