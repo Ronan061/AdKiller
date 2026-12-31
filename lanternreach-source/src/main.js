@@ -6,6 +6,7 @@ import { find } from './finds.js';
 import { fpsBox, makePace } from './pace.js';
 import { lie } from './gait.js';
 import { nameRoom } from './names.js';
+import { sizeOf, spread } from './floats.js';
 import { cullSparks, freezeWorld, makeWarm, oneSkin } from './rig.js';
 import { cells as landCells, CITY, CITY_AT, onShown, setFar, SUN, FARM } from './world.js';
 import { farShadows, natureHere, stepAside, wholeSteps , dimShine, PC } from './nature.js';
@@ -633,7 +634,7 @@ const v3 = new THREE.Vector3();
 function floatText(txt, x, y, z, cls) {
   if (floats.length > 40) { const o = floats.shift(); o.el.remove(); }
   const el = document.createElement('div'); el.className = 'ft ' + (cls || ''); el.textContent = txt; fct.appendChild(el);
-  floats.push({ el, x: x + rnd(-0.3, 0.3), y, z: z + rnd(-0.3, 0.3), t: 0, life: cls === 'xp' || cls === 'gold' ? 1.4 : 1.0 });
+  const [w, h] = sizeOf(txt, cls); floats.push({ el, w, h, sx: 0, sy: 0, dx: 0, dy: 0, on: false, placed: false, x: x + rnd(-0.3, 0.3), y, z: z + rnd(-0.3, 0.3), t: 0, life: cls === 'xp' || cls === 'gold' ? 1.4 : 1.0 });
 }
 // Dec 30: every spark lives in one mesh and is moved by the graphics card; slashes, rings, domes and shots are in effects.js too
 const parts = [], fx = []; // nothing is put in these any more
@@ -2382,7 +2383,7 @@ function updateVisuals(dt) {
   townT -= dt; if (townT <= 0) { townT = 0.4; refreshMountBtn(); nearTown = p.x < CAVE_X0 && nearVillagers(p.x, p.z); if (p.mounted) { const w = placeBlocksRide(p); if (w) dismount(w); } else if (p.autoRe && !placeBlocksRide(p)) { if (!p.inCombat && !p.dead) mountUp(true); else p.autoRe = false; } }
   if (p.mounted && p.dead) dismount('');
   const rideY = p.mounted ? SEAT - HIP_Y + hopY(steed) : 0;
-  heroModel.position.set(p.x, p.y + p.jy + rideY + (p.lift || 0), p.z); heroModel.rotation.y = p.ry; heroModel.visible = true;
+  heroModel.position.set(p.x, p.y + p.jy + rideY + (p.lift || 0), p.z); heroModel.rotation.y = p.ry; heroModel.visible = !pressed;
   steed.visible = !!p.mounted; if (p.mounted) { steed.position.set(p.x, p.y + p.jy, p.z); steed.rotation.y = p.ry; steedAnim.speed = p.anim.speed * 0.4; steedAnim.k = 2.5; animCreature(steed, steedAnim, dt); if (!p.air) steps(p, steedAnim, 1, 1.9, true); }
   if (p.dead) { heroModel.rotation.z = 0; heroModel.position.y = p.y - 0.4; heroModel.rotation.x = -1.3; } else heroModel.rotation.x = 0;
   animHuman(heroModel, p.anim, dt); FXS.swipe(heroModel, p.anim, 0xffe6bc); if (!p.mounted && !p.air && !p.dead && !p.cart && !p.dash) steps(p, p.anim, 0, 1, true); readyVoices(dt);
@@ -2449,6 +2450,7 @@ function placeCamera(dt, x, y, z) {
   const k = Math.min(CITY.see(camT.x, camT.y, camT.z, x, y, z), SUN.see(camT.x, camT.y, camT.z, x, y, z)); seeK = k < seeK ? k : seeK + (k - seeK) * (1 - Math.exp(-dt * 3));
   if (seeK > 0.999) camera.position.set(x, y, z); else camera.position.set(camT.x + (x - camT.x) * seeK, camT.y + (y - camT.y) * seeK, camT.z + (z - camT.z) * seeK);
 }
+let pressed = false;
 function updateCamera(dt) {
   const p = player;
   tmpV.set(p.x, p.y + 1.7 + p.jy * 0.45 + (p.mounted ? 0.7 : 0) + (p.lift || 0) * 0.8, p.z); camT.lerp(tmpV, 1 - Math.exp(-dt * 12)); if (camT.distanceTo(tmpV) > 8) camT.copy(tmpV);
@@ -2481,15 +2483,22 @@ function updateCamera(dt) {
   // Dec 23: in the tunnels and caves the camera turns freely like anywhere else; it only pulls in so it stays under the roof
   if (shake > 0) { shake = Math.max(0, shake - dt); cx += rnd(-1, 1) * shake * 0.5; cy += rnd(-1, 1) * shake * 0.5; }
   placeCamera(dt, cx, cy, cz); camera.lookAt(camT);
+  pressed = !p.mounted && !p.dead && !p.cart && camera.position.distanceTo(camT) < (pressed ? 1.9 : 1.6); // with a wall close behind, the camera looks past the hero (Unreal's TickClose)
   scene.userData.sky.position.set(cx, 0, cz);
 }
+// what the numbers keep clear of: the frame of the one aimed at, and the messages; looked up four times a second
+const taken = []; let takenT = 0;
 function updateFloats(dt) {
+  if (!floats.length) { takenT = 0; return; }
+  if ((takenT -= dt) <= 0) { takenT = 0.25; taken.length = 0; for (const id of ['tf', 'toasts']) { const b = $(id).getBoundingClientRect(); if (b.width && b.height) taken.push([b.left, b.top, b.right, b.bottom]); } }
   for (let i = floats.length - 1; i >= 0; i--) {
     const o = floats[i]; o.t += dt; if (o.t > o.life) { o.el.remove(); floats.splice(i, 1); continue; }
-    v3.set(o.x, o.y + o.t * 1.3, o.z).project(camera);
-    if (v3.z > 1) { o.el.style.opacity = 0; continue; }
-    const sx = (v3.x + 1) / 2 * innerWidth, sy = (1 - v3.y) / 2 * innerHeight, k = o.t / o.life;
-    o.el.style.transform = `translate(${sx}px,${sy}px) translate(-50%,-50%) scale(${k < 0.12 ? 0.6 + k * 4 : 1})`; o.el.style.opacity = k > 0.7 ? (1 - k) / 0.3 : 1;
+    v3.set(o.x, o.y + o.t * 1.3, o.z).project(camera); o.on = v3.z <= 1; o.sx = (v3.x + 1) / 2 * innerWidth; o.sy = (1 - v3.y) / 2 * innerHeight;
+  }
+  spread(floats, taken, dt, innerWidth, innerHeight);
+  for (const o of floats) {
+    if (!o.on) { o.el.style.opacity = 0; continue; } const k = o.t / o.life;
+    o.el.style.transform = `translate(${o.sx + o.dx}px,${o.sy + o.dy}px) translate(-50%,-50%) scale(${k < 0.12 ? 0.6 + k * 4 : 1})`; o.el.style.opacity = k > 0.7 ? (1 - k) / 0.3 : 1;
   }
 }
 const hpI = $('php'), hpT = $('phpt'), xpI = $('pxp'), tHp = $('thp'), tHpT = $('thpt');
@@ -3028,7 +3037,7 @@ initStory({ longDark: on => { if (on === HR.dark) return; HR.dark = on; HR.h = o
 window.lanternreach = { sounds: samplesDebug, ground, cartTo, world: W, scene, hemi, sun, mergeSaves, useHome, HOMES, get now() { return now; }, genItem, get SHOP() { return SHOP; }, mkHero(eq, h, tree, app) { const g = castAll(hero(eq, HERO(h).look, tree, app)); scene.add(g); return g; }, reach, NET, others, MOBI, get partyN() { return partyN; }, openMp, WX, CAVES, QY, travel, caveAt, biomeAt, get audio() { return { AC, master, snapBiome, setBiome, biomeAt, init: audioInit, dbg: soundDebug }; }, qnodes, useNode, refreshNodes, get liveNodes() { return liveNodes; }, get S() { return S; }, get hero() { return heroModel; }, player, mobs, npcs, W, QUESTS, talk, questView, completeQuest, useAbility, attackButton, setTarget, pick, camera, persist, applyState, drawBigMap, openBag, renderer, switchClass: switchHero, switchHero, openSel, learn, setBar, resetTalents, openTal, get ptsFree() { return ptsFree(); }, get evoFree() { return evoFree(); }, evolveSkill, FX, abName, gainXP, get minions2() { return minions; }, get mainTree() { return mainTree(); }, TALENTS, minions, shots, get AB() { return AB(); }, slotOf, useLog, get flick() { return fl; }, maxHp, get selOpen() { return selOpen; },
   selSpot(x, z, yaw) { SELX = x; SELZ = z; SELYAW = yaw; },
   startAs(c) { openSel('title'); selCls = c; renderSel(); $('selGo').click(); },
-  dbg: { nodeModel, NODE_LOOK, HR, hour(h) { HR.h = h; }, raiseMinion, CRAGS, colliders, deep, inBounds, get templeBeam() { return templeBeam; }, get TEMPLE_W() { return TEMPLE_W; }, WP, UP, pathDist, mountUp, dismount, get mounted() { return !!player.mounted; }, shot(p, t, keep) { return new Promise(done => { dbgShot = { p, t, keep, done }; }); }, hitMob, hAt, collide, tp(x, z) { player.dash = null; player.x = x; player.z = z; camT.set(x, hAt(x, z) + 1.7, z); }, xp: gainXP, yaw(v) { camYaw = v; }, pitch(v) { camPitch = v; }, dist(v) { camDist = v; }, get pr() { return pr; }, get paused() { return paused; }, interact: () => findInteract(), setJoy(x, y) { joy.x = x; joy.y = y; }, ts(v) { TS = v; }, norender(v) { noRender = !!v; }, jump, get jy() { return player.jy; }, crit, reach, swingTime, hurt: hurtPlayer, potion: drinkPotion, kill(m) { m.hp = 1; hitMob(m, 50); }, get tele() { return tele.visible; }, lvk(t) { if (t) LVK.splice(0, LVK.length, ...t); return LVK; }, minK(hp, pull) { MINK.hp = hp; MINK.pull = pull; }, diff(o) { Object.assign(DIFF, o); for (const m of mobs) { m.max = 0; m.lvl = 0; scaleMob(m); m.hp = m.max; } return DIFF; } } };
+  dbg: { floatText, floats, get pressed() { return pressed; }, get camDist() { return camera.position.distanceTo(camT); }, heroShown: () => heroModel.visible, pitch(v) { camPitch = v; }, nodeModel, NODE_LOOK, HR, hour(h) { HR.h = h; }, raiseMinion, CRAGS, colliders, deep, inBounds, get templeBeam() { return templeBeam; }, get TEMPLE_W() { return TEMPLE_W; }, WP, UP, pathDist, mountUp, dismount, get mounted() { return !!player.mounted; }, shot(p, t, keep) { return new Promise(done => { dbgShot = { p, t, keep, done }; }); }, hitMob, hAt, collide, tp(x, z) { player.dash = null; player.x = x; player.z = z; camT.set(x, hAt(x, z) + 1.7, z); }, xp: gainXP, yaw(v) { camYaw = v; }, pitch(v) { camPitch = v; }, dist(v) { camDist = v; }, get pr() { return pr; }, get paused() { return paused; }, interact: () => findInteract(), setJoy(x, y) { joy.x = x; joy.y = y; }, ts(v) { TS = v; }, norender(v) { noRender = !!v; }, jump, get jy() { return player.jy; }, crit, reach, swingTime, hurt: hurtPlayer, potion: drinkPotion, kill(m) { m.hp = 1; hitMob(m, 50); }, get tele() { return tele.visible; }, lvk(t) { if (t) LVK.splice(0, LVK.length, ...t); return LVK; }, minK(hp, pull) { MINK.hp = hp; MINK.pull = pull; }, diff(o) { Object.assign(DIFF, o); for (const m of mobs) { m.max = 0; m.lvl = 0; scaleMob(m); m.hp = m.max; } return DIFF; } } };
 
 // Dec 30: market stalls, the walls of the new homes, and the people of the smaller towns and the farm (folk.js, market.js)
 function townFolk() { const q = { ground: hAt, collide, wet: () => false, people: NPCS, colliders, occl, mobs }; return smallCrowds([...settleTowns(TOWNS, q, { parent: scene, cells: landCells }), FARM.crew], q); }
