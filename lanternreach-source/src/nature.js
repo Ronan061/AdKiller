@@ -456,6 +456,8 @@ export function natureTick(x, z) { // a few times a second. x, z: the middle of 
   if (!placed) { HERE.value.x = x; HERE.value.y = z; } // behind the title, before the first full frame
   if (Math.abs(HERE.value.x - sx) + Math.abs(HERE.value.y - sz) > 3) sortLands(); for (const f of ticks) f(x, z); if (carpet) carpet(HERE.value.x, HERE.value.y);
 }
+// only the part of a list that is drawn goes to the graphics chip
+function send(a, n) { if (!n) return; a.clearUpdateRanges(); a.addUpdateRange(0, n); a.needsUpdate = true; }
 let sx = 1e9, sz = 1e9, turn = 0;
 // all of them at once after a leap, otherwise (part) the next few in turn, so that no frame carries the lot. They all come round while you move four metres, and each list reaches five metres past its rim
 function sortLands(part = 0) {
@@ -471,7 +473,7 @@ function sortLands(part = 0) {
       const b = l.bands[i]; if (!(b[0] < hi && b[3] > lo)) { e.o.visible = false; return; }
       if (!e.own) e.own = [new InstancedBufferAttribute(new Float32Array(n * 16), 16), C && new InstancedBufferAttribute(new Float32Array(n * 3), 3)]; const [A, D] = e.own; let q = 0;
       for (let j = 0; j < n; j++) { const ex = M[j * 16 + 12] - x, ez = M[j * 16 + 14] - z, d = reach(Math.sqrt(ex * ex + ez * ez), k); if (d < b[0] - 5 || d > b[3] + 5) continue; for (let w = 0; w < 16; w++) A.array[q * 16 + w] = M[j * 16 + w]; if (D) for (let w = 0; w < 3; w++) D.array[q * 3 + w] = C[j * 3 + w]; q++; }
-      e.o.visible = q > 0; e.o.count = q; e.o.instanceMatrix = A; if (D) { e.o.instanceColor = D; D.needsUpdate = true; } A.needsUpdate = true;
+      e.o.visible = q > 0; e.o.count = q; e.o.instanceMatrix = A; if (D) { e.o.instanceColor = D; send(D, q * 3); } send(A, q * 16);
     });
   }
 }
@@ -498,7 +500,7 @@ function grassCarpet(parent, mat, { hAt, groundColor, collide, bare }) {
   const S = new Shape(31), up = () => [0, 1, 0]; for (let i = 0; i < 6; i++) { const t = i * 2.4 + 0.3, r = i ? 0.24 + i * 0.075 : 0.05, a = t + 1.57 + [0, 0.5, -0.6, 0.35, -0.3, 0.65][i], w = 0.27 + (i % 3) * 0.05, u0 = [0, 0.6, 0.2, 0.75, 0.4, 0.08][i], l = 0.11 + (i % 2) * 0.05, y = 0.15 + (i % 3) * 0.018, ox = Math.sin(a), oz = -Math.cos(a), out = ox * Math.cos(t) + oz * Math.sin(t) < 0 ? -1 : 1;
     S.card([Math.cos(t) * r + ox * l * out, y - 0.03, Math.sin(t) * r + oz * l * out], [Math.cos(a) * w, 0, Math.sin(a) * w], [ox * l * out, y, oz * l * out], 'grassA', up, (p) => (p[1] < 0.1 ? [0.5, 0.56, 0.5] : [0.82, 1.02, 0.7]), { sway: (p) => (p[1] > 0.2 ? 0.12 : 0), u0, u1: u0 + w / 1.48 }); }
   const step = 1.2, N = PC ? 96 : 72, n = N * N, geo = S.geo(), M = new InstancedMesh(geo, mat, n), m = new Matrix4(), c = new Color(), had = new Int32Array(n * 2).fill(1e9), hash = (i, j, k) => { let h = (Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(k, 2147483647)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
-  M.setColorAt(0, c); M.count = 0; const MM = new Float32Array(n * 16), CC = new Float32Array(n * 3); /* every patch; the mesh itself gets only those near enough to be seen */ M.frustumCulled = false; M.receiveShadow = true; M.castShadow = false; parent.add(M); let lx = 1e9, lz = 1e9, lw = 0; const grows = new Uint8Array(n);
+  M.setColorAt(0, c); M.count = 0; const MM = new Float32Array(n * 16), CC = new Float32Array(n * 3); /* every patch; the mesh itself gets only those near enough to be seen */ M.frustumCulled = false; M.receiveShadow = true; M.castShadow = false; parent.add(M); let lx = 1e9, lz = 1e9, lw = 0, kx = 1e9, kz = 1e9, kw = 0; const grows = new Uint8Array(n);
   return (x, z) => {
     const w = HERE.value.w; if ((Math.abs(x - lx) + Math.abs(z - lz) < 1 && Math.abs(w - lw) < 0.03) || !parent.visible) return; lx = x; lz = z; lw = w; const ci = Math.round(x / step), cj = Math.round(z / step);
     for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) {
@@ -509,9 +511,10 @@ function grassCarpet(parent, mat, { hAt, groundColor, collide, bare }) {
         m.set(ca, 0, sa, px, dx * ca - dz * sa, sy, dx * sa + dz * ca, h - 0.03, -sa, 0, ca, pz, 0, 0, 0, 1); const v = 0.92 + hash(gi, gj, 6) * 0.3, y = hash(gi, gj, 7); c.setRGB(Math.min(c.r, c.g * 0.72) * v * (0.8 + y * 0.4), c.g * v, c.b * v); } } } }
       if ((grows[k] = s > 0.05 ? 1 : 0)) { m.toArray(MM, k * 16); c.toArray(CC, k * 3); }
     }
-    const A = M.instanceMatrix.array, D = M.instanceColor.array, far = (30 * w + 3.2) ** 2; let q = 0; // the blades are gone at 30 m times w (lawn's band); 3.2: a patch's own size and what you walk before this runs again
+    const A = M.instanceMatrix.array, D = M.instanceColor.array, far = (30 * w + 4.7) ** 2; let q = 0; // the blades are gone at 30 m times w (lawn's band); 4.7: a patch's own size and what you go before the list is sent again
+    if (Math.abs(x - kx) + Math.abs(z - kz) < 2.5 && Math.abs(w - kw) < 0.03) return; kx = x; kz = z; kw = w; // a row is planted every metre, but the list goes to the graphics chip only every two and a half: on the frog that was all of it, 13 times a second
     for (let k = 0; k < n; k++) { if (!grows[k]) continue; const o = k * 16; if ((MM[o + 12] - x) ** 2 + (MM[o + 14] - z) ** 2 > far) continue; for (let i = 0; i < 16; i++) A[q * 16 + i] = MM[o + i]; for (let i = 0; i < 3; i++) D[q * 3 + i] = CC[k * 3 + i]; q++; }
-    M.count = q; M.visible = q > 0; M.instanceMatrix.needsUpdate = true; M.instanceColor.needsUpdate = true; }; // no patch grows on stone, sand or snow
+    M.count = q; M.visible = q > 0; send(M.instanceMatrix, q * 16); send(M.instanceColor, q * 3); }; // no patch grows on stone, sand or snow
 }
 
 /* ---------- putting it all in ---------- */

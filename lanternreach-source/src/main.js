@@ -1201,7 +1201,7 @@ function caveSheet(c) {
 const mapPart = (m, x, z, r) => { const k = m.width / (m.r * 2); return { cv: m, x0: (x - r - m.cx + m.r) * k, y0: (z - r - m.cz + m.r) * k, x1: (x + r - m.cx + m.r) * k, y1: (z + r - m.cz + m.r) * k }; };
 const askMap = mapPainter({ sheet: cv => MAPS.includes(cv) ? zoneSheet(cv) : caveSheet(CAVES.find(c => CMAPS[c.id] === cv)), shown: () => { if (!$('map').hidden && BM) drawBigMap(); },
   now: () => { const k = mapImg.width / (MAPR * 2), mode = !$('title').hidden ? 'title' : !$('map').hidden && BM ? 'map' : 'play';
-    return { cv: mapImg, x: (player.x - mapCX + MAPR) * k, y: (player.z - mapCZ + MAPR) * k, r: 92 * k, mode, all: mode === 'title' ? [mapImg, ...MAPS].map(m => ({ cv: m, x0: 0, y0: 0, x1: m.width, y1: m.width }))
+    return { cv: mapImg, x: (player.x - mapCX + MAPR) * k, y: (player.z - mapCZ + MAPR) * k, r: 92 * k, see: 62 * k, mode, all: mode === 'title' ? [mapImg, ...MAPS].map(m => ({ cv: m, x0: 0, y0: 0, x1: m.width, y1: m.width }))
       : mode === 'map' ? (BM.cave ? [mapImg] : [mapImg, ...MAPS.filter(m => m !== mapImg)]).map(m => mapPart(m, BM.cx, BM.cz, BM.R)).filter(q => q.x1 > 0 && q.y1 > 0 && q.x0 < q.cv.width && q.y0 < q.cv.width) : [] }; } });
 pickMap(); // the title page paints ahead, beginning round the hero
 dressMenus();
@@ -1684,7 +1684,7 @@ function pickLantern(l) { if (S.lant.includes(l.i)) return; S.lant.push(l.i); l.
 function lightBeacon() { S.beacon = 1; W.beaconFire.visible = true; sfx('flash'); bigText('The beacon burns', 'Its light reaches every corner of the vale'); burst(BEACON.x, hAt(BEACON.x, BEACON.z) + 2.5, BEACON.z, 0xffa23a, 40, 3, 6, 1.4, 0.5); progress('use', 'beacon'); saveSoon(); }
 
 // ---------------- input ----------------
-let camYaw = 0, camPitch = 0.42, camDist = 10.5, camT = new THREE.Vector3();
+let camYaw = 0, camPitch = 0.42, camDist = 10.5, camT = new THREE.Vector3(); const camWas = new THREE.Vector3();
 const joy = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
 const looks = new Map();
 let pinch0 = 0, pinchD = 0, lastLook = 0;
@@ -2453,7 +2453,11 @@ function placeCamera(dt, x, y, z) {
 let pressed = false;
 function updateCamera(dt) {
   const p = player;
-  tmpV.set(p.x, p.y + 1.7 + p.jy * 0.45 + (p.mounted ? 0.7 : 0) + (p.lift || 0) * 0.8, p.z); camT.lerp(tmpV, 1 - Math.exp(-dt * 12)); if (camT.distanceTo(tmpV) > 8) camT.copy(tmpV);
+  tmpV.set(p.x, p.y + 1.7 + p.jy * 0.45 + (p.mounted ? 0.7 : 0) + (p.lift || 0) * 0.8, p.z);
+  { // the camera trails by the same distance at a given pace, however long a picture took: before, uneven pictures shook the hero to and fro, on the frog twice as much
+    const a = Math.exp(-dt * 12), n = camWas.distanceToSquared(tmpV) > 9 || dt < 0.001 ? 0 : (1 - a) / (dt * 12) - a, b = 1 - a - n; // the exact answer for something that went evenly from camWas to tmpV
+    camT.set(camT.x * a + camWas.x * n + tmpV.x * b, camT.y * a + camWas.y * n + tmpV.y * b, camT.z * a + camWas.z * n + tmpV.z * b); camWas.copy(tmpV); }
+  if (camT.distanceTo(tmpV) > 8) camT.copy(tmpV);
   const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
   let cx = camT.x + Math.sin(camYaw) * cp * camDist, cz = camT.z + Math.cos(camYaw) * cp * camDist, cy = camT.y + sp * camDist;
   // keep the camera above ground along the way (underground, the tunnel and cave walls below decide instead)

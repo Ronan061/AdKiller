@@ -45,7 +45,7 @@ export function mapPainter({ sheet, now, shown }) {
   function step() {
     const t0 = performance.now(), dt = last ? Math.min(500, t0 - last) : 16, n = now(); last = t0;
     if (!job) job = next(n);
-    const lim = n.mode === 'title' ? 8 : n.mode === 'map' ? clamp(dt * 0.5, 12, 100) : job && job.here ? clamp(dt * 0.12, 6, 30) : clamp(dt * 0.04, 2, 12);
+    const lim = n.mode === 'title' ? 8 : n.mode === 'map' ? clamp(dt * 0.5, 12, 100) : job && job.here ? clamp(dt * 0.12, 3, 8) : clamp(dt * 0.04, 1, 3);
     while (job && performance.now() - t0 < lim) if (job.run.next().done) { fresh = job.sort === 'rough' ? 2 : Math.max(fresh, 1); job = next(n); }
     if (fresh && n.mode === 'map' && (!job || fresh > 1 || t0 - told > 600)) { fresh = 0; told = t0; shown(); }
     if (job) requestAnimationFrame(step); else { on = false; last = 0; }
@@ -57,7 +57,10 @@ export function mapPainter({ sheet, now, shown }) {
   }
   function atOnce() {
     const n = now(); if (n.mode !== 'play') return; const p = get(n.cv); if (!p.left || p.rough) return; const w = p.S / N, c = (v) => clamp(Math.floor(v / w), 0, N - 1), here = c(n.y) * N + c(n.x), jumped = !p.sq[here] && !p.coat[here];
-    if (jumped) finish(40, n); for (let ty = c(n.y - n.r); ty <= c(n.y + n.r); ty++) for (let tx = c(n.x - n.r); tx <= c(n.x + n.r); tx++) { const k = ty * N + tx; if (!p.sq[k] && !p.coat[k]) coat(p, k); }
+    if (jumped) finish(40, n);
+    // what shows on the small map gets its coat now; what lies just past its rim one square a picture, the nearest first. On the frog a whole row came into view in one picture, and that was a jolt
+    const see = n.see || n.r; let best = -1, bd = 1e9; for (let ty = c(n.y - n.r); ty <= c(n.y + n.r); ty++) for (let tx = c(n.x - n.r); tx <= c(n.x + n.r); tx++) { const k = ty * N + tx; if (p.sq[k] || p.coat[k]) continue; const d = Math.hypot(clamp(n.x, tx * w, tx * w + w) - n.x, clamp(n.y, ty * w, ty * w + w) - n.y); if (d <= see) coat(p, k); else if (d < bd) { bd = d; best = k; } }
+    if (best >= 0) coat(p, best);
   }
   const look = () => { atOnce(); if (on) return; if (!job) job = next(now()); if (job) { on = true; requestAnimationFrame(step); } };
   look.sheets = sheets; look.finish = finish; return look; // to be called whenever a map is drawn
