@@ -415,7 +415,9 @@ function groundMaterial(m) {
     sh.fragmentShader = sh.fragmentShader.slice(0, a) + `#ifdef USE_MAP
       vec4 dA = texture2D( map, vMapUv * 3.1 ), dB = texture2D( map, mat2( 0.8, 0.6, -0.6, 0.8 ) * vMapUv * 0.71 );
       vec2 dC = vWide; // the wide slow patches, looked up once for each corner of the land instead of for every dot
-      vec3 vc = vColor.rgb; float gr = vc.g / max( vc.r, 0.001 ), bg = vc.b / max( vc.g, 0.001 ), lo = min( vc.r, min( vc.g, vc.b ) );
+      float lush = smoothstep( 0.8, 1.0, vColor.g / max( vColor.r, 0.001 ) ), way = texture2D( uRoad, ( vTw.xz - uRoadBox.xy ) * uRoadBox.zw ).r * 6.0 + mix( ( dB.r - 0.5 ) * 0.9, ( dA.g - 0.5 ) * 1.1 + ( dB.g - 0.5 ) * 1.5, lush ) + ( dC.r - 0.5 ) * 2.6 + 0.35; // metres to the middle of the nearest road; its edge wanders in and out, with blades only where grass grows
+      land = mix( vRoad * 2.0, vColor.rgb, smoothstep( mix( 1.0, 1.5, lush ), mix( 3.4, 2.9, lush ), way ) );
+      vec3 vc = land; float gr = vc.g / max( vc.r, 0.001 ), bg = vc.b / max( vc.g, 0.001 ), lo = min( vc.r, min( vc.g, vc.b ) );
       float snow = smoothstep( 0.42, 0.62, lo ), rock = smoothstep( 0.62, 0.78, vc.b / max( vc.r, 0.001 ) ) * ( 1.0 - smoothstep( 1.08, 1.3, gr ) ) * ( 1.0 - smoothstep( 0.26, 0.4, lo ) );
       float edge = gr + ( dA.g - 0.5 ) * 0.34 + ( dC.r - 0.5 ) * 0.22, grass = smoothstep( 0.76, 0.86, edge ) * smoothstep( 0.8, 0.6, bg ) * ( 1.0 - rock ), sand = smoothstep( 0.5, 0.62, vc.r ) * smoothstep( 0.84, 0.7, bg ) * ( 1.0 - grass ) * ( 1.0 - snow ) * ( 1.0 - rock );
       float mixed = smoothstep( 0.62, 0.74, gr ) * ( 1.0 - smoothstep( 0.95, 1.5, gr ) ) * smoothstep( 0.62, 0.45, bg ) * smoothstep( 0.62, 0.5, vc.r ); // where a path meets the grass
@@ -424,9 +426,9 @@ function groundMaterial(m) {
       float t = earth * 0.9 + 0.55; t = mix( t, crag * 1.1 + 0.42, rock ); t = mix( t, dune * 0.55 + 0.72, sand ); t = mix( t, 0.9 + 0.16 * dB.r + 0.05 * dune, snow ); t = mix( t, mix( 0.42 + lawn * 1.12, 0.9, far * 0.55 ), grass );
       vec3 gt = mix( vc, vec3( dot( vc, vec3( 0.3, 0.6, 0.1 ) ) ), 0.26 ) * mix( vec3( 1.0 ), mix( vec3( 1.12, 0.98, 0.8 ), vec3( 0.84, 0.98, 0.95 ), dC.g ), 0.8 );
       gt *= mix( vec3( 1.0 ), vec3( 1.03, 1.13, 0.94 ), smoothstep( 12.0, 22.0, distance( vTw.xz, uHere.xy ) / uHere.w ) * ( 1.0 - 0.6 * far ) ); // past the blades the ground itself takes their green
-      diffuseColor.rgb *= mix( vc, gt, grass ) / max( vc, vec3( 0.001 ) ) * vc / max( vColor.rgb, vec3( 0.001 ) ) * t * ( 0.82 + 0.36 * dC.r ) * mix( vec3( 1.0 ), vec3( 0.90, 0.975, 1.13 ), snow );
-      { vec3 vq = max( vColor.rgb, vec3( 0.001 ) ), c = diffuseColor.rgb * vq; float hi = max( c.r, max( c.g, c.b ) ), dk = ( 1.0 - uEve.x ) * ( 1.0 - smoothstep( 0.08, 0.2, hi ) ) * ( 1.0 - grass ); diffuseColor.rgb = mix( c, vec3( 0.27, 0.185, 0.15 ) * ( 0.5 + 0.5 * clamp( hi / 0.07, 0.0, 1.6 ) ), dk * 0.85 ) / vq; } // very dark earth (Hollow) would be a black hole under the moon. The land's own colour (vColor) is only multiplied in after this
-    ` + sh.fragmentShader.slice(b); }; m.customProgramCacheKey = () => 'ground5'; m.needsUpdate = true;
+      diffuseColor.rgb *= mix( vc, gt, grass ) / max( vc, vec3( 0.001 ) ) * vc / max( land, vec3( 0.001 ) ) * t * ( 0.82 + 0.36 * dC.r ) * mix( vec3( 1.0 ), vec3( 0.90, 0.975, 1.13 ), snow );
+      { vec3 vq = max( land, vec3( 0.001 ) ), c = diffuseColor.rgb * vq; float hi = max( c.r, max( c.g, c.b ) ), dk = ( 1.0 - uEve.x ) * ( 1.0 - smoothstep( 0.08, 0.2, hi ) ) * ( 1.0 - grass ); diffuseColor.rgb = mix( c, vec3( 0.27, 0.185, 0.15 ) * ( 0.5 + 0.5 * clamp( hi / 0.07, 0.0, 1.6 ) ), dk * 0.85 ) / vq; } // very dark earth (Hollow) would be a black hole under the moon. The land's own colour (vColor) is only multiplied in after this
+    ` + sh.fragmentShader.slice(b).replace('#include <color_fragment>', 'diffuseColor.rgb *= land;'); sh.fragmentShader = 'uniform sampler2D uRoad; uniform vec4 uRoadBox; varying vec3 vRoad; vec3 land;\n' + sh.fragmentShader; sh.vertexShader = 'attribute vec4 aRoad; varying vec3 vRoad;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vRoad = aRoad.rgb;'); }; m.customProgramCacheKey = () => 'ground6'; m.needsUpdate = true;
 }
 
 /* ---------- near and far ----------

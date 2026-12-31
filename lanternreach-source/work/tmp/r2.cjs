@@ -1,0 +1,2 @@
+const fs = require('fs'); let s = fs.readFileSync('src/nature.js', 'utf8'); const a = "+ ( dA.g - 0.5 ) * 0.7; // metres to the middle of the nearest road, a little ragged"; if (s.split(a).length !== 2) throw 1;
+s = s.replace(a, "+ ( dA.g - 0.5 ) * 1.1 + ( dB.g - 0.5 ) * 1.5 + ( dC.r - 0.5 ) * 2.6 + 0.35; // metres to the middle of the nearest road; its edge wanders in and out"); const b = 'smoothstep( 1.2, 3.2, way )'; if (s.split(b).length !== 2) throw 2; s = s.replace(b, 'smoothstep( 1.5, 2.9, way )'); fs.writeFileSync('src/nature.js', s);

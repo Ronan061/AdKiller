@@ -295,6 +295,15 @@ function swampColor(x, z, h, n, out) {
   const dg = dist(x, z, P.gloomwood); if (dg < 40) out.lerp(cMoss, (1 - sm(20, 40, dg)) * 0.5);
   return out;
 }
+// Dec 31: ROAD < 0: the land as it is. 0 and 1: as if there were no road, or road everywhere; the ground's paint chooses between those two dot by dot (roadMap), so a road's edge no longer follows the corners of the land
+let ROAD = -1; const roadless = (x, z, out) => { ROAD = 0; groundColor(x, z, out); ROAD = -1; return out; }, allRoad = (x, z, out) => { ROAD = 1; groundColor(x, z, out); ROAD = -1; return out; };
+const RD = 6; // the map holds distances up to 6 m
+function roadMap() {
+  const q = 2, B = 6; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const p of PATHS) for (const [x, z] of p) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } x0 -= 10; z0 -= 10;
+  const w = Math.ceil((x1 + 10 - x0) / q), h = Math.ceil((z1 + 10 - z0) / q), d = new Uint8Array(w * h).fill(255), had = new Uint8Array(w * h);
+  for (const p of PATHS) for (let n = 1; n < p.length; n++) { const [ax, az] = p[n - 1], [bx, bz] = p[n], ex = bx - ax, ez = bz - az, l2 = ex * ex + ez * ez || 1; for (let j = Math.floor((Math.min(az, bz) - B - z0) / q); j <= (Math.max(az, bz) + B - z0) / q; j++) for (let i = Math.floor((Math.min(ax, bx) - B - x0) / q); i <= (Math.max(ax, bx) + B - x0) / q; i++) { const k = j * w + i; if (i < 0 || j < 0 || i >= w || j >= h || had[k]) continue; const x = x0 + (i + 0.5) * q, z = z0 + (j + 0.5) * q, t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / l2)); if ((x - ax - ex * t) ** 2 + (z - az - ez * t) ** 2 > B * B) continue; had[k] = 1; d[k] = Math.min(255, Math.round(pathDist(x, z) / RD * 255)); } }
+  const t = new THREE.DataTexture(d, w, h, THREE.RedFormat, THREE.UnsignedByteType); t.magFilter = t.minFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return { t, box: new THREE.Vector4(x0, z0, 1 / (w * q), 1 / (h * q)) };
+}
 function groundColorD(x, z, out) {
   const h = hD(x, z), n = fbm(x * 0.08 + 3, z * 0.08 + 1), sw = sm(-198, -226, z);
   if (sw >= 1) swampColor(x, z, h, n, out); else {
@@ -319,7 +328,7 @@ function groundColorD(x, z, out) {
   out.lerp(des ? cSandRock.clone().lerp(cSandRock2, n) : cRock.clone().lerp(cRock2, n), Math.min(1, sm(0.9, 2.2, slope) * 0.8 + edge));
   if (h > 30 && !des) out.lerp(cSnow, sm(30, 38, h + n * 4));
   if (inFarm(x, z)) { const row = (Math.sin(z * 6.6) > 0.2); out.copy(row ? cCrop : cSoil).lerp(cGrass1, 0.12); }
-  const pd = pathDistD(x, z); if (pd < 3.2) out.lerp(cPath, (1 - sm(1.2, 3.2, pd)) * (0.82 + n * 0.18));
+  const pd = ROAD < 0 ? pathDistD(x, z) : 0; if (pd < 3.2 && ROAD) out.lerp(cPath, (1 - sm(1.2, 3.2, pd)) * (0.82 + n * 0.18));
   for (const o of OUTPOSTS) { const d = dist(x, z, o); if (d < o.r) out.lerp(cPath, (1 - sm(o.r * 0.3, o.r, d)) * 0.55); }
   if (dist(x, z, P.village) < 8) out.lerp(cPath, (1 - sm(4, 8, dist(x, z, P.village))) * 0.7);
   if (h < 0.55 && dist(x, z, P.lake) < 30) out.lerp(cSand, sm(0.55, 0.0, h));
@@ -429,11 +438,11 @@ export function buildWorld(scene) {
   CITY.place(W(-8, -114), hAt);
   { const q = SHRINES_W.find(s => s.name === 'Frostwatch'), [x, z] = CITY.spot(...PLACES.shrine); q.x = x; q.z = z + 2; }
   // terrain: finer mesh, world-space detail texture for grain, receives sun shadows
-  const size = EXT * 2, TILES = 35, TS = size / TILES, SEG = 50;
+  const roads = roadMap(), size = EXT * 2, TILES = 35, TS = size / TILES, SEG = 50;
   const terrainMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: detailTex() });
   terrainMat.onBeforeCompile = sh => { // blend two scales of the detail texture so the repeat is hard to see
     // Dec 22: the ground is left out inside the quarry tunnels, so you see down the tunnel and never walk under the grass
-    sh.uniforms.uTA = TUBE_UNI.uTA; sh.uniforms.uTB = TUBE_UNI.uTB;
+    sh.uniforms.uTA = TUBE_UNI.uTA; sh.uniforms.uTB = TUBE_UNI.uTB; sh.uniforms.uRoad = { value: roads.t }; sh.uniforms.uRoadBox = { value: roads.box };
     sh.vertexShader = 'varying vec3 vTw;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vTw = (modelMatrix * vec4(position, 1.0)).xyz;');
     sh.fragmentShader = 'uniform vec4 uTA[12]; uniform vec4 uTB[12]; varying vec3 vTw;\n' + sh.fragmentShader.replace('void main() {', `void main() {
       for (int i = 0; i < 12; i++) { vec4 a = uTA[i], b = uTB[i]; float ts = vTw.z - a.y, tl = abs(vTw.x - a.x);
@@ -466,7 +475,7 @@ export function buildWorld(scene) {
     const [dcx, dcz] = U(cx, cz);
     TDEFS.push({ cx, cz, seg: S(dcx, dcz) > 2 ? 34 : SEG, ts: TS, m: null });
   }
-  landPieces = pieces({ height: hAt, drop: (x, z, h) => CITY.low(x, z) + SUN.low(x, z, h), color: groundColor, one: () => new THREE.Color(), material: terrainMat, add: m => terrain.add(m) });
+  landPieces = pieces({ height: hAt, drop: (x, z, h) => CITY.low(x, z) + SUN.low(x, z, h), color: groundColor, road: { near: (x, z) => pathDist(x, z) < 9, without: roadless, only: allRoad }, one: () => new THREE.Color(), material: terrainMat, add: m => terrain.add(m) });
   makeTile = d => landPieces.make(d);
   terrainGroup = terrain;
   // water: colour by depth (shallow turquoise to deep blue), foam at the shore, rippling highlights
