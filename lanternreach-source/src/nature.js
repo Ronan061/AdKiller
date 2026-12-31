@@ -99,19 +99,21 @@ function willow(seed, lod) { // for the fen and Blackmire: a stooped tree with h
   crown(S, clumps, mid, { pics: ['oakB', 'oakA'], per: 5, size: 1.7, dark: 0.5, lod }); return S.geo();
 }
 function pine(seed, lod, snow) { // about 9.8 m tall at size 1. The three shapes hold the same boughs in the same places, so nothing moves as you come nearer
-  const S = new Shape(seed), tiers = 13, H = 9.6; S.tube(lod ? [[0, -0.3, 0], [0, 9.2, 0]] : [[0, -0.35, 0], [0.02, 0.4, 0], [0, 3.5, 0], [0, 9.3, 0]], lod ? [0.34, 0.03] : [0.48, 0.32, 0.24, 0.03], [8, 4, 3][lod], 'oak', 0.7, { flare: lod ? 0 : 0.45 });
+  const S = new Shape(seed), tiers = 13, H = 9.6; let turn = 0; const deep = (v) => (snow ? v * 0.72 : [v * 0.8, v * 0.58, v * 0.46]); // deep green needles
+  // after Unreal's: the boughs climb in an uneven spiral, dip and turn up at their tips
+  S.tube(lod ? [[0, -0.3, 0], [0, 9.2, 0]] : [[0, -0.35, 0], [0.02, 0.4, 0], [0, 3.5, 0], [0, 9.3, 0]], lod ? [0.34, 0.03] : [0.48, 0.32, 0.24, 0.03], [8, 4, 3][lod], 'oak', 0.7, { flare: lod ? 0 : 0.45 });
   for (let t = 0; t < tiers; t++) {
-    const k = t / (tiers - 1), y = 2.35 + (H - 3.0) * Math.pow(k, 0.95), L = mix(2.75, 0.6, Math.pow(k, 0.9)) * S.u(0.92, 1.08), n = Math.round(mix(7, 4, k)), a0 = k * 9, drop = mix(0.5, 0.05, k), w = L * mix(0.56, 0.62, k);
+    const k = t / (tiers - 1), y = 2.35 + (H - 3.0) * Math.pow(k, 0.95), L = (2.55 * Math.pow(1 - k, 0.85) + 0.5) * S.u(0.94, 1.06), n = Math.round(mix(9, 5, k)), drop = mix(0.66, 0.3, k), gap = ((H - 3.0) / (tiers - 1)) * 0.9;
     for (let i = 0; i < n; i++) {
-      const a = a0 + ((i + S.u(-0.18, 0.18)) / n) * 6.283, green = snow && Math.sin(2 * a + k * 7) + 0.8 * Math.sin(3 * a - k * 13 + 1) > 0.5, pic = snow && !green ? 'pineS' : 'pineG', l = L * S.u(0.84, 1.1), d = [Math.cos(a), 0, Math.sin(a)], sd = [-d[2], 0, d[0]], at = (f, s) => { const g = f * l; return [d[0] * g + sd[0] * s * w * 0.88, y - drop * g - 0.12 * g * f - Math.abs(s) * w * 0.95 * (0.45 + 0.4 * f), d[2] * g + sd[2] * s * w * 0.88]; };
-      const lit = (f, s) => (green ? [0.16, 0.27, 0.19].map((e) => e * (0.5 + f)) : mix(0.3, 1.15, clamp(f * 0.85 + 0.2 * k)) * (s ? 0.86 : 1.08) * (snow ? 0.72 : 1));
+      turn += 2.4 + S.u(-0.3, 0.3); const a = turn, yb = y + (i / n - 0.5) * gap + S.u(-0.1, 0.1), green = snow && Math.sin(2 * a + k * 7) + 0.8 * Math.sin(3 * a - k * 13 + 1) > 0.5, pic = snow && !green ? 'pineS' : 'pineG', l = L * S.u(0.72, 1.14), w = l * mix(0.42, 0.5, k), d = [Math.cos(a), 0, Math.sin(a)], sd = [-d[2], 0, d[0]], at = (f, s) => { const g = f * l; return [d[0] * g + sd[0] * s * w * 0.88, yb - drop * g + 0.15 * l * Math.pow(f, 2.4) - Math.abs(s) * w * 0.85 * (0.5 + 0.35 * f), d[2] * g + sd[2] * s * w * 0.88]; };
+      const lit = (f, s) => (green ? [0.16, 0.27, 0.19].map((e) => e * (0.5 + f)) : deep(mix(0.3, 1.15, clamp(f * 0.85 + 0.2 * k)) * (s ? 0.86 : 1.08)));
       if (lod) { // from afar a bough is one folded leaf of two triangles
         const [b, l, c, r] = [[0.02, 0], [0.92, -1], [1.05, 0], [0.92, 1]].map(([f, s]) => S.v(at(f, s), unit([d[0] * (0.4 + f * 0.5) + sd[0] * s * 0.55, 0.62, d[2] * (0.4 + f * 0.5) + sd[2] * s * 0.55]), uvAt(pic, 0.5 + s * 0.46, clamp(f / 1.05)), lit(f, s), 1, 0.25 + f * 0.35)); S.i.push(b, c, l, b, r, c); continue; }
-      const seg = [0.02, 0.55, 1.05], nrm = (s, f) => unit([d[0] * (0.4 + f * 0.5) + sd[0] * s * 0.55, 0.62, d[2] * (0.4 + f * 0.5) + sd[2] * s * 0.55]), sh = (f, s) => mix(0.3, 1.15, clamp(f * 0.85 + 0.2 * k)) * (s ? 0.86 : 1.08), row = seg.map((f) => [-1, 0, 1].map((s) => S.v(at(f, s), nrm(s, f), uvAt(pic, 0.5 + s * 0.46, clamp(f / 1.05)), green ? [0.16, 0.27, 0.19].map((e) => e * (0.5 + f)) : sh(f, s) * (snow ? 0.72 : 1), 1, 0.25 + f * 0.35)));
+      const seg = [0.02, 0.55, 1.05], nrm = (s, f) => unit([d[0] * (0.4 + f * 0.5) + sd[0] * s * 0.55, 0.62, d[2] * (0.4 + f * 0.5) + sd[2] * s * 0.55]), sh = (f, s) => mix(0.3, 1.15, clamp(f * 0.85 + 0.2 * k)) * (s ? 0.86 : 1.08), row = seg.map((f) => [-1, 0, 1].map((s) => S.v(at(f, s), nrm(s, f), uvAt(pic, 0.5 + s * 0.46, clamp(f / 1.05)), green ? [0.16, 0.27, 0.19].map((e) => e * (0.5 + f)) : deep(sh(f, s)), 1, 0.25 + f * 0.35)));
       for (let q = 0; q < row.length - 1; q++) { S.quad(row[q][0], row[q][1], row[q + 1][1], row[q + 1][0]); S.quad(row[q][1], row[q][2], row[q + 1][2], row[q + 1][1]); }
     }
   }
-  for (const a of [0, 1.57]) S.card([0, H - 0.25, 0], [Math.cos(a) * 0.4, 0, Math.sin(a) * 0.4], [0, 0.75, 0], snow ? 'pineS' : 'pineG', (p) => unit([p[0], 0.8, p[2]]), 1.1, { sway: 0.6 }); return S.geo();
+  for (const a of [0, 1.57]) S.card([0, H - 0.25, 0], [Math.cos(a) * 0.4, 0, Math.sin(a) * 0.4], [0, 0.75, 0], snow ? 'pineS' : 'pineG', (p) => unit([p[0], 0.8, p[2]]), snow ? 1.1 : deep(1.1), { sway: 0.6 }); return S.geo();
 }
 function palm(seed, lod, lean = 1) { // after Unreal's date palm: a ringed trunk, a full crown, dry fronds hanging under it and bunches of dates. lean: how far the top stands out, in metres
   const S = new Shape(seed), P = Array.from({ length: 13 }, (_, i) => [lean * (i / 12) ** 2, i * 0.6 - (i ? 0 : 0.3), 0]), Q = P.map((_, i) => (i ? 0.225 + 0.13 * Math.exp(-i * 0.9) + (i > 10 ? 0.05 * (i - 10) : 0) : 0.46)), some = (A) => (lod ? A.filter((_, i) => i % (lod === 1 ? 4 : 6) === 0) : A); S.tube(some(P), some(Q), [8, 5, 4][lod], 'oak', [2.3, 1.95, 1.55], { vs: 0.5 });
@@ -442,7 +444,7 @@ export function dressNature(I, { hAt, groundColor, collide, bare, region, sunDir
   split(I.birches, [[0, 1, 2].map((l) => birch(4, l))]); pair(I.birches, I.birchTrunks);
   const parched = (it) => (dry ? dry(it[0], it[2]) : 0), cold = (it) => !parched(it) && (it[1] > 15 || region(it[0], it[2]) === 'ridge'), fade = (a, b, k) => [16, 8, 0].reduce((s, q) => s | (Math.round(((a >> q) & 255) * (1 - k) + ((b >> q) & 255) * k) << q), 0);
   I.pines.list = I.pines.list.filter((it) => { const k = parched(it); if (!k) return true; it[6] = fade(it[6], 0xa3946a, k * 0.85); const stays = spot(it) < 1 - k * 0.6; if (!stays && dry.gone) dry.gone.push([it[0], it[2]]); return stays; }); // toward the desert: few and dry
-  split(I.pines, [false, true].map((s) => [0, 1, 2].map((l) => pine(7, l, s))), (it) => (cold(it) ? 1 : 0)); pair(I.pines, I.pineTrunks);
+  split(I.pines, [false, true].map((s) => [0, 1, 2].map((l) => Object.assign(pine(7, l, s), { name: 'pine' }))), (it) => (cold(it) ? 1 : 0)); pair(I.pines, I.pineTrunks);
   split(I.palms, [[3, 0.5], [8, 1.7]].map(([s, b]) => [0, 1, 2].map((l) => Object.assign(palm(s, l, b), { name: 'palm' }))), (it) => (spot(it) < 0.55 ? 0 : 1)); pair(I.palms, I.palmTrunks);
   for (const n of ['bushes', 'reeds', 'flowers']) if (I[n]) I[n].list = I[n].list.filter((it) => { if (!cold(it)) return true; // on the snow: shrubs under a white load, here and there a pale bloom, and no reeds
     it[6] = n === 'bushes' ? 0xb9c4bd : 0xdfe9ff; return spot(it) < (n === 'bushes' ? 0.7 : n === 'reeds' ? -1 : 0.3); });
