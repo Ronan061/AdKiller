@@ -161,7 +161,13 @@ let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: (window.devicePixelRatio || 1) < 2, powerPreference: 'high-performance' }); }
 catch (e) { $('loading').hidden = true; const er = $('err'); er.hidden = false; er.textContent = 'This device could not start 3D graphics. Try another browser, or turn off Low Power Mode.'; throw e; }
 const DPR = Math.min(window.devicePixelRatio || 1, 2);
-let pr = DPR;
+// Dec 31: a phone's screen can be finer than the 2x the game draws at. "Full sharpness" (off unless chosen, kept on this device only, not in the save) draws every point of it.
+const FULL_DPR = Math.min(window.devicePixelRatio || 1, 4), FULL_KEY = 'adkiller.lantern.full', canFull = FULL_DPR > DPR + 0.05;
+let fullOn = false; try { fullOn = canFull && localStorage.getItem(FULL_KEY) === '1'; } catch (e) { }
+const topPr = () => fullOn ? FULL_DPR : DPR;
+// what share r of the sharpness comes to; at the lowest looks full sharpness ends where the normal picture does, so a slow phone is never worse off
+const prFor = r => { const v = DPR * r + (fullOn ? (FULL_DPR - DPR) * Math.max(0, (r - 0.5) * 2) : 0); return Math.max(DPR > 1 ? 1 : 0.7, v); };
+let pr = topPr();
 renderer.setPixelRatio(pr); renderer.debug.checkShaderErrors = false; // asking for errors makes the game wait for the graphics chip each time a new paint is first seen
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 // Dec 25: a gentle filmic curve keeps bright skies and fires from clipping and gives the colours more depth
@@ -1870,7 +1876,7 @@ const soundLabel = () => { $('bSound').textContent = 'Sound: ' + (S.opt.mute ? '
 $('bSound').onclick = () => { S.opt.mute = S.opt.mute ? 0 : 1; if (master) master.gain.value = S.opt.mute ? 0 : 0.5; setMuted(S.opt.mute); soundLabel(); saveSoon(); };
 const GFX = ['auto', 'sharp', 'fast'];
 const gfxLabel = () => { $('bQual').textContent = 'Graphics: ' + GFX[S.opt.gfx]; };
-$('bQual').onclick = () => { S.opt.gfx = (S.opt.gfx + 1) % 3; pr = S.opt.gfx === 2 ? 1 : DPR; renderer.setPixelRatio(pr); resize(); applyGfx(); gfxLabel(); saveSoon(); };
+$('bQual').onclick = () => { S.opt.gfx = (S.opt.gfx + 1) % 3; pr = S.opt.gfx === 2 ? 1 : topPr(); renderer.setPixelRatio(pr); resize(); applyGfx(); gfxLabel(); saveSoon(); };
 // Dec 29: the game runs at the speed of the screen it is on (60, 90, 120...). pace.js finds that speed and gives up looks only where that buys frames
 let farW = 1, grassW = 1; // how far the land and the grass should reach
 let paceG = null, fpsG = null, warmG = null, beatN = 0, shK = 2, miniT = 0, paceT = 0;
@@ -1891,7 +1897,7 @@ function applyState() { { let x = S.x, z = S.z; for (let i = 0; i < 4; i++) [x, 
   for (const m of mobs) if (m.st === 'chase') { m.st = 'idle'; m.x = m.sx; m.z = m.sz; m.hp = m.max; }
   dismissMinions(); for (const sh of shots) scene.remove(sh.o); shots.length = 0; for (const m of mobs) { m.foe = null; m.dot = null; }
   rebuildHero(); setClassButtons(); refreshMarkers(); updateBagBadge(); soundLabel(); gfxLabel();
-  pr = S.opt.gfx === 2 ? 1 : DPR; renderer.setPixelRatio(pr); resize(); applyGfx();
+  pr = S.opt.gfx === 2 ? 1 : topPr(); renderer.setPixelRatio(pr); resize(); applyGfx();
   camYaw = player.ry + Math.PI;
   $('pname').textContent = S.app ? S.app.nm : playerName || H().name; updateTalBadge();
 }
@@ -2885,9 +2891,11 @@ function startPace() {
   const KEY = 'adkiller.lantern.pace3';
   paceG = makePace({ first: PC ? 0 : 1,
     mem: { get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { } } },
-    apply(l) { if (S && S.opt.gfx !== 0) return; const r = DPR > 1 ? Math.max(1, DPR * l.r) : Math.max(0.7, DPR * l.r); if (r !== pr) { pr = r; renderer.setPixelRatio(pr); resize(); } setShadows(true); reachShadows(l.shadow); shK = l.shadow; farW = l.far; grassW = l.grass; } });
-  fpsG = fpsBox(document, 'adkiller.lantern.fps', () => `, screen ${paceG.hz}, sharpness ${Math.round(100 * pr / DPR)}%`);
+    apply(l) { if (S && S.opt.gfx !== 0) return; const r = prFor(l.r); if (r !== pr) { pr = r; renderer.setPixelRatio(pr); resize(); } setShadows(true); reachShadows(l.shadow); shK = l.shadow; farW = l.far; grassW = l.grass; } });
+  fpsG = fpsBox(document, 'adkiller.lantern.fps', () => `, screen ${paceG.hz}, sharpness ${Math.round(100 * pr / topPr())}%`);
   $('bQual').insertAdjacentHTML('afterend', '<button class="btn alt" id="bFps"></button>'); const lab = () => { $('bFps').textContent = 'Show fps: ' + (fpsG.on ? 'on' : 'off'); }; $('bFps').onclick = () => { fpsG.toggle(); lab(); }; lab();
+  if (canFull) { $('bQual').insertAdjacentHTML('afterend', '<button class="btn alt" id="bFull"></button>'); const say = () => { $('bFull').textContent = 'Full sharpness: ' + (fullOn ? 'on' : 'off'); }; say();
+    $('bFull').onclick = () => { fullOn = !fullOn; try { localStorage.setItem(FULL_KEY, fullOn ? '1' : '0'); } catch (e) { } say(); if (S.opt.gfx === 2) { if (fullOn) toast('Full sharpness shows with graphics on auto or sharp.', 'q', 2600); return; } pr = topPr(); renderer.setPixelRatio(pr); resize(); applyGfx(); if (fullOn) toast('Sharper picture, more work for your phone. If it stutters, turn this off.', 'q', 3200); }; }
   warmG = makeWarm(renderer, scene, camera); onShown(m => { for (const q of m.children.length ? m.children : [m]) warmG.add(q); }); freezeWorld(scene, landCells); cullSparks(scene); warmG.paints([...mobs.map(m => m.g), ...landCells.map(c => c.m)]);
 }
 // once a frame: true when the picture should be drawn

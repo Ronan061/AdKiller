@@ -1,0 +1,4 @@
+const fs = require('fs'); let s = fs.readFileSync('work/gpucost.mjs', 'utf8'); const a = s.indexOf('const tick = () => {'), b = s.indexOf('requestAnimationFrame(tick); return true;', a); if (a < 0 || b < 0) throw 1;
+s = s.slice(0, a) + `const ch = new MessageChannel(); ch.port1.onmessage = () => { if (on) { g.endQuery(e.TIME_ELAPSED_EXT); w.push(q); on = false; } }; // ends right after the game has given its orders for this picture, so the wait for the screen is not in it
+    const tick = () => { while (w.length && g.getQueryParameter(w[0], g.QUERY_RESULT_AVAILABLE)) { const v = g.getQueryParameter(w[0], g.QUERY_RESULT) / 1e6; if (!g.getParameter(e.GPU_DISJOINT_EXT)) T.push(v); g.deleteQuery(w.shift()); } if (!on) { q = g.createQuery(); g.beginQuery(e.TIME_ELAPSED_EXT, q); on = true; ch.port2.postMessage(0); } requestAnimationFrame(tick); }; ` + s.slice(b);
+fs.writeFileSync('work/gpucost.mjs', s);
