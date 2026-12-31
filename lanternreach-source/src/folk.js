@@ -42,8 +42,8 @@ export function smallCrowds(towns, W) {
   const L = towns.map((t) => ({ t, c: null, off: false })); let looked = false;
   const settle = (o, ms = 1e9) => { let p = o.t.plan; if (!p) { const g = o.begun || (o.begun = planTown(o.t, W)), end = performance.now() + ms; let r; do r = g.next(); while (!r.done && performance.now() < end); if (!r.done) return; o.begun = null; p = r.value; } if (!p) { o.off = true; return; } o.c = crowd(p, (x, z) => W.ground(x + o.t.x, z + o.t.z), (x, z, r) => { const a = x + o.t.x, b = z + o.t.z, q = W.collide(a, b, r); return Math.hypot(q[0] - a, q[1] - b); }); o.plan = p; };
   for (const o of L) { ahead({ x: o.t.x, z: o.t.z, run: () => { if (!o.c && !o.off) settle(o); } }); for (const id of o.t.plan ? o.t.plan.looks : LOOKS[o.t.land] || LOOKS.vale) ahead({ x: o.t.x, z: o.t.z + 40, run: () => bodyOf(id) }); }
-  return { list: L, tick(now, hero, cam, scene, share = 1) {
+  return { list: L, tick(now, hero, cam, scene, share = 1, up = 1) {
     if (!looked) { looked = true; wake(hero); } const e = cam.position; for (const o of L) { const d = Math.hypot(o.t.x - e.x, o.t.z - e.z) - o.t.r, on = !o.off && d < SEE && e.x < 1500, soon = !o.off && d < SEE + 90 && e.x < 1500; if (!o.c) { if (soon) settle(o, 1.2); continue; }
-      if (!o.c.ready) { if (soon) o.c.build(scene, o.t.x, o.t.z); continue; } if (on) { o.shown = true; o.c.tick(now, hero, cam, share); } else if (o.shown) { o.shown = false; o.c.show(false); } }
+      if (!o.c.ready) { if (soon) o.c.build(scene, o.t.x, o.t.z); continue; } if (on) { o.shown = true; o.c.tick(now, hero, cam, share, 0, up); } else if (o.shown) { o.shown = false; o.c.show(false); } }
   } };
 }

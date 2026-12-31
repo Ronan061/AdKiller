@@ -49,6 +49,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 /* minimap */
 #mmw{position:absolute;right:calc(var(--sr) + 10px);top:calc(var(--st) + 10px);display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:auto}
 #mm{width:108px;height:108px;border-radius:50%;border:2px solid var(--gold);box-shadow:0 4px 14px rgba(0,0,0,.45);display:block;background:#1d2a19}
+#hour{font:600 10px/1 Cinzel,serif;color:#e6dcc4;opacity:.85;text-shadow:0 1px 3px #000;text-align:center;width:108px;margin-top:2px;min-height:10px}
 #zone{font:700 11px/1.1 Cinzel,serif;color:var(--gold2);text-shadow:0 1px 3px #000;text-align:center;width:108px}
 .ib{width:40px;height:40px;border-radius:12px;background:var(--glass);border:1px solid var(--line);display:grid;place-items:center;pointer-events:auto}
 .ib svg{width:22px;height:22px}
@@ -276,7 +277,7 @@ body.flon .ab:not(.flk),body.flon #jump,body.flon #talk{opacity:.22;transition:o
   </div>
   <div id="mmw">
     <canvas id="mm" width="216" height="216" aria-label="Map. Tap to open the zone map"></canvas>
-    <div id="zone">Mossbrook Vale</div>
+    <div id="zone">Mossbrook Vale</div><div id="hour"></div>
     <div class="ibrow">
       <button class="ib" id="bTal" aria-label="Talents"><svg viewBox="0 0 32 32"><path d="M16 2.5l4 8.6 9.3 1.1-6.9 6.4 1.9 9.2L16 23.2l-8.3 4.6 1.9-9.2-6.9-6.4 9.3-1.1z" fill="#f2c35b" stroke="#fff0c0" stroke-width="1.2" stroke-linejoin="round"/></svg><b id="talN" hidden></b></button>
       <button class="ib" id="bBag" aria-label="Bag and gear"><svg viewBox="0 0 24 24"><path d="M8 7V6a4 4 0 0 1 8 0v1h2.5l1.5 14H4L5.5 7z" fill="#c9924a" stroke="#f2d79b" stroke-width="1.2"/><path d="M10 7V6a2 2 0 0 1 4 0v1" fill="none" stroke="#3a2508" stroke-width="1.4"/></svg></button>

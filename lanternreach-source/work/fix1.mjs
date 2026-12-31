@@ -1,0 +1,2 @@
+import fs from 'fs'; let s = fs.readFileSync('src/city-draw.js', 'utf8'); const r = (a, b) => { if (!s.includes(a)) throw new Error(a); s = s.replace(a, () => b); };
+r("${eve ? 'vOwn = 0.0; vCw = ( modelMatrix * vec4( position, 1.0 ) ).xyz; ' : ''}", "' + (eve ? 'vOwn = 0.0; vCw = ( modelMatrix * vec4( position, 1.0 ) ).xyz; ' : '') + '"); r("cityK -= 128.0;${eve ? ' vOwn = 1.0;' : ''} }", "cityK -= 128.0;' + (eve ? ' vOwn = 1.0;' : '') + ' }"); fs.writeFileSync('src/city-draw.js', s);

@@ -1,3 +1,4 @@
+import { HR } from './hours.js';
 // Weather for Lanternreach: each biome has a few kinds of weather that come and go (showers, drifting spores,
 // windblown leaves, quarry dust, snowfall and blizzards, swamp storms with lightning, mist). Everything is original.
 // The falling things are a few thousand points that move on the graphics card (nothing is updated per particle in code),
@@ -83,7 +84,7 @@ export function makeWeather(scene, renderer) {
       // changes ease in over about ten seconds
       const k = Math.min(1, dt / 10); for (const c of CH) cur[c] += (tgt[c] - cur[c]) * k;
       const wind = cur.wind, wx = 1.5 + wind * 7, wz = 0.6 + wind * 2.5, center = [cx, camY + 4, cz];
-      const set = (p, amt, vel, swirl, size, col, alpha) => { p.visible = amt > 0.01; if (!p.visible) return; const u = p.material.uniforms; u.uTime.value = t; u.uCenter.value.set(...center); u.uVel.value.set(...vel); u.uSwirl.value = swirl; u.uAmount.value = Math.min(1, amt); u.uSize.value = size; u.uScale.value = renderer.domElement.height * 0.5; u.uColor.value.set(col); u.uAlpha.value = alpha; };
+      const set = (p, amt, vel, swirl, size, col, alpha) => { p.visible = amt > 0.01; if (!p.visible) return; const u = p.material.uniforms; u.uTime.value = t; u.uCenter.value.set(...center); u.uVel.value.set(...vel); u.uSwirl.value = swirl; u.uAmount.value = Math.min(1, amt); u.uSize.value = size; u.uScale.value = renderer.domElement.height * 0.5; u.uColor.value.set(col); if (p !== motes) u.uColor.value.multiply(HR.tone).addScalar(0.05 * HR.night); u.uAlpha.value = alpha; };
       set(rain, cur.rain, [wx * 0.5, -22, wz * 0.5], 0, 1.9, 0xc8d4e0, 0.6);
       set(flakes, Math.max(cur.snow, cur.dust), cur.snow >= cur.dust ? [wx * 0.55, -2.4 - wind * 1.5, wz * 0.55] : [wx * 0.9, 0.15, wz], cur.snow >= cur.dust ? 0.8 : 0.4, cur.snow >= cur.dust ? 0.42 : 0.2, cur.snow >= cur.dust ? 0xffffff : 0xd8c4a0, cur.snow >= cur.dust ? 0.85 : 0.45);
       set(leaves, cur.leaves, [wx * 1.1, -1.1, wz * 0.9], 1.4, 0.4, 0xd8a040, 0.95);

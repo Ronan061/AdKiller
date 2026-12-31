@@ -286,8 +286,15 @@ const LEAF_LIGHT = `#include <project_vertex>
       vec4 sc = directionalShadowMatrix[0] * ( modelMatrix * lw ); vec3 q = sc.xyz / sc.w; if ( q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0 && q.z < 1.0 ) { shade = 0.0; for ( int i = 0; i < 4; i ++ ) shade += 0.25 * step( q.z - 0.0015, unpackRGBAToDepth( texture2D( directionalShadowMap[0], q.xy + 0.0012 * vec2( float( i & 1 ) - 0.5, float( i >> 1 ) - 0.5 ) ) ) ); } }
     #endif
     vec3 lit = ambientLightColor + mix( hemisphereLights[0].groundColor, hemisphereLights[0].skyColor, 0.5 * dot( nl, hemisphereLights[0].direction ) + 0.5 ) + shade * max( dot( nl, directionalLights[0].direction ), 0.0 ) * directionalLights[0].color;
-    vLit = vColor.rgb * ( lit * 0.31830988618 + leafK.x * ( 0.5 * back + 0.05 ) * vec3( 1.0, 0.95, 0.62 ) ); vFogK = smoothstep( fogNear, fogFar, - mvPosition.z ); }`;
+    #if NUM_POINT_LIGHTS > 0
+    for ( int i = 0; i < NUM_POINT_LIGHTS; i ++ ) if ( pointLights[ i ].color.r > 0.0 ) { vec3 pv = pointLights[ i ].position - mvPosition.xyz; float pd = length( pv ), pe = clamp( 1.0 - pow( pd / pointLights[ i ].distance, 4.0 ), 0.0, 1.0 ); lit += 0.5 * pointLights[ i ].color * pe * pe / max( pow( pd, pointLights[ i ].decay ), 0.01 ) * ( 0.6 + 0.4 * dot( nl, normalize( ( vec4( pv, 0.0 ) * viewMatrix ).xyz ) ) ); }
+    #endif
+    vLit = vColor.rgb * ( lit * 0.31830988618 + leafK.x * ( 0.5 * back + 0.05 * dot( uSunW, uSunW ) ) * vec3( 1.0, 0.95, 0.62 ) ); vFogK = smoothstep( fogNear, fogFar, - mvPosition.z ); }`;
 const LEAF_VARS = `struct DirectionalLight { vec3 direction; vec3 color; }; struct HemisphereLight { vec3 direction; vec3 skyColor; vec3 groundColor; };
+  struct PointLight { vec3 position; vec3 color; float distance; float decay; };
+  #if NUM_POINT_LIGHTS > 0
+  uniform PointLight pointLights[ NUM_POINT_LIGHTS ];
+  #endif
   uniform bool receiveShadow; uniform mat4 directionalShadowMatrix[ 1 ]; uniform sampler2D directionalShadowMap[ 1 ]; uniform vec3 ambientLightColor; uniform DirectionalLight directionalLights[ 1 ]; uniform HemisphereLight hemisphereLights[ 1 ]; uniform vec3 uSunW; uniform float fogNear, fogFar; varying vec3 vLit; varying float vFogK;\n`;
 const LEAF_DOT = `uniform vec3 diffuse, fogColor; uniform float opacity, alphaTest; varying vec3 vLit; varying float vFogK;
   #include <common>
@@ -309,6 +316,7 @@ function plantMaterial(gain, basic) {
     sh.vertexShader = '#ifdef USE_SHADOWMAP\n#define LEAF_SHADE\n#endif\n#undef USE_SHADOWMAP\n#undef USE_FOG\n' + LEAF_VARS + sh.vertexShader.replace('#include <common>', '#include <common>\n#include <packing>').replace('#include <project_vertex>', LEAF_LIGHT); sh.fragmentShader = LEAF_DOT;
   }; m.customProgramCacheKey = () => 'plant' + (basic ? 1 : 0); return m;
 }
+const shiny = [], shine = (m) => { shiny.push(m); return m; }; export const dimShine = (k) => { for (const m of shiny) m.color.setScalar(k); }; // what shines by itself is softer to a night eye
 function stoneMaterial() {
   const m = new MeshLambertMaterial({ map: groundTex, vertexColors: true });
   m.onBeforeCompile = (sh) => {
@@ -428,8 +436,8 @@ function grassCarpet(parent, mat, { hAt, groundColor, collide, bare }) {
 /* ---------- putting it all in ---------- */
 export function dressNature(I, { hAt, groundColor, collide, bare, region, sunDir, time, grass, terrain, dry = null }) {
   softShadowRim(); leafSheet(); groundSheet(); sun = sunDir; wind = time; groundMaterial(terrain);
-  const leaf = (band, o) => banded(plantMaterial(2.1), band, o), leaves = leaf([0, 0, 150, 170], { see: 3 }), glow = plantMaterial(1, true), rock = stoneMaterial(),
-    TREES = TREE.map((b, i) => leaf(b, i ? {} : { see: 9 })), THINGS = THING.map((b, i) => leaf(b, i ? {} : { see: 3 })), GLOWS = [...TREE].map((b) => banded(plantMaterial(1, true), b)), ROCKS = THING.map((b, i) => banded(stoneMaterial(), b, i ? {} : { see: 3 })), meadow = leaf([0, 0, 52, 82], { small: true }), tall = leaf([0, 0, 30, 54], { small: true }), lawn = leaf([0, 0, 22, 30], { small: true, grass: true }), T = (f, ...a) => [f(...a, 0), f(...a, 1), f(...a, 2)];
+  const leaf = (band, o) => banded(plantMaterial(2.1), band, o), leaves = leaf([0, 0, 150, 170], { see: 3 }), glow = shine(plantMaterial(1, true)), rock = stoneMaterial(),
+    TREES = TREE.map((b, i) => leaf(b, i ? {} : { see: 9 })), THINGS = THING.map((b, i) => leaf(b, i ? {} : { see: 3 })), GLOWS = [...TREE].map((b) => shine(banded(plantMaterial(1, true), b))), ROCKS = THING.map((b, i) => banded(stoneMaterial(), b, i ? {} : { see: 3 })), meadow = leaf([0, 0, 52, 82], { small: true }), tall = leaf([0, 0, 30, 54], { small: true }), lawn = leaf([0, 0, 22, 30], { small: true, grass: true }), T = (f, ...a) => [f(...a, 0), f(...a, 1), f(...a, 2)];
   // puts the things of one list into the scene in several shapes; pick(entry, number) says which. Whoever asks for a thing by its number still finds it.
   const split = (inst, kinds, pick, mat = leaves, wide = 1) => { // wide: small light things share a bigger patch of land, so they take fewer draws
     const Inst = inst.constructor, subs = kinds.map((g) => Object.assign(new Inst(inst.scene, g[0], mat, inst.cell && inst.cell * wide, inst.cast, inst.far), { kind: g })), where = [];

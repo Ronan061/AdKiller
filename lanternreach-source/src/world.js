@@ -1,3 +1,4 @@
+import { EVE } from './hours.js';
 // Terrain, scenery and collision for Mossbrook Vale.
 import { dressTowns } from './towns.js';
 import { addLod, dressNature, natureTick } from './nature.js';
@@ -371,8 +372,10 @@ function cullCells(x, z, n) {
   }
 }
 export const treeTime = { value: 0 };
-export const GLOW = {}; // the lamp and fire glows, so they can flicker
-export function updateGlow(t) { if (!GLOW.lamp) return; GLOW.lamp.opacity = 0.68 + 0.05 * Math.sin(t * 2.1); GLOW.fire.size = 5.6 * (1 + 0.07 * Math.sin(t * 11.3) + 0.05 * Math.sin(t * 17.9)); GLOW.fire.opacity = 0.72 + 0.08 * Math.sin(t * 13.1); GLOW.pool.opacity = 0.3 + 0.03 * Math.sin(t * 9.7); }
+export const GLOW = { eve: 0 }; // the lamp and fire glows, so they can flicker
+export function updateGlow(t) { if (!GLOW.lamp) return; const e = 0.4 + 0.6 * GLOW.eve; GLOW.lamp.opacity = (0.68 + 0.05 * Math.sin(t * 2.1)) * e; GLOW.fire.size = 5.6 * (1 + 0.07 * Math.sin(t * 11.3) + 0.05 * Math.sin(t * 17.9)); GLOW.fire.opacity = 0.72 + 0.08 * Math.sin(t * 13.1); GLOW.pool.opacity = (0.3 + 0.03 * Math.sin(t * 9.7)) * e; }
+export const eveGlow = (k) => { GLOW.eve = k; };
+export const glowSpots = () => GLOW.at || []; // [x, y, z, a fire: how much more] of every lamp and fire
 export const SUNW = { value: new THREE.Vector3(0.45, 0.68, 0.3).normalize() }; // which way the sun is, for light through the leaves
 export const occl = []; // camera occluders {x,z,r,y0,y1}
 export const boxes = []; // {x,z,hx,hz}
@@ -544,7 +547,7 @@ export function buildWorld(scene) {
       float clump = sin(vTw.x * 2.3 + sin(vTw.y * 1.9) * 1.5) * sin(vTw.z * 2.1 + vTw.y * 1.1) + 0.5 * sin(vTw.y * 3.7 + vTw.x * 1.3);
       diffuseColor.rgb *= 1.0 + 0.2 * clump * leafK;`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       { vec3 vd = normalize(vTw - cameraPosition); float back = pow(max(dot(vd, uSunW), 0.0), 3.0);
-        totalEmissiveRadiance += diffuseColor.rgb * leafK * (0.55 * back + 0.08) * vec3(1.0, 0.95, 0.7); }`); };
+        totalEmissiveRadiance += diffuseColor.rgb * leafK * (0.55 * back + 0.08 * dot(uSunW, uSunW)) * vec3(1.0, 0.95, 0.7); }`); };
   const rockMat = lambert(0xffffff, vc);
   rockMat.onBeforeCompile = sh => {
     sh.vertexShader = 'varying vec3 vTw;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -991,6 +994,7 @@ export function buildWorld(scene) {
       o.frustumCulled = false; o.renderOrder = 4; scene.add(o); return o; };
     const lp = []; for (const e of glows.list) lp.push(e[0], e[1], e[2]); lp.push(shrineLamp.position.x, shrineLamp.position.y, shrineLamp.position.z);
     const fp = []; for (const [f] of fires) fp.push(f.position.x, f.position.y + 0.2, f.position.z);
+    GLOW.at = []; for (let i = 0; i < lp.length; i += 3) GLOW.at.push([lp[i], lp[i + 1], lp[i + 2]]); for (let i = 0; i < fp.length; i += 3) GLOW.at.push([fp[i], fp[i + 1], fp[i + 2], 1.3]);
     GLOW.lamp = halo(lp, 3.0, 0.7).material; GLOW.fire = halo(fp, 5.6, 0.75).material;
     // Dec 25: a pool of warm light on the ground under every lamp and round every fire, one draw call
     const spots = []; for (let i = 0; i < lp.length; i += 3) spots.push([lp[i], lp[i + 2], 5.5]); for (let i = 0; i < fp.length; i += 3) spots.push([fp[i], fp[i + 2], 9]);
@@ -1032,9 +1036,9 @@ function makeWater(sx, sz) {
   const wg = new THREE.PlaneGeometry(sx, sz, 1, 1); wg.rotateX(-Math.PI / 2);
   const m = new THREE.MeshPhongMaterial({ color: 0x3f8fa6, specular: 0xdff4ff, shininess: 120, transparent: true, opacity: 0.85, depthWrite: false });
   m.onBeforeCompile = sh => {
-    sh.uniforms.uDepth = { value: tex }; sh.uniforms.uTime = waterTime;
+    sh.uniforms.uDepth = { value: tex }; sh.uniforms.uTone = EVE.tone; sh.uniforms.uTime = waterTime;
     sh.vertexShader = 'varying vec3 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp = (modelMatrix * vec4(position, 1.0)).xyz;');
-    sh.fragmentShader = 'uniform sampler2D uDepth; uniform float uTime; varying vec3 vWp;\n' + sh.fragmentShader
+    sh.fragmentShader = 'uniform sampler2D uDepth; uniform vec3 uTone; uniform float uTime; varying vec3 vWp;\n' + sh.fragmentShader
       .replace('vec4 diffuseColor = vec4( diffuse, opacity );', `
         vec2 duv = vec2(((vWp.x + ${EXT.toFixed(1)}) / ${CS.toFixed(1)} + 0.5) / ${WN.toFixed(1)}, ((vWp.z - (${ZN.toFixed(1)})) / ${CS.toFixed(1)} + 0.5) / ${WNZ.toFixed(1)});
         float wd = texture2D(uDepth, duv).r * 4.0 - 0.48; if (wd < -0.465) discard;
@@ -1053,7 +1057,7 @@ function makeWater(sx, sz) {
         vec4 diffuseColor = vec4(wc, mix(0.55, 0.9, smoothstep(0.0, 1.4, wd)) + foam * 0.2);`)
       .replace('vec3 totalEmissiveRadiance = emissive;', `vec3 totalEmissiveRadiance = emissive;
         { float g1 = sin(vWp.x * 2.3 + uTime * 2.7) * sin(vWp.z * 2.1 - uTime * 2.2) * sin((vWp.x + vWp.z) * 1.3 + uTime * 1.7);
-          totalEmissiveRadiance += vec3(1.0, 0.95, 0.8) * pow(max(g1, 0.0), 18.0) * 0.9 * (1.0 - mk); }`)
+          totalEmissiveRadiance += vec3(1.0, 0.95, 0.8) * pow(max(g1, 0.0), 18.0) * 0.9 * (1.0 - mk) * uTone; }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { vec2 q = vWp.xz; float t = uTime;
           vec2 w = vec2(cos(q.x * 0.55 + t * 1.3) + 0.6 * cos(q.x * 1.7 + q.y * 0.8 + t * 2.1), sin(q.y * 0.6 - t * 1.1) + 0.6 * sin(q.y * 1.5 - q.x * 0.9 - t * 1.9));

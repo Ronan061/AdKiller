@@ -177,7 +177,7 @@ function land(dt) {
     if (first.open !== open) { first.open = open; first.halo.visible = open; first.pane.color.set(open ? 0xffe6a0 : 0x5a4fae); first.core.color.set(open ? 0xfffbe6 : 0xffc860); }
   }
   const dark = longDark(), out = p.x < 1500;
-  $('stdark').classList.toggle('on', dark && out);
+  if (C.longDark) C.longDark(dark); $('stdark').classList.toggle('on', dark && out);
   if (C.fires) for (const f of C.fires) for (const o of f) if (o.visible === dark) o.visible = !dark;
 }
 
