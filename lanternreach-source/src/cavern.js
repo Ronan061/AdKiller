@@ -166,12 +166,19 @@ const ARCH = {
 };
 const LAMP = { crystal: 1, candles: 0.9, coffin: 0.6, shards: 1.2, caps: 1, coral: 0.8, bowl: 1.7, shelf: 0.8, tomb: 0.7, drips: 1, eggs: 0.6, ring: 1.6, coins: 0 };
 
+// the colour of each kind of cave's lamps, as in Unreal (LAMPS in caves.py)
+const LAMPLIGHT = { earth: [1, 0.56, 0.22], ice: [0.42, 0.74, 1], crypt: [1, 0.62, 0.3], water: [0.25, 0.85, 0.95], bog: [0.74, 1, 0.52], mud: [1, 0.56, 0.22], temple: [1, 0.6, 0.24], sky: [0.62, 0.7, 1], bone: [0.62, 1, 0.62], sand: [1, 0.56, 0.22], amber: [1, 0.66, 0.16], dark: [0.52, 0.46, 1] };
+
+// the hue of its stone, dark and light beds and the floor, as in Unreal (TINT in dungeon.py, floor in caves.py); how bright each is stays as it was
+const STONE_HUE = {earth:[[0.255,0.165,0.1],[0.15,0.102,0.072],[0.3,0.215,0.14],[0.13,0.095,0.065]],sand:[[0.52,0.315,0.16],[0.36,0.175,0.085],[0.6,0.44,0.27],[0.5,0.34,0.185]],bone:[[0.4,0.35,0.27],[0.2,0.165,0.13],[0.52,0.47,0.38],[0.23,0.195,0.15]],water:[[0.17,0.215,0.19],[0.075,0.125,0.135],[0.3,0.31,0.24],[0.17,0.19,0.155]],bog:[[0.155,0.135,0.085],[0.085,0.07,0.052],[0.2,0.19,0.12],[0.075,0.078,0.042]],mud:[[0.24,0.15,0.085],[0.13,0.082,0.05],[0.33,0.23,0.14],[0.14,0.09,0.05]],ice:[[0.4,0.6,0.74],[0.17,0.35,0.53],[0.66,0.8,0.88],[0.62,0.72,0.8]],sky:[[0.23,0.25,0.31],[0.115,0.125,0.175],[0.36,0.38,0.44],[0.52,0.58,0.7]],amber:[[0.42,0.235,0.055],[0.16,0.08,0.022],[0.6,0.36,0.09],[0.24,0.145,0.05]],crypt:[[0.225,0.205,0.205],[0.135,0.12,0.13],[0.31,0.29,0.275],[0.13,0.12,0.125]],temple:[[0.5,0.365,0.21],[0.36,0.245,0.14],[0.6,0.47,0.3],[0.36,0.27,0.16]],dark:[[0.165,0.16,0.195],[0.095,0.09,0.12],[0.23,0.225,0.26],[0.085,0.08,0.105]]};
+const hued = (q, h) => { if (!h) return q; const l = (e) => e[0] * 0.3 + e[1] * 0.59 + e[2] * 0.11; return mul(h, l(q) / l(h)); };
+
 /* ---------- one cave ---------- */
 const CH = 20, H = 1.25, NC = CH / H;
 // the highest rock of each cave: the tunnels are dug this deep. Worked out by caves.js where a cave is not listed
 export const caveTops = {warren: 16.18358912030197, burrow: 17.45744118969537, trollhold: 17.06926059394499, crypt: 17.343472667546376, drowned: 17.21481069170434, rotroot: 17.095461255911307, mudwallow: 17.36068925355035, vaults: 17.206672939009554, storm: 17.44993634884659, marrow: 17.25720200523129, wurmhollow: 17.494699389713723, hive: 17.281775386494655, unlit: 18.287059757359934};
 export function makeCavern(c, K) {
-  const L = LOOK[c.pal] || LOOK.earth, PL = K.PL, col = (h) => { const q = new Color(h); return [q.r, q.g, q.b]; }, strata = PL.strata.map(col), fA = col(PL.floorA), fB = col(PL.floorB), roof = col(PL.roof2), stal = PL.stal.map(col), glow = col(c.glow), F0 = col(PL.flame[0]), F1 = col(PL.flame[1]);
+  const L = LOOK[c.pal] || LOOK.earth, PL = K.PL, col = (h) => { const q = new Color(h); return [q.r, q.g, q.b]; }, SH = STONE_HUE[c.pal] || [], strata = PL.strata.map(col).map((q, i) => hued(q, SH[[0, 0, 1, 2, 0][i % 5]])), fA = hued(col(PL.floorA), SH[3]), fB = hued(col(PL.floorB), SH[3]), roof = col(PL.roof2), stal = PL.stal.map(col), glow = col(c.glow), F0 = col(PL.flame[0]), F1 = col(PL.flame[1]);
   const flameCols = [mul(F0, 1.9), mul(F1, 2)], CANDLE = [[1.9, 1.15, 0.35], [2, 1.7, 1.0]], gem = [mul(mix3(glow, [1, 1, 1], 0.12), 1.25), mix3(mul(glow, 1.6), [1.9, 1.9, 1.9], 0.55)], warm = col(PL.warm), solid = new Map(), grp = K.grp, cells = new Map(); let plan = null, lights = null, order = null;
   const cx0 = Math.floor(c.box.x0 / CH), cz0 = Math.floor(c.box.z0 / CH), lift = L.lift || 1;
   const zMin = () => (c.tube ? c.exitRoom.z - 1.3 : -1e9);
@@ -192,7 +199,7 @@ export function makeCavern(c, K) {
     return [r * lift, g * lift, b * lift];
   };
   const rock = (p) => { // colour of bare rock: bands that rise and fall
-    const y = p[1], t = y * 0.34 + n3(p[0] * 0.08, y * 0.1, p[2] * 0.08) * 3.2, i = Math.floor(t), f = sm(0.3, 0.7, t - i), a = strata[((i % 5) + 5) % 5], b = strata[(((i + 1) % 5) + 5) % 5], base = strata[1]; let q = mix3(base, mix3(a, b, f), L.band); if (n3(p[0] * 0.07 + 40, y * 0.06, p[2] * 0.07) > 0.62) q = mix3(q, glow, 0.07); return q; };
+    const y = p[1], t = y * 0.34 + n3(p[0] * 0.08, y * 0.1, p[2] * 0.08) * 3.2, i = Math.floor(t), f = sm(0.3, 0.7, t - i), a = strata[((i % 5) + 5) % 5], b = strata[(((i + 1) % 5) + 5) % 5], base = strata[1]; let q = mix3(base, mix3(a, b, f), L.band); if (n3(p[0] * 0.07 + 40, y * 0.06, p[2] * 0.07) > 0.62) q = mix3(q, glow, 0.015); return q; };
 
   function where(x, z) { // the wall you stand next to, so carved stone runs along it: [metres along, what it belongs to]
     if (!L.cut) for (const p of c.cols) if (Math.hypot(x - p.x, z - p.z) < p.r * 2.5) return p; let best = -1e9, out = null; for (const o of c.circ) { const v = o.r - Math.hypot(x - o.x, z - o.z); if (v > best) { best = v; out = o; } } for (const s of c.seg) { const dx = s.bx - s.ax, dz = s.bz - s.az, t = clamp(((x - s.ax) * dx + (z - s.az) * dz) / (dx * dx + dz * dz)), v = s.hw - Math.hypot(x - s.ax - dx * t, z - s.az - dz * t); if (v > best) { best = v; out = s; } } return out; }
@@ -227,7 +234,7 @@ export function makeCavern(c, K) {
   function layout() { // everything that stands in the cave, sorted by the piece it belongs to
     plan = new Map(); lights = new Map(); const r = rand([...c.id].reduce((a, q) => a * 31 + q.charCodeAt(0), 7)), key = (x, z) => Math.floor(x / CH) + ',' + Math.floor(z / CH), put = (x, z, o) => { const k = key(x, z); if (!plan.has(k)) plan.set(k, []); plan.get(k).push(Object.assign(o, { x, z, seed: Math.floor(r() * 1e9) })); };
     const lamp = (x, y, z, R, k, cl) => { const l = { x, y, z, R, k, c: cl }; for (let i = Math.floor((x - R) / CH); i <= Math.floor((x + R) / CH); i++) for (let j = Math.floor((z - R) / CH); j <= Math.floor((z + R) / CH); j++) { const q = i + ',' + j; if (!lights.has(q)) lights.set(q, []); lights.get(q).push(l); } };
-    const tint = mix3(warm, [1, 0.92, 0.82], 0.5), max = Math.max(...tint), T = mul(tint, 1 / max), gm = Math.max(...glow), GL = mul(glow, 1 / gm); for (const t of K.torches) { put(t.x, t.z, { what: 'torch', y: K.floor(t.x, t.z), ry: r() * TAU }); lamp(t.x, t.y + 0.5, t.z, 20, 2.5, T); }
+    const tint = mix3(warm, [1, 0.92, 0.82], 0.5), max = Math.max(...tint), T0 = mul(tint, 1 / max), gm = Math.max(...glow), GL0 = mul(glow, 1 / gm), U = LAMPLIGHT[c.pal], lum = (q) => q[0] * 0.3 + q[1] * 0.59 + q[2] * 0.11, T = U ? mul(U, lum(T0) / lum(U)) : T0, GL = U ? mix3(GL0, mul(U, lum(GL0) / lum(U)), 0.6) : GL0; for (const t of K.torches) { put(t.x, t.z, { what: 'torch', y: K.floor(t.x, t.z), ry: r() * TAU }); lamp(t.x, t.y + 0.5, t.z, 20, 2.5, T); }
     if (!c.open) lamp(c.exitRoom.x, K.floor(c.exitRoom.x, c.exitRoom.z) + 3.5, c.exitRoom.z + 1, 15, 1.7, [0.75, 0.86, 1]); // daylight falls in at the way out
     for (const [what, x, z, y, a] of K.kit) { put(x, z, { what, y, ry: what === 'tent' || roomSize(what) ? a : what === 'throne' ? 0 : r() * TAU, s: what === 'coins' ? a : 1 }); if (LAMP[what]) lamp(x, y + 1.2, z, 7, LAMP[what] * 1.2, what === 'crystal' ? GL : T); const m = ROOM_LAMP[what]; if (m) lamp(x, y + m[0] * roomScale(what), z, 9, m[2] * 1.3, m[1]); }
     for (const [x, z, s, h] of K.stal) put(x, z, { what: 'stal', y: K.floor(x, z), s, h }); if (L.cut) for (const p of c.cols) put(p.x, p.z, { what: 'pillar', y: K.floor(p.x, p.z), s: p.r, h: (c.open ? 12 + r() * 5 : K.ceil(p.x, p.z) + 1.4) - K.floor(p.x, p.z) });
