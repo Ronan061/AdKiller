@@ -34,17 +34,18 @@ export function fourSheet(src, into) { // four grey pictures side by side become
 }
 
 /* ---------- shapes ----------
-   Every plant is one mesh from one sheet. Per corner: place, normal, sheet spot, shade, and [takes the plant's own colour, sways in the wind]. */
+   Every plant is one mesh from one sheet. Per corner: place, normal, sheet spot, shade, and [takes the plant's own colour, sways in the wind, which way a leaf card faces (two numbers, 0 where it isn't one)]. */
 const R = { oakA: [0, 0, 256, 256], oakB: [256, 0, 256, 256], birch: [512, 0, 256, 256], pineG: [0, 256, 256, 256], pineS: [256, 256, 256, 256], willow: [512, 256, 256, 256], palm: [0, 512, 512, 128], fern: [512, 512, 256, 128], grassA: [0, 640, 512, 128], reed: [512, 640, 128, 256], crop: [640, 640, 128, 128], grassB: [0, 768, 512, 128], moss: [640, 768, 128, 128], twig: [0, 896, 128, 128], fl0: [128, 896, 64, 64], fl1: [192, 896, 64, 64], fl2: [256, 896, 64, 128], fl3: [320, 896, 128, 64], white: [456, 904, 48, 48], oak: [768, 0, 160, 1024], pale: [928, 0, 96, 1024] };
 const uvAt = (n, u, v) => { const [x, y, w, h] = R[n]; return [(x + 1.5 + (w - 3) * u) / 1024, n === 'oak' || n === 'pale' ? v : (y + h - 1.5 - (h - 3) * v) / 1024]; }; // v runs up the picture
 class Shape {
   constructor(seed) { this.r = rand(seed); this.p = []; this.n = []; this.t = []; this.c = []; this.k = []; this.i = []; }
   u(a, b) { return a + (b - a) * this.r(); }
-  v(p, n, uv, c, tint = 0, sway = 0) { this.p.push(...p); this.n.push(...n); this.t.push(...uv); this.c.push(...(Array.isArray(c) ? c : [c, c, c])); this.k.push(tint, sway); return this.p.length / 3 - 1; }
+  v(p, n, uv, c, tint = 0, sway = 0, fx = 0, fz = 0) { this.p.push(...p); this.n.push(...n); this.t.push(...uv); this.c.push(...(Array.isArray(c) ? c : [c, c, c])); this.k.push(tint, sway, fx, fz); return this.p.length / 3 - 1; }
   quad(a, b, c, d) { this.i.push(a, b, c, a, c, d); }
   // a flat card: middle, right and up (half sizes in them), picture, normals from nrm(point)
-  card(c, r, u, pic, nrm, shade, { tint = 1, sway = 0, u0 = 0, u1 = 1, v0 = 0, v1 = 1, flip = false } = {}) {
-    if (flip) [u0, u1] = [u1, u0]; const q = [[-1, -1, u0, v0], [1, -1, u1, v0], [1, 1, u1, v1], [-1, 1, u0, v1]].map(([a, b, s, t]) => { const p = add(add(c, r, a), u, b); return this.v(p, nrm(p), uvAt(pic, s, t), typeof shade === 'function' ? shade(p) : shade, tint, typeof sway === 'function' ? sway(p) : sway); }); this.quad(...q);
+  card(c, r, u, pic, nrm, shade, { tint = 1, sway = 0, u0 = 0, u1 = 1, v0 = 0, v1 = 1, flip = false, face = null } = {}) {
+    const F = face ? (face[1] < 0 ? [-face[0], -face[2]] : [face[0], face[2]]).map((e) => (128 + 127 * e) / 255) : [0, 0]; // a card has no back, so it always counts as facing up
+    if (flip) [u0, u1] = [u1, u0]; const q = [[-1, -1, u0, v0], [1, -1, u1, v0], [1, 1, u1, v1], [-1, 1, u0, v1]].map(([a, b, s, t]) => { const p = add(add(c, r, a), u, b); return this.v(p, nrm(p), uvAt(pic, s, t), typeof shade === 'function' ? shade(p) : shade, tint, typeof sway === 'function' ? sway(p) : sway, ...F); }); this.quad(...q);
   }
   // a branch or trunk through points P with radii Q
   tube(P, Q, sides, pic = 'oak', shade = 1, { tint = 0, sway = 0, flare = 0, vs = 0.22, cap = false } = {}) {
@@ -56,7 +57,7 @@ class Shape {
   geo() {
     const g = new BufferGeometry(), f = (n, a, s) => g.setAttribute(n, new BufferAttribute(new Float32Array(a), s)); f('position', this.p, 3); f('uv', this.t, 2); f('color', this.c, 3);
     const n8 = new Int8Array((this.n.length / 3) * 4), k8 = new Uint8Array(this.k.length); for (let i = 0; i < this.n.length / 3; i++) for (let q = 0; q < 3; q++) n8[i * 4 + q] = Math.round(clamp(this.n[i * 3 + q], -1, 1) * 127); this.k.forEach((e, i) => { k8[i] = Math.round(clamp(e) * 255); });
-    g.setAttribute('normal', new BufferAttribute(n8, 4, true)); g.setAttribute('leafK', new BufferAttribute(k8, 2, true)); g.setIndex(new BufferAttribute(new Uint16Array(this.i), 1)); g.computeBoundingSphere(); return g;
+    g.setAttribute('normal', new BufferAttribute(n8, 4, true)); g.setAttribute('leafK', new BufferAttribute(k8, 4, true)); g.setIndex(new BufferAttribute(new Uint16Array(this.i), 1)); g.computeBoundingSphere(); return g;
   }
 }
 const around = (c, sy = 1) => (p) => unit([p[0] - c[0], (p[1] - c[1]) * sy, p[2] - c[2]]);
@@ -73,7 +74,7 @@ function crown(S, clumps, mid, { pics, per, size, dark = 0.42, sway = 0.5, lift 
       const face = unit([o[0] + S.u(-0.45, 0.45), o[1] * 0.8 + lift + S.u(-0.35, 0.35), o[2] + S.u(-0.45, 0.45)]);
       const s = size * S.u(0.82, 1.18) * 0.5 * grow, rt = unit(cross(Math.abs(face[1]) > 0.93 ? [1, 0, 0] : [0, 1, 0], face)), up = cross(face, rt), t = S.u(-0.5, 0.5), ca = Math.cos(t) * s, sa = Math.sin(t) * s; if (buried) continue; const k = kept++; if (from < 0 ? k % every === -from : k % every !== from) continue; // below nought: all but that one for (let q = 0; q < 3; q++) c[q] = [x, y, z][q] + (c[q] - [x, y, z][q]) * pull;
       S.card(c, add([rt[0] * ca, rt[1] * ca, rt[2] * ca], up, sa), [up[0] * ca - rt[0] * sa, up[1] * ca - rt[1] * sa, up[2] * ca - rt[2] * sa], pics[i % pics.length], (p) => unit(add(nr(p), o, 0.55)),
-        (p) => { const out = clamp(Math.hypot(p[0] - mid[0], (p[1] - mid[1]) * 1.1, p[2] - mid[2]) / (top - mid[1] + 0.6)), hi = clamp((p[1] - low) / (top - low)); return mix(dark, 1.12, clamp(0.55 * hi + 0.55 * out * out)); }, { sway, flip: i % 2 > 0 });
+        (p) => { const out = clamp(Math.hypot(p[0] - mid[0], (p[1] - mid[1]) * 1.1, p[2] - mid[2]) / (top - mid[1] + 0.6)), hi = clamp((p[1] - low) / (top - low)); return mix(dark, 1.12, clamp(0.55 * hi + 0.55 * out * out)); }, { sway, flip: i % 2 > 0, face });
     }
   }
 }
@@ -349,21 +350,28 @@ const LEAF_LIGHT = `#include <project_vertex>
     #if NUM_POINT_LIGHTS > 0
     for ( int i = 0; i < NUM_POINT_LIGHTS; i ++ ) if ( pointLights[ i ].color.r > 0.0 ) { vec3 pv = pointLights[ i ].position - mvPosition.xyz; float pd = length( pv ), pe = clamp( 1.0 - pow( pd / pointLights[ i ].distance, 4.0 ), 0.0, 1.0 ); lit += 0.5 * pointLights[ i ].color * pe * pe / max( pow( pd, pointLights[ i ].decay ), 0.01 ) * ( 0.6 + 0.4 * dot( nl, normalize( ( vec4( pv, 0.0 ) * viewMatrix ).xyz ) ) ); }
     #endif
-    vLit = vColor.rgb * ( lit * 0.31830988618 + leafK.x * ( 0.5 * back + 0.05 * dot( uSunW, uSunW ) ) * vec3( 1.0, 0.95, 0.62 ) ); vFogK = smoothstep( fogNear, fogFar, - mvPosition.z ); }`;
+    vLit = vColor.rgb * ( lit * 0.31830988618 + leafK.x * ( 0.5 * back + 0.05 * dot( uSunW, uSunW ) ) * vec3( 1.0, 0.95, 0.62 ) ); vFogK = smoothstep( fogNear, fogFar, - mvPosition.z );
+    // a card of leaves seen almost from its edge is only a smear: it thins out as it turns away
+    vEdge = 1.0;
+    if ( leafK.z > 0.0 ) { vec3 cn = vec3( leafK.z * 255.0 - 128.0, 0.0, leafK.w * 255.0 - 128.0 ) / 127.0; cn.y = sqrt( max( 0.0, 1.0 - dot( cn.xz, cn.xz ) ) );
+    #ifdef USE_INSTANCING
+      cn = mat3( instanceMatrix ) * cn;
+    #endif
+      vEdge = smoothstep( 0.26, 0.68, abs( dot( normalize( mat3( modelMatrix ) * cn ), vd ) ) ); } }`;
 const LEAF_VARS = `uniform vec4 uFsR, uFsU; ${FAR_GLSL}
   struct DirectionalLight { vec3 direction; vec3 color; }; struct HemisphereLight { vec3 direction; vec3 skyColor; vec3 groundColor; };
   struct PointLight { vec3 position; vec3 color; float distance; float decay; };
   #if NUM_POINT_LIGHTS > 0
   uniform PointLight pointLights[ NUM_POINT_LIGHTS ];
   #endif
-  uniform bool receiveShadow; uniform mat4 directionalShadowMatrix[ 1 ]; uniform sampler2D directionalShadowMap[ 1 ]; uniform vec3 ambientLightColor; uniform DirectionalLight directionalLights[ 1 ]; uniform HemisphereLight hemisphereLights[ 1 ]; uniform vec3 uSunW; uniform float fogNear, fogFar; varying vec3 vLit; varying float vFogK;\n`;
-const LEAF_DOT = `uniform vec3 diffuse, fogColor; uniform float opacity, alphaTest; varying vec3 vLit; varying float vFogK;
+  uniform bool receiveShadow; uniform mat4 directionalShadowMatrix[ 1 ]; uniform sampler2D directionalShadowMap[ 1 ]; uniform vec3 ambientLightColor; uniform DirectionalLight directionalLights[ 1 ]; uniform HemisphereLight hemisphereLights[ 1 ]; uniform vec3 uSunW; uniform float fogNear, fogFar; varying vec3 vLit; varying float vFogK, vEdge;\n`;
+const LEAF_DOT = `uniform vec3 diffuse, fogColor; uniform float opacity, alphaTest; varying vec3 vLit; varying float vFogK, vEdge;
   #include <common>
   #include <map_pars_fragment>
   #include <uv_pars_fragment>
   void main() {
     #include <clipping_planes_fragment>
-    vec4 leaf = texture2D( map, vMapUv ); ${GLASS ? 'float soft = max( fwidth( leaf.a ), 0.001 ), edge = smoothstep( alphaTest - 0.6 * soft, alphaTest + 0.6 * soft, leaf.a ); if ( edge <= 0.0 ) discard;' : 'if ( leaf.a < alphaTest ) discard; const float edge = 1.0;'}
+    vec4 leaf = texture2D( map, vMapUv ); leaf.a *= vEdge; ${GLASS ? 'float soft = max( fwidth( leaf.a ), 0.001 ), edge = smoothstep( alphaTest - 0.6 * soft, alphaTest + 0.6 * soft, leaf.a ); if ( edge <= 0.0 ) discard;' : 'if ( leaf.a < alphaTest ) discard; const float edge = 1.0;'}
     gl_FragColor = vec4( leaf.rgb * diffuse * vLit, edge );
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -376,7 +384,7 @@ function capMaterial() { const m = plantMaterial(2.1), was = m.onBeforeCompile; 
 function plantMaterial(gain, basic) {
   const m = basic ? new MeshBasicMaterial({ map: leafTex, vertexColors: true }) : new MeshLambertMaterial({ map: leafTex, vertexColors: true, side: DoubleSide, alphaTest: 0.45, alphaToCoverage: GLASS }); m.color.setScalar(gain);
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uTime = wind; sh.uniforms.uSunW = sun; farUniforms(sh); sh.vertexShader = 'attribute vec2 leafK; uniform float uTime;\n' + sh.vertexShader.replace('#include <color_vertex>', TINT).replace('#include <begin_vertex>', SWAY); if (basic) return;
+    sh.uniforms.uTime = wind; sh.uniforms.uSunW = sun; farUniforms(sh); sh.vertexShader = 'attribute vec4 leafK; uniform float uTime;\n' + sh.vertexShader.replace('#include <color_vertex>', TINT).replace('#include <begin_vertex>', SWAY); if (basic) return;
     sh.vertexShader = '#ifdef USE_SHADOWMAP\n#define LEAF_SHADE\n#endif\n#undef USE_SHADOWMAP\n#undef USE_FOG\n' + LEAF_VARS + sh.vertexShader.replace('#include <common>', '#include <common>\n#include <packing>').replace('#include <project_vertex>', LEAF_LIGHT); sh.fragmentShader = LEAF_DOT;
   }; m.customProgramCacheKey = () => 'plant' + (basic ? 1 : 0); return m;
 }
