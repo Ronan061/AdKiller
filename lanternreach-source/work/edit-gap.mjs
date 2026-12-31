@@ -1,0 +1,2 @@
+import fs from 'fs'; let s = fs.readFileSync('src/frost-portals.js', 'utf8'); const a = "// behind the edge of the wall there was a gap to the open sky"; if (s.split(a).length !== 2) throw 'x';
+s = s.replace(a, () => a + "\n      B.with({ tint: [0.8, 0.78, 0.84] }, () => B.panel([-w - 1.4, h + 0.7, -0.9], [1, 0, 0], [0, 1, 0], w * 2 + 2.8, 4.3, 'rock', { cut: 1.6 })); // and the same above it"); fs.writeFileSync('src/frost-portals.js', s);

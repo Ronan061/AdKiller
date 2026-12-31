@@ -11,6 +11,7 @@ export function* portals(old, light) {
   for (const [a, w, h, u] of list) { const [x0, z0] = at(a, C.RW - 0.4), c = Math.cos(a * D), s = Math.sin(a * D); B.at([x0, C.T, z0], [-s, 0, c], [-c, 0, -s], () => { arch(B, w, h, u, 0.5); if (a === C.hall.a) return;
       { const P = B.arch(w + 0.07, h + 0.07, 18); B.with({ tint: STONE }, () => { for (let i = 0; i < P.length - 1; i++) B.face([[...P[i], -3], [...P[i + 1], -3], [...P[i + 1], 0.3], [...P[i], 0.3]], [[i, 0], [i + 1, 0], [i + 1, 3.3], [i, 3.3]], 'ashlar'); }); } // behind the thin slits where the tunnel meets the old arch
       for (const q of [-1, 1]) B.with({ tint: [0.8, 0.78, 0.84] }, () => B.panel([q > 0 ? w + 1.4 : -w - 4.6, 0, -0.9], [1, 0, 0], [0, 1, 0], 3.2, h + 5, 'rock', { cut: 1.6 })); // behind the edge of the wall there was a gap to the open sky
+      B.with({ tint: [0.8, 0.78, 0.84] }, () => B.panel([-w - 1.4, h + 0.7, -0.9], [1, 0, 0], [0, 1, 0], w * 2 + 2.8, 7.5, 'rock', { cut: 1.6 })); // and the same above it
      
      const from = B.parts[0].k.length; if (u === 1) for (const q of [-1, 1]) statue(B, [q * (w + 3.1), 0, 1.75], 2.5, q > 0); stone.push([from, B.parts[0].k.length]); });
     ends.push([B.parts[0].k.length, x0, z0]); yield; }
