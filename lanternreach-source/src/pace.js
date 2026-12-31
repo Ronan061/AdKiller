@@ -8,7 +8,7 @@ export const LOOKS = [
   { r: 1, shadow: 3, far: 1.7, grass: 1.9 },
   { r: 1, shadow: 2.5, far: 1.35, grass: 1.4 }, // the best a phone gets
   { r: 1, shadow: 2, far: 1, grass: 1 }, { r: 0.87, shadow: 2, far: 1, grass: 1 }, { r: 0.75, shadow: 2, far: 1, grass: 1 },
-  { r: 0.75, shadow: 1, far: 0.86, grass: 1 }, { r: 0.62, shadow: 1, far: 0.86, grass: 1 }, { r: 0.62, shadow: 1, far: 0.72, grass: 0.6 }, { r: 0.5, shadow: 0, far: 0.62, grass: 0.4 },
+  { r: 0.75, shadow: 1, far: 0.86, grass: 1 }, { r: 0.62, shadow: 1, far: 0.86, grass: 1 }, { r: 0.62, shadow: 1, far: 0.86, grass: 1 }, { r: 0.5, shadow: 0, far: 0.75, grass: 1 },
 ];
 const pick = (a, q) => a[Math.min(a.length - 1, Math.floor(a.length * q))];
 

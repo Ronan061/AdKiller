@@ -6,7 +6,7 @@ import { lie } from './gait.js';
 import { nameRoom } from './names.js';
 import { cullSparks, freezeWorld, makeWarm, oneSkin } from './rig.js';
 import { cells as landCells, CITY, CITY_AT, onShown, setFar, SUN, FARM } from './world.js';
-import { natureHere, stepAside, wholeSteps , dimShine, PC } from './nature.js';
+import { farShadows, natureHere, stepAside, wholeSteps , dimShine, PC } from './nature.js';
 import { mapPainter } from './painter.js';
 import { dressMenus, itemSquare, emptySquare, sharpMap, drawChart, WORLD } from './menus.js';
 import { makeEffects } from './effects.js';
@@ -226,6 +226,7 @@ function setShadows(on) { // real sun shadows on auto and sharp; off on fast, or
 }
 function castAll(g) { g.traverse(o => { if (o.isMesh && !o.material.transparent && !o.isSprite) o.castShadow = true; }); return g; }
 function followSun(x, z) { // keep the shadow box on the player, snapped to its texels so edges do not crawl
+  if (sun.castShadow && sun.shadow.intensity > 0) farShadows(renderer, SUN_DIR, x, hAt(x, z), z); // and the coarse picture of what stands further off
   if (!(selOpen && selModel)) { x -= Math.sin(camYaw) * 9; z -= Math.cos(camYaw) * 9; }
   let y; [x, y, z] = wholeSteps(x, hAt(x, z), z, SUN_DIR, SH_R * 2 / sun.shadow.mapSize.x);
   sun.target.position.set(x, y, z); sun.position.set(x + SUN_DIR.x * 120, y + SUN_DIR.y * 120, z + SUN_DIR.z * 120);

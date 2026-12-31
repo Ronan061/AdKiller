@@ -2,7 +2,7 @@ import { EVE } from './hours.js';
 // The land's new look: trees, bushes, rocks, flowers, grass and ground.
 // dressNature() is called once from buildWorld(), just before the scenery is put in the scene. It swaps what each plant looks like;
 // where things stand, how big they are and what you bump into stay exactly as world.js laid them out.
-import { BufferAttribute, BufferGeometry, Color, DataTexture, DoubleSide, InstancedBufferAttribute, InstancedMesh, LinearFilter, LinearMipmapLinearFilter, Matrix4, MeshBasicMaterial, MeshLambertMaterial, NoColorSpace, RepeatWrapping, RGBAFormat, ShaderChunk, SRGBColorSpace, UnsignedByteType, Vector3, Vector4 } from 'three';
+import { BufferAttribute, BufferGeometry, Color, DataTexture, DoubleSide, InstancedBufferAttribute, InstancedMesh, LinearFilter, LinearMipmapLinearFilter, Matrix4, MeshBasicMaterial, MeshLambertMaterial, NoColorSpace, RepeatWrapping, RGBAFormat, ShaderChunk, SRGBColorSpace, UnsignedByteType, Vector3, Vector4, Camera, Scene, ShaderMaterial, WebGLRenderTarget } from 'three';
 import { GROUND, LEAF, MASK } from './nature-assets.js';
 
 const rand = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -248,6 +248,7 @@ const HERE = { value: new Vector4(0, 0, 1, 1) }, HERO = { value: new Vector3(0, 
 export const PC = !!globalThis.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
 const reach = (d, k) => { if (k <= 1) return d / k; const t = clamp((d - 70) / 95, 0, 1), s = t * t * (3 - 2 * t); return d / (k + (1 - k) * s); };
 const DOTS = 'fract( 52.9829189 * fract( dot( floor( gl_FragCoord.xy ), vec2( 0.06711056, 0.00583715 ) ) ) )';
+const GROUNDLIKE = { value: new Vector4(0.87, 0.995, 1.117, 0) }; // what turns the colour a blade was given into the colour the ground there shows (work/grasscol.mjs measures it). a: 1 shows every blade so
 const FRAME = { value: 0 }, GLASS = (globalThis.devicePixelRatio || 1) < 2; // main.js smooths edges on exactly these screens
 // band: [starts, whole, starts to go, gone] in metres. see: it makes way for the camera, and is this many metres tall. small: shrinks into the ground, each at its own moment. grass: goes by the reach of the grass
 export function banded(m, band, { small = false, grass = false, see = false } = {}) {
@@ -268,6 +269,9 @@ export function banded(m, band, { small = false, grass = false, see = false } = 
           float a = ( 1.0 - smoothstep( 1.0, 2.8, off ) ) * ( 1.0 - smoothstep( len - 4.6, len - 0.8, on ) ) * smoothstep( -4.0, -2.0, on ), b = 1.0 - smoothstep( 2.0, 5.0, length( q ) );
           vBand.z = 1.0 - max( a, b ) * ( 1.0 - smoothstep( top - 0.6, top + 0.4, eyeLine ) ); } }
       #endif` : ''}`);
+    if (grass) { // a blade comes up in the colour of the ground it stands on, and takes its own light and dark only as you come near: there is no rim to see
+      m.userData.like = GROUNDLIKE; sh.uniforms.uLike = GROUNDLIKE; sh.vertexShader = 'uniform vec4 uLike; varying vec4 vGnd;\n' + sh.vertexShader.replace('{ vec2 at = instanceMatrix[3].xz;', 'vGnd.a = 1.0;\n      { vec2 at = instanceMatrix[3].xz;').replace('d /= 0.78', 'vGnd.a = max( uLike.a, smoothstep( 11.0, 22.0, d ) ); d /= 0.78').replace('vFogK = smoothstep', 'vGnd.rgb = instanceColor.rgb * uLike.rgb * lit * 0.31830988618; vFogK = smoothstep');
+      sh.fragmentShader = 'varying vec4 vGnd;\n' + sh.fragmentShader.replace('leaf.rgb * diffuse * vLit', 'mix( leaf.rgb * diffuse * vLit, vGnd.rgb, vGnd.a )'); }
     if (small) return; if (see) sh.uniforms.uFrame = FRAME;
     // the new shape comes in whole before the old one leaves, so nothing behind them shows through. Where the screen smooths its edges, a dot can be partly covered and the change reads as glass; elsewhere the dots are too fine to see
     sh.fragmentShader = (see ? 'uniform float uFrame;\n' : '') + 'varying vec3 vBand;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', `float cover = 1.0;
@@ -276,7 +280,35 @@ export function banded(m, band, { small = false, grass = false, see = false } = 
   }; m.customProgramCacheKey = () => key + (small ? 'small' : 'band') + (grass ? 'g' : '') + (see ? 's' + see : ''); return m;
 }
 // shadows are only worked out round you; at the rim they fade instead of ending in a line
-export function softShadowRim() { const a = 'return mix( 1.0, shadow, shadowIntensity );', c = ShaderChunk.shadowmap_pars_fragment, i = c.indexOf(a); if (i > 0) ShaderChunk.shadowmap_pars_fragment = c.slice(0, i) + 'return mix( 1.0, shadow, shadowIntensity * ( 1.0 - smoothstep( 0.7, 0.98, length( shadowCoord.xy - 0.5 ) * 2.0 ) ) );' + c.slice(i + a.length); }
+export function softShadowRim() { const a = 'return mix( 1.0, shadow, shadowIntensity );', c = ShaderChunk.shadowmap_pars_fragment, i = c.indexOf(a); if (i > 0) ShaderChunk.shadowmap_pars_fragment = c.slice(0, i) + `float rim = 1.0 - smoothstep( 0.7, 0.98, length( shadowCoord.xy - 0.5 ) * 2.0 );
+#ifdef FAR_SHADE
+ return mix( 1.0, mix( farShade(), shadow, rim ), shadowIntensity );
+#else
+ return mix( 1.0, shadow, shadowIntensity * rim );
+#endif
+` + c.slice(i + a.length); }
+/* ---------- shadows far off ----------
+   A second, coarser picture of what the trees and stones shade, FAR_R metres round you. It is drawn a few lists at a time into a spare picture and shown when whole, so no frame carries it all.
+   The sharp shadows near you lie over it and hand over to it at their rim: a tree's shadow is always there, however far off, and nothing appears as you walk.
+   red: shaded. green: how high the thing is that shades, so that a hill does not get the shadow of what stands behind it */
+const FAR_R = 140, FAR = { map: { value: null }, r: { value: new Vector4() }, u: { value: new Vector4() } };
+const FAR_GLSL = `uniform sampler2D uFsMap; float farAt( vec3 f ) { vec4 t = texture2D( uFsMap, f.xy ); return 1.0 - t.r * ( 1.0 - smoothstep( 0.5, 2.5, f.z - ( t.g / max( t.r, 0.01 ) * 200.0 - 50.0 ) ) ) * ( 1.0 - smoothstep( 0.8, 0.98, length( f.xy - 0.5 ) * 2.0 ) ); }\n`, FAR_AT = 'vec3( dot( uFsR, vec4( FP, 1.0 ) ), dot( uFsU, vec4( FP, 1.0 ) ), FP.y )';
+const farUniforms = (sh) => { sh.uniforms.uFsMap = FAR.map; sh.uniforms.uFsR = FAR.r; sh.uniforms.uFsU = FAR.u; };
+let fars = null;
+export function farShadows(renderer, dir, x, y, z, part = 0.08) { // once a frame, before the picture. part: how much of it is drawn now
+  if (!fars) { const T = () => new WebGLRenderTarget(1024, 1024, { depthBuffer: false, generateMipmaps: true, minFilter: LinearMipmapLinearFilter }), r = { value: new Vector4() }, u = { value: new Vector4() };
+    fars = { pic: [T(), T()], show: 0, at: null, todo: null, r, u, scene: new Scene(), cam: new Camera(), own: new Map(), mat: new ShaderMaterial({ side: DoubleSide, depthTest: false, depthWrite: false, uniforms: { map: { value: leafTex }, r, u }, vertexShader: 'uniform vec4 r, u; varying vec2 vU; varying float vH; void main() { vec4 p = modelMatrix * instanceMatrix * vec4( position, 1.0 ); vU = uv; vH = ( p.y + 50.0 ) / 200.0; gl_Position = vec4( dot( r, vec4( p.xyz, 1.0 ) ) * 2.0 - 1.0, dot( u, vec4( p.xyz, 1.0 ) ) * 2.0 - 1.0, 0.0, 1.0 ); }', fragmentShader: 'uniform sampler2D map; varying vec2 vU; varying float vH; void main() { if ( texture2D( map, vU ).a < 0.4 ) discard; gl_FragColor = vec4( 1.0, vH, 0.0, 1.0 ); }' }) }; fars.scene.matrixWorldAutoUpdate = false; }
+  const F = fars, leap = !F.at || Math.hypot(F.at[0] - x, F.at[1] - z) > 60;
+  if (leap || (!F.todo && (Math.hypot(F.at[0] - x, F.at[1] - z) > 8 || F.at[2].distanceToSquared(dir) > 2e-5))) { // begin a new one
+    const l = Math.hypot(dir.x, dir.z) || 1, R = [dir.z / l, 0, -dir.x / l], U = [dir.y * R[2], dir.z * R[0] - dir.x * R[2], -dir.y * R[0]], c = wholeSteps(x, y, z, dir, FAR_R * 2 / 1024), k = 1 / (2 * FAR_R), put = (v, a) => v.set(a[0] * k, a[1] * k, a[2] * k, 0.5 - (a[0] * c[0] + a[1] * c[1] + a[2] * c[2]) * k);
+    put(F.r.value, R); put(F.u.value, U); F.at = [x, z, dir.clone()]; F.fresh = true; F.todo = lands.filter((L) => L.m.castShadow && Math.hypot(L.x - x, L.z - z) - L.r < FAR_R * 1.3);  F.all = F.todo.length;
+  }
+  if (!F.todo) return; const some = F.todo.splice(0, Math.max(2, Math.ceil(F.all * part)));
+  for (const L of some) { let o = F.own.get(L); if (!o) { const g = L.d[Math.min(1, L.d.length - 1)].o.geometry; o = new InstancedMesh(g, F.mat, 0); o.frustumCulled = false; F.own.set(L, o); } o.instanceMatrix = L.m.instanceMatrix; o.count = L.m.count; F.scene.add(o); }
+  const back = F.pic[1 - F.show], was = renderer.getRenderTarget(), auto = renderer.autoClear, last = !F.todo.length; renderer.getClearColor(FAR_CLEAR); const alpha = renderer.getClearAlpha(); back.texture.generateMipmaps = last; renderer.setRenderTarget(back); renderer.autoClear = false; if (F.fresh) { renderer.setClearColor(0, 0); renderer.clear(true, false, false); renderer.setClearColor(FAR_CLEAR, alpha); F.fresh = false; }
+  renderer.render(F.scene, F.cam); renderer.setRenderTarget(was); renderer.autoClear = auto; F.scene.clear(); if (last) { F.todo = null; F.show = 1 - F.show; FAR.map.value = back.texture; FAR.r.value.copy(F.r.value); FAR.u.value.copy(F.u.value); }
+}
+const FAR_CLEAR = new Color();
 
 // the middle of the shadow picture moves in whole dots of that picture, measured along the picture itself, so the shadows' edges keep still while you walk
 export function wholeSteps(x, y, z, sun, dot1) { const l = Math.hypot(sun.x, sun.z), r = [sun.z / l, 0, -sun.x / l], u = [sun.y * r[2], sun.z * r[0] - sun.x * r[2], -sun.y * r[0]], p = [x, y, z]; for (const a of [r, u]) { const d = p[0] * a[0] + p[1] * a[1] + p[2] * a[2], k = Math.round(d / dot1) * dot1 - d; for (let i = 0; i < 3; i++) p[i] += a[i] * k; } return p; }
@@ -305,14 +337,16 @@ const LEAF_LIGHT = `#include <project_vertex>
     float shade = 1.0;
     #ifdef LEAF_SHADE
     if ( receiveShadow ) { // the grass in the shade of a tree is dark too: four looks for each corner of a blade
-      vec4 sc = directionalShadowMatrix[0] * ( modelMatrix * lw ); vec3 q = sc.xyz / sc.w; if ( q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0 && q.z < 1.0 ) { shade = 0.0; for ( int i = 0; i < 4; i ++ ) shade += 0.25 * step( q.z - 0.0015, unpackRGBAToDepth( texture2D( directionalShadowMap[0], q.xy + 0.0012 * vec2( float( i & 1 ) - 0.5, float( i >> 1 ) - 0.5 ) ) ) ); } }
+      { vec3 FP = ( modelMatrix * lw ).xyz; shade = farAt( ${FAR_AT} ); }
+      vec4 sc = directionalShadowMatrix[0] * ( modelMatrix * lw ); vec3 q = sc.xyz / sc.w; if ( q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0 && q.z < 1.0 ) { float rim = 1.0 - smoothstep( 0.7, 0.98, length( q.xy - 0.5 ) * 2.0 ); shade *= 1.0 - rim; for ( int i = 0; i < 4; i ++ ) shade += rim * 0.25 * step( q.z - 0.0015, unpackRGBAToDepth( texture2D( directionalShadowMap[0], q.xy + 0.0012 * vec2( float( i & 1 ) - 0.5, float( i >> 1 ) - 0.5 ) ) ) ); } }
     #endif
     vec3 lit = ambientLightColor + mix( hemisphereLights[0].groundColor, hemisphereLights[0].skyColor, 0.5 * dot( nl, hemisphereLights[0].direction ) + 0.5 ) + shade * max( dot( nl, directionalLights[0].direction ), 0.0 ) * directionalLights[0].color;
     #if NUM_POINT_LIGHTS > 0
     for ( int i = 0; i < NUM_POINT_LIGHTS; i ++ ) if ( pointLights[ i ].color.r > 0.0 ) { vec3 pv = pointLights[ i ].position - mvPosition.xyz; float pd = length( pv ), pe = clamp( 1.0 - pow( pd / pointLights[ i ].distance, 4.0 ), 0.0, 1.0 ); lit += 0.5 * pointLights[ i ].color * pe * pe / max( pow( pd, pointLights[ i ].decay ), 0.01 ) * ( 0.6 + 0.4 * dot( nl, normalize( ( vec4( pv, 0.0 ) * viewMatrix ).xyz ) ) ); }
     #endif
     vLit = vColor.rgb * ( lit * 0.31830988618 + leafK.x * ( 0.5 * back + 0.05 * dot( uSunW, uSunW ) ) * vec3( 1.0, 0.95, 0.62 ) ); vFogK = smoothstep( fogNear, fogFar, - mvPosition.z ); }`;
-const LEAF_VARS = `struct DirectionalLight { vec3 direction; vec3 color; }; struct HemisphereLight { vec3 direction; vec3 skyColor; vec3 groundColor; };
+const LEAF_VARS = `uniform vec4 uFsR, uFsU; ${FAR_GLSL}
+  struct DirectionalLight { vec3 direction; vec3 color; }; struct HemisphereLight { vec3 direction; vec3 skyColor; vec3 groundColor; };
   struct PointLight { vec3 position; vec3 color; float distance; float decay; };
   #if NUM_POINT_LIGHTS > 0
   uniform PointLight pointLights[ NUM_POINT_LIGHTS ];
@@ -337,7 +371,7 @@ function capMaterial() { const m = plantMaterial(2.1), was = m.onBeforeCompile; 
 function plantMaterial(gain, basic) {
   const m = basic ? new MeshBasicMaterial({ map: leafTex, vertexColors: true }) : new MeshLambertMaterial({ map: leafTex, vertexColors: true, side: DoubleSide, alphaTest: 0.45, alphaToCoverage: GLASS }); m.color.setScalar(gain);
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uTime = wind; sh.uniforms.uSunW = sun; sh.vertexShader = 'attribute vec2 leafK; uniform float uTime;\n' + sh.vertexShader.replace('#include <color_vertex>', TINT).replace('#include <begin_vertex>', SWAY); if (basic) return;
+    sh.uniforms.uTime = wind; sh.uniforms.uSunW = sun; farUniforms(sh); sh.vertexShader = 'attribute vec2 leafK; uniform float uTime;\n' + sh.vertexShader.replace('#include <color_vertex>', TINT).replace('#include <begin_vertex>', SWAY); if (basic) return;
     sh.vertexShader = '#ifdef USE_SHADOWMAP\n#define LEAF_SHADE\n#endif\n#undef USE_SHADOWMAP\n#undef USE_FOG\n' + LEAF_VARS + sh.vertexShader.replace('#include <common>', '#include <common>\n#include <packing>').replace('#include <project_vertex>', LEAF_LIGHT); sh.fragmentShader = LEAF_DOT;
   }; m.customProgramCacheKey = () => 'plant' + (basic ? 1 : 0); return m;
 }
@@ -369,7 +403,8 @@ function quickShadows() {
 quickShadows();
 function groundMaterial(m) {
   const old = m.onBeforeCompile; m.map = groundTex; m.onBeforeRender = (r, sc, cam, g, o) => { o.renderOrder = 5; }; // drawn after everything that stands on it, so hidden ground costs nothing
-  m.onBeforeCompile = (sh, r) => { old(sh, r); sh.uniforms.uHere = HERE; sh.uniforms.uEve = EVE.sky;
+  m.onBeforeCompile = (sh, r) => { old(sh, r); sh.uniforms.uHere = HERE; sh.uniforms.uEve = EVE.sky; farUniforms(sh); sh.vertexShader = 'uniform vec4 uFsR, uFsU; varying vec3 vFs;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+ { vec3 FP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vFs = ${FAR_AT}; }`); sh.fragmentShader = '#define FAR_SHADE\nvarying vec3 vFs;\n' + FAR_GLSL + 'float farShade() { return farAt( vFs ); }\n' + sh.fragmentShader;
     // the twelve cave mouths are cut out of the ground dot by dot: only ask about them on the few pieces of ground that have one
     { const f = sh.fragmentShader, a = f.indexOf('for (int i = 0; i < 12; i++) { vec4 a = uTA[i]'), b = f.indexOf('discard; } }', a); if (a > 0 && b > a) { sh.fragmentShader = 'varying float vMouth;\n' + f.slice(0, a) + 'if ( vMouth > 0.0 ) ' + f.slice(a); sh.vertexShader = 'uniform vec4 uTA[12]; uniform vec4 uTB[12]; varying float vMouth;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vMouth = 0.0; for ( int i = 0; i < 12; i ++ ) if ( uTB[i].x > 0.0 && vTw.z > uTA[i].y - 8.0 && vTw.z < uTA[i].y + uTB[i].x + 11.0 && abs( vTw.x - uTA[i].x ) < uTB[i].y + 8.0 ) vMouth = 1.0;'); } } sh.fragmentShader = 'uniform vec4 uHere; uniform vec4 uEve; varying vec2 vWide;\n' + sh.fragmentShader; sh.vertexShader = 'uniform sampler2D map; varying vec2 vWide;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vWide = textureLod( map, vMapUv * 0.083 + vec2( 0.13, 0.52 ), 3.0 ).rg;'); const a = sh.fragmentShader.indexOf('#ifdef USE_MAP'), b = sh.fragmentShader.indexOf('#endif', a); if (a < 0 || b < 0) return;
     sh.fragmentShader = sh.fragmentShader.slice(0, a) + `#ifdef USE_MAP
@@ -383,10 +418,10 @@ function groundMaterial(m) {
       float far = smoothstep( 12.0, 60.0, vFogDepth ), lawn = mix( dA.g, dB.g, 0.3 ), earth = mix( dA.r, dB.r, 0.45 ), crag = mix( dB.b, dA.b, 0.3 ), dune = mix( dB.a, dA.a, 0.25 );
       float t = earth * 0.9 + 0.55; t = mix( t, crag * 1.1 + 0.42, rock ); t = mix( t, dune * 0.55 + 0.72, sand ); t = mix( t, 0.9 + 0.16 * dB.r + 0.05 * dune, snow ); t = mix( t, mix( 0.42 + lawn * 1.12, 0.9, far * 0.55 ), grass );
       vec3 gt = mix( vc, vec3( dot( vc, vec3( 0.3, 0.6, 0.1 ) ) ), 0.26 ) * mix( vec3( 1.0 ), mix( vec3( 1.12, 0.98, 0.8 ), vec3( 0.84, 0.98, 0.95 ), dC.g ), 0.8 );
-      gt *= mix( vec3( 1.0 ), vec3( 0.95, 1.04, 0.66 ), smoothstep( 12.0, 29.0, distance( vTw.xz, uHere.xy ) / uHere.w ) * ( 1.0 - 0.6 * far ) ); // past the blades the ground itself takes their green
+      gt *= mix( vec3( 1.0 ), vec3( 1.03, 1.13, 0.94 ), smoothstep( 12.0, 22.0, distance( vTw.xz, uHere.xy ) / uHere.w ) * ( 1.0 - 0.6 * far ) ); // past the blades the ground itself takes their green
       diffuseColor.rgb *= mix( vc, gt, grass ) / max( vc, vec3( 0.001 ) ) * vc / max( vColor.rgb, vec3( 0.001 ) ) * t * ( 0.82 + 0.36 * dC.r ) * mix( vec3( 1.0 ), vec3( 0.90, 0.975, 1.13 ), snow );
       { vec3 vq = max( vColor.rgb, vec3( 0.001 ) ), c = diffuseColor.rgb * vq; float hi = max( c.r, max( c.g, c.b ) ), dk = ( 1.0 - uEve.x ) * ( 1.0 - smoothstep( 0.08, 0.2, hi ) ) * ( 1.0 - grass ); diffuseColor.rgb = mix( c, vec3( 0.27, 0.185, 0.15 ) * ( 0.5 + 0.5 * clamp( hi / 0.07, 0.0, 1.6 ) ), dk * 0.85 ) / vq; } // very dark earth (Hollow) would be a black hole under the moon. The land's own colour (vColor) is only multiplied in after this
-    ` + sh.fragmentShader.slice(b); }; m.customProgramCacheKey = () => 'ground4'; m.needsUpdate = true;
+    ` + sh.fragmentShader.slice(b); }; m.customProgramCacheKey = () => 'ground5'; m.needsUpdate = true;
 }
 
 /* ---------- near and far ----------
@@ -463,7 +498,7 @@ function grassCarpet(parent, mat, { hAt, groundColor, collide, bare }) {
 export function dressNature(I, { hAt, groundColor, collide, bare, region, sunDir, time, grass, terrain, dry = null }) {
   softShadowRim(); leafSheet(); groundSheet(); sun = sunDir; wind = time; groundMaterial(terrain);
   const leaf = (band, o) => banded(plantMaterial(2.1), band, o), leaves = leaf([0, 0, 150, 170], { see: 3 }), glow = shine(plantMaterial(1, true)), rock = stoneMaterial(),
-    TREES = TREE.map((b, i) => leaf(b, i ? {} : { see: 9 })), THINGS = THING.map((b, i) => leaf(b, i ? {} : { see: 3 })), capM = capMaterial(), CAPS = TREE.map((b) => banded(capMaterial(), b, { see: 3 })), GLOWS = [...TREE].map((b) => shine(banded(plantMaterial(1, true), b))), ROCKS = THING.map((b, i) => banded(stoneMaterial(), b, i ? {} : { see: 3 })), meadow = leaf([0, 0, 52, 82], { small: true }), tall = leaf([0, 0, 30, 54], { small: true }), lawn = leaf([0, 0, 22, 30], { small: true, grass: true }), T = (f, ...a) => [f(...a, 0), f(...a, 1), f(...a, 2)];
+    TREES = TREE.map((b, i) => leaf(b, i ? {} : { see: 9 })), THINGS = THING.map((b, i) => leaf(b, i ? {} : { see: 3 })), capM = capMaterial(), CAPS = TREE.map((b) => banded(capMaterial(), b, { see: 3 })), GLOWS = [...TREE].map((b) => shine(banded(plantMaterial(1, true), b))), ROCKS = THING.map((b, i) => banded(stoneMaterial(), b, i ? {} : { see: 3 })), meadow = leaf([0, 0, 52, 82], { small: true }), tall = leaf([0, 0, 30, 54], { small: true }), lawn = leaf([0, 0, 19, 30], { small: true, grass: true }), T = (f, ...a) => [f(...a, 0), f(...a, 1), f(...a, 2)];
   // puts the things of one list into the scene in several shapes; pick(entry, number) says which. Whoever asks for a thing by its number still finds it.
   const split = (inst, kinds, pick, mat = leaves, wide = 1) => { // wide: small light things share a bigger patch of land, so they take fewer draws
     const Inst = inst.constructor, subs = kinds.map((g) => Object.assign(new Inst(inst.scene, g[0], mat, inst.cell && inst.cell * wide, inst.cast, inst.far), { kind: g })), where = [];
