@@ -1,0 +1,2 @@
+import { open, sleep } from '../tests/harness.mjs'; const h = await open({ width: 400, height: 300 }, 1, process.argv[2]), { p } = h; await p.goto(h.url('lanternreach.html')); for (;;) { if (await p.evaluate(() => !!(window.lanternreach && document.getElementById('loading').hidden))) break; await sleep(100); }
+console.log(JSON.stringify(await p.evaluate(() => Object.keys(lanternreach.dbg).concat(Object.keys(lanternreach))))); await h.close(); process.exit(0);

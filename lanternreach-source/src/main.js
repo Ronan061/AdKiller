@@ -1,6 +1,7 @@
 import { houseMaterials } from './village.js';
 import { smallCrowds, TOWNS } from './folk.js';
 import { settleTowns } from './market.js';
+import { wain, WHEEL } from './goods.js';
 import { fpsBox, makePace } from './pace.js';
 import { lie } from './gait.js';
 import { nameRoom } from './names.js';
@@ -916,15 +917,9 @@ function cartTo(t) {
 // Dec 25: the ride itself. A Wain cart pulled by a big frog pulls up beside you, you climb in, it rolls off as the screen fades
 // to black, and you fade in at the new town as the cart rolls up and you climb down.
 let wagon = null;
-function makeWagon() {
-  const g = new THREE.Group(), wood = M(0x8a6a42), dark = M(0x6b4a2b), iron = M(0x4a4a4a);
-  const bed = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.45, 2.6), wood); bed.position.y = 0.95; g.add(bed);
-  for (const z of [-1.28, 1.28]) { const b = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.42, 0.1), dark); b.position.set(0, 1.35, z); g.add(b); }
-  for (const x of [-0.82, 0.82]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.42, 2.6), dark); b.position.set(x, 1.35, 0); g.add(b); }
-  const seat = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.16, 0.5), dark); seat.position.set(0, 1.5, 0.9); g.add(seat);
-  g.userData.wheels = [];
-  for (const [x, z] of [[-0.9, 0.85], [0.9, 0.85], [-0.9, -0.85], [0.9, -0.85]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.14, 14), dark); w.rotation.z = Math.PI / 2; const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.18, 8), iron); hub.rotation.z = Math.PI / 2; const wg = new THREE.Group(); wg.add(w, hub); wg.position.set(x, 0.55, z); g.add(wg); g.userData.wheels.push(wg); }
-  for (const x of [-0.45, 0.45]) { const sh = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 1.9), dark); sh.position.set(x, 0.9, 2.2); sh.rotation.x = 0.12; g.add(sh); }
+function makeWagon() { // goods.js; the wheels turn by themselves
+  const g = new THREE.Group(), W3 = wain(), MT = houseMaterials(), put = (to, [solid, glow]) => { const m = new THREE.Mesh(solid, MT.solid); m.receiveShadow = true; to.add(m); if (glow) to.add(new THREE.Mesh(glow, MT.glow)); }; put(g, W3.bed);
+  g.userData.wheels = W3.at.map(([x, z]) => { const wg = new THREE.Group(); put(wg, W3.wheel); wg.position.set(x, WHEEL, z); g.add(wg); return wg; });
   const frog = oneSkin(creature('ridefrog'), 'ridefrog'); frog.scale.setScalar(1.15); frog.position.set(0, 0, 3.4); g.add(frog); g.userData.frog = frog; g.userData.fa = { speed: 0 };
   castAll(g); g.visible = false; scene.add(g); return g;
 }
@@ -938,7 +933,7 @@ function startCartRide(t, sp) {
 }
 function updateCartRide(dt) {
   const p = player, c = p.cart; c.t += dt; const W2 = wagon, fwd = [Math.sin(c.wry), Math.cos(c.wry)];
-  const placeWagon = () => { W2.position.set(c.wx, hAt(c.wx, c.wz), c.wz); W2.rotation.y = c.wry; for (const w of W2.userData.wheels) w.rotation.x += c.sp0 * dt / 0.55; W2.userData.fa.speed = c.sp0 * 1.4; animCreature(W2.userData.frog, W2.userData.fa, dt); };
+  const placeWagon = () => { W2.position.set(c.wx, hAt(c.wx, c.wz), c.wz); W2.rotation.y = c.wry; for (const w of W2.userData.wheels) w.rotation.x += c.sp0 * dt / WHEEL; W2.userData.fa.speed = c.sp0 * 1.4; animCreature(W2.userData.frog, W2.userData.fa, dt); };
   const ease = k => k * k * (3 - 2 * k);
   p.anim.speed = 0;
   if (c.ph === 'in') { // climb up into the cart
@@ -966,7 +961,7 @@ function updateCartRide(dt) {
 }
 function updateWagonAway(dt) { // after you climb down the cart trundles off and is gone
   const c = player.cart; if (!c || c.ph !== 'away') return false; c.t += dt; c.sp0 = Math.min(4, c.sp0 + dt * 3); c.wx += Math.sin(c.wry) * c.sp0 * dt; c.wz += Math.cos(c.wry) * c.sp0 * dt;
-  wagon.position.set(c.wx, hAt(c.wx, c.wz), c.wz); for (const w of wagon.userData.wheels) w.rotation.x += c.sp0 * dt / 0.55; wagon.userData.fa.speed = c.sp0 * 1.4; animCreature(wagon.userData.frog, wagon.userData.fa, dt);
+  wagon.position.set(c.wx, hAt(c.wx, c.wz), c.wz); for (const w of wagon.userData.wheels) w.rotation.x += c.sp0 * dt / WHEEL; wagon.userData.fa.speed = c.sp0 * 1.4; animCreature(wagon.userData.frog, wagon.userData.fa, dt);
   if (c.t > 2.2) { wagon.visible = false; player.cart = null; } return true;
 }
 let reachT = 0;

@@ -4,19 +4,21 @@ import { InstancedMesh, Matrix4, Quaternion, Vector3 } from 'three';
 import { Kit, add, lin, mul, range, unit, X, Y, Z } from './village-kit.js';
 import { houseMaterials } from './village.js';
 import { kitMesh } from './props.js';
+import { load } from './goods.js';
 import { MORE } from './more-houses.js';
 
 const TAU = Math.PI * 2, OLD = [1.2, 1.12, 1.02], CLOTHS = { vale: [[0x9a3f34, 0xe8dcc0], [0x4a6a8a, 0xe8dcc0], [0x6a7a3a, 0xe8d49a]], north: [[0x3f5a7a, 0xdfe4e8], [0x7a3a34, 0xe4dccb]], marsh: [[0x5d7d62, 0xd8d0b0], [0x7a5a3a, 0xc8c09a]], desert: [[0x2f8a8a, 0xf0e2c4], [0xc87a2a, 0xf6e8c8], [0xa83a44, 0xf0e0c0]] };
-const WARES = { vale: [0xb8452f, 0x8aa03a, 0xd8a03a], north: [0xb89a6a, 0xc8b8a0, 0x8a4a34], marsh: [0x7a8a5a, 0xb0a07a, 0x6a5a7a], desert: [0xd8802a, 0x7a3f2a, 0xc8b04a] };
 // a table under a striped cloth: baskets of fruit and roots, or rolls of cloth and jars
 function stall(land, v) {
-  const k = new Kit(300 + v * 7 + land.length), [a, b] = CLOTHS[land][v % CLOTHS[land].length], W = WARES[land], w = 1.35, H = 2.35, L = 1.95;
+  const k = new Kit(300 + v * 7 + land.length), [a, b] = CLOTHS[land][v % CLOTHS[land].length], w = 1.35, H = 2.35, L = 1.95;
   k.with({ tint: OLD }, () => { for (const s of [-1, 1]) { k.tube([s * w, -0.2, -0.85], [s * w, H, -0.85], 0.055, 0.045, 6, 'beam0', { cap: 'end' }); k.tube([s * w, -0.2, 0.95], [s * w * 1.02, L, 1.0], 0.055, 0.045, 6, 'beam0', { cap: 'end' }); k.beam([s * w, H - 0.04, -0.85], [s * w, L - 0.02, 1.0], 0.07, 0.06, X, { back: true }); }
     for (const z of [0.1, 0.42, 0.74]) k.beam([-w, 0.86, z], [w, 0.86, z], 0.31, 0.06, Y, { back: true }); for (const s of [-1, 1]) for (const z of [0, 0.8]) k.beam([s * 1.15, 0, z], [s * 1.15, 0.84, z], 0.1, 0.1, X, { back: true }); k.beam([-w, 0.7, 0.88], [w, 0.7, 0.88], 0.26, 0.04, Z, { back: true }); });
-  const n = 8, up = unit([0, 1.85, -0.4]); for (let i = 0; i < n; i++) { const x0 = -w - 0.12 + ((2 * w + 0.24) * i) / n, x1 = x0 + (2 * w + 0.24) / n, c = lin(i % 2 ? b : a, 1.55), dip = (x) => 0.07 * (x / w) ** 2 - 0.05, q = [[x0, L + dip(x0), 1.12], [x1, L + dip(x1), 1.12], [x1, H + 0.08, -0.95], [x0, H + 0.08, -0.95]]; k.with({ tint: c }, () => { k.face(q, k.rect('white')); k.with({ tint: mul([1.5, 1, 1.1].map((e, h) => e * c[h]), 1.6) }, () => k.face([...q].reverse(), k.rect('white'))); const m = (x0 + x1) / 2, f = [[x0, L + dip(x0) - 0.13, 1.14], [m, L + dip(m) - 0.27, 1.15], [x1, L + dip(x1) - 0.13, 1.14]]; k.face([q[0], f[0], f[1], f[2]], k.rect('white')); k.face([q[0], f[2], q[1]], k.rect('white').slice(0, 3)); }); }
-  if (v % 2 === 0) for (let i = 0; i < 4; i++) { const x = -0.98 + i * 0.65, c = [x, 0.89, 0.42 + k.u(-0.05, 0.05)], t = lin(W[i % 3], 1.6); k.with({ tint: [1.25, 1.05, 0.7] }, () => k.tube(c, add(c, [0, 0.17, 0]), 0.21, 0.27, 9, 'straw')); for (let q = 0; q < 8; q++) { const g = q * 2.4, r = q ? 0.07 + (q % 3) * 0.06 : 0; k.blob(add(c, [Math.cos(g) * r, 0.18 + 0.05 * (1 - r * 3), Math.sin(g) * r]), 0.085, mul(t, k.u(0.8, 1.15)), 0.95, 6, 4, 0.04); } }
-  else { for (let i = 0; i < 5; i++) { const x = -1.05 + i * 0.27; k.with({ tint: lin([W[0], b, a, W[2], W[1]][i], 1.4) }, () => k.tube([x, 0.98, 0.1], [x, 0.98, 0.78], 0.105, 0.105, 8, 'white', { cap: 'white' })); } for (let i = 0; i < 4; i++) { const x = 0.42 + (i % 2) * 0.42, z = 0.24 + ((i / 2) | 0) * 0.38, h = k.u(0.24, 0.36); k.with({ tint: lin([0xa8583a, 0xc08a5a][i % 2], 1.5) }, () => { k.tube([x, 0.89, z], [x, 0.89 + h, z], 0.09, 0.07, 8, 'plaster', { rings: 2, bulge: 0.05 }); k.tube([x, 0.89 + h, z], [x, 0.95 + h, z], 0.07, 0.09, 8, 'plaster', { cap: 'plaster' }); }); } }
-  k.box([1.0, 0.22, 1.35], [0.62, 0.44, 0.5], 'planks', 0.2); k.barrel([-1.75, 0, 0.5], 0.3, 0.75); return kitMesh(k, { shade: (p) => 0.7 + 0.3 * Math.min(1, Math.max(0, p[1] / 0.8)) });
+  // the cloth sags between its poles; upper and under side
+  const n = 10, m = 4, E = w + 0.14, at = (i, j) => { const x = -E + (2 * E * i) / n, t = j / m, u = 1 - (x / E) ** 2; return [x, L + (H + 0.08 - L) * t - 0.1 * Math.sin(Math.PI * t) * u - 0.05 * u * (1 - t) + 0.02, 1.12 - 2.07 * t]; }; const col = (i) => lin(i % 2 ? b : a, 1.55), W2 = k.rect('white', 0.1, 0.1, 0.9, 0.9);
+  for (const under of [0, 1]) { k.smooth(); const g = k.g; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]; k.g = g; k.with({ tint: under ? mul(col(i), 0.62) : col(i) }, () => k.face(under ? q.reverse() : q, W2)); } k.g = 0; }
+  for (let i = 0; i < n; i++) { const p = at(i, 0), q = at(i + 1, 0), z = (e) => 1.135 + 0.02 * Math.sin(e * 2.4), f = [[p[0], p[1] - 0.14, z(i)], [p[0] * 0.75 + q[0] * 0.25, p[1] - 0.225, z(i + 0.3)], [p[0] * 0.25 + q[0] * 0.75, q[1] - 0.225, z(i + 0.7)], [q[0], q[1] - 0.14, z(i + 1)]]; k.with({ tint: mul(col(i), 0.92) }, () => { for (const s2 of [0, 1]) { const A = [p, f[0], f[3], q], C = [f[0], f[1], f[2], f[3]]; k.face(s2 ? A.reverse() : A, W2); k.face(s2 ? C.reverse() : C, W2); } }); }
+  k.with({ tint: OLD }, () => k.tube([-w - 0.1, L - 0.06, 1.03], [w + 0.1, L - 0.06, 1.03], 0.03, 0.03, 6, 'beam0')); load(k, land, v, 0.89, L - 0.08, [a, b]);
+  return kitMesh(k, { shade: (p) => 0.7 + 0.3 * Math.min(1, Math.max(0, p[1] / 0.8)) });
 }
 
 export const more = () => MORE; // for dressTowns()
