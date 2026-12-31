@@ -1086,7 +1086,7 @@ function grassMat() {
 }
 
 // Resolve a moving circle against scenery. Returns adjusted [x,z].
-let cgN = -1; const CG = 8, cg = new Map();
+let cgN = -1; export const newGrid = () => { cgN = -1; }; /* after things that block were exchanged for others */ const CG = 8, cg = new Map();
 function cgBuild() { cg.clear(); for (const c of colliders) for (let gx = Math.floor((c.x - c.r - 2) / CG); gx <= Math.floor((c.x + c.r + 2) / CG); gx++) for (let gz = Math.floor((c.z - c.r - 2) / CG); gz <= Math.floor((c.z + c.r + 2) / CG); gz++) { const k = gx * 4096 + gz; let a = cg.get(k); if (!a) cg.set(k, a = []); a.push(c); } cgN = colliders.length; }
 const og = new Map(); let ogN = -1;
 // camera occluders near a point (grid of 16 m cells)

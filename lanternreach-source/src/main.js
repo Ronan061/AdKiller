@@ -16,11 +16,11 @@ import { townsperson } from './village.js';
 import * as THREE from 'three';
 import { CRAGS, openCrags } from './crags.js';
 import { fireTime } from './fires.js';
-import { Inst as LandInst, buildWorld, hAt as hAtW, collide, deep, PW as P, P as PD, PATHS, EXT, ZE, ZE_S, DZ, SZ, ZMIN, groundColor, rng, occl, colliders, occlAround, cullScenery, treeTime, SUNW, updateGlow, eveGlow, glowSpots, waterTime, pathDist, inOutpost, inBounds } from './world.js';
+import { newGrid, Inst as LandInst, buildWorld, hAt as hAtW, collide, deep, PW as P, P as PD, PATHS, EXT, ZE, ZE_S, DZ, SZ, ZMIN, groundColor, rng, occl, colliders, occlAround, cullScenery, treeTime, SUNW, updateGlow, eveGlow, glowSpots, waterTime, pathDist, inOutpost, inBounds } from './world.js';
 import { startSamples, boneTick, play as sample, need as needVoice, say as voice, throat, hitOn, samplesDebug } from './samples.js';
 import { startSound, duckMusic, setBiome, setMuted, snapBiome, soundDebug, setWeatherSound } from './sound.js';
 import { makeWeather } from './weather.js';
-import { CAVES, CAVE_X0, caveAt, caveById, caveCeil, caveFloor, caveMargin, caveInside, buildCaves, buildQuarry, TUBES, tubeSL, tubeFloorS, tubeFloorAt, tubeOf, TUBE_HW, TUBE_H, PORTALS, caveAir } from './caves.js';
+import { CAVES, CAVE_X0, caveAt, caveById, caveCeil, caveFloor, caveMargin, caveInside, buildCaves, furnishCaves, buildQuarry, TUBES, tubeSL, tubeFloorS, tubeFloorAt, tubeOf, TUBE_HW, TUBE_H, PORTALS, caveAir, caveTone } from './caves.js';
 // the ground under your feet: the land, or the floor of a tunnel sloping down into the quarry
 const hAt = (x, z) => { const c = CITY.y(x, z) ?? SUN.y(x, z); if (c !== null) return c; const f = tubeFloorAt(x, z); if (f !== null) return f; const h = hAtW(x, z); return h - SUN.low(x, z, h); };
 import { W as WP, U as UP, K, Z0, OLD2, OLD3 } from './warp.js';
@@ -181,13 +181,13 @@ function swampAir(z) {
   const sky = scene.userData.sky; if (sky) sky.material.color.copy(WHITE).lerp(SKY_B, t).lerp(SKY_D, d);
 }
 // the weather thickens the air: mist and blizzards pull the fog in, storms darken it, lightning lights everything for a moment
-const CAVE_AIR = new THREE.Color(0x17110d), HEMI_SKY = new THREE.Color(0xdcecff), HEMI_GND = new THREE.Color(0x55602f), CAVE_SKY = new THREE.Color(0xffdcb4), CAVE_GND = new THREE.Color(0x3a2a1c);
+const HEMI_SKY = new THREE.Color(0xdcecff), HEMI_GND = new THREE.Color(0x55602f);
 // how far underground the air is: 0 out in the open, rising as you walk down a tunnel, 1 at its foot and in the caves
 function underK() { if (selOpen && selModel) return 0; const t = tubeOf(player.x, player.z); if (t) return Math.max(0, Math.min(1, t.s / (t.tb.Ls * 0.8))); return player.x > CAVE_X0 ? 1 : 0; }
 function applyWeatherAir() {
   setHour();
-  const u = underK(), inside = player.x > CAVE_X0 && !(selOpen && selModel);
-  if (scene.userData.sky) scene.userData.sky.visible = !inside; clouds.visible = !inside; sun.castShadow = !!shadowsOn && u < 0.5;
+  const u = underK(), inside = player.x > CAVE_X0 && !(selOpen && selModel), TONE = u > 0 ? caveTone(inside ? caveAt(player.x, player.z) : (tubeOf(player.x, player.z) || { tb: {} }).tb.c) : null, CAVE_AIR = u > 0 ? TONE.air : HEMI_SKY, CAVE_SKY = u > 0 ? TONE.sky : HEMI_SKY, CAVE_GND = u > 0 ? TONE.ground : HEMI_GND;
+  if (scene.userData.sky) scene.userData.sky.visible = !inside; clouds.visible = !inside; sun.castShadow = !!shadowsOn; sun.shadow.intensity = u < 0.5 ? 1 : 0; // underground the shadows are made clear, not switched off: that would make every paint anew, a stop of half a second at the door
   hemi.color.copy(HEMI_SKY).multiply(HR.above).lerp(CAVE_SKY, u); hemi.groundColor.copy(HEMI_GND).multiply(HR.above).lerp(CAVE_GND, u); sun.color.copy(SUN_COL).multiply(HR.beam).lerp(SUN_COL, u);
   { const ca = inside ? caveAir(caveAt(player.x, player.z) || {}) : null; // Dec 24: the hall in the clouds is open to the sky
     if (ca) { if (scene.userData.sky) scene.userData.sky.visible = true; clouds.visible = true; hemi.color.copy(HEMI_SKY); hemi.groundColor.set(0xc8d8e8); scene.fog.near = ca.near; scene.fog.far = ca.far; scene.fog.color.set(ca.fog); scene.background.set(ca.fog); hemi.intensity = ca.hemi; sun.intensity = ca.sun; return; } }
@@ -738,6 +738,7 @@ const qnodes = [];
     pts.forEach(([x, z], i) => { taken.push({ x, z }); qnodes.push({ q, nd, i: i + base, x, z, g: null, t: 0, on: false, done: false }); });
   });
 }
+furnishCaves(colliders, [...mobs.map(m => { const h = m.home0 || [m.sx, m.sz]; return { x: h[0], z: h[1], r: m.def.boss ? 4 : 1.6 }; }), ...qnodes.map(n => ({ x: n.x, z: n.z, r: 1.6 })), ...npcs.map(n => ({ x: n.x, z: n.z, r: 2.5 }))]); newGrid(); // what each room of a dungeon is for
 const NODE_LOOK = {
   herb: [0x5aa04a, 0xc8fff0], goldherb: [0x8a9a3a, 0xffe07a], flower: [0x4a8a4a, 0xc8a0ff], iceflower: [0x9ad8f0, 0xe0fbff], mushroom: [0xb04a3a, 0xffc0a0],
   wool: [0xf4f0e6, 0xffffff], wood: [0x6a4a2a, 0xffe0a0], crate: [0x8a6a3a, 0xffe7a0], keg: [0x6a4a2a, 0xff9a5a], relic: [0x9a7a3a, 0xfff0a0], lamp: [0x5a5a5a, 0xffd36a],
@@ -2892,7 +2893,7 @@ function startPace() {
 function paceStep(t) {
   if (!paceG) startPace();
   const ms = t - paceT; paceT = t; beatN++; fpsG.frame(ms); const see = paceG.frame(ms, started && !paused);
-  if (see) { const k = (paceG.hz > 75 ? 2 : 1) * (shK > 1 ? 1 : shK ? 2 : 3); /* never switched off on the way: that makes every paint in the world anew, a stop of half a second or more */ sun.shadow.autoUpdate = k === 1; if (k > 1 && beatN % k === 0) sun.shadow.needsUpdate = true; } // on a quick screen the shadows are redrawn 60 times a second, not 120
+  if (see) { const k = (paceG.hz > 75 ? 2 : 1) * (shK > 1 ? 1 : shK ? 2 : 3); /* never switched off on the way: that makes every paint in the world anew, a stop of half a second or more */ const seen = sun.shadow.intensity > 0; sun.shadow.autoUpdate = seen && k === 1; if (seen && k > 1 && beatN % k === 0) sun.shadow.needsUpdate = true; } // on a quick screen the shadows are redrawn 60 times a second, not 120
   return see;
 }
 // Dec 30: the cliffs, once the game is on its way (crags.js)
@@ -2913,7 +2914,7 @@ function cityTick() {
   CITY.ask(CITY_FILE); const at = selOpen && selModel ? { x: SELX, z: SELZ } : player; // on the hero screen the air is Hollowmere's
   if (CITY.tick(at, camera.position, { fog: scene.fog, background: scene.background, hemi, sun, air: HR.air })) LAND.visible = WXG.visible = CITY.land;
   if (!CITY.land) scene.userData.sky.visible = clouds.visible = false;
-  const pick = selOpen && selModel; SUN.tick(at, camera, pick ? null : { fog: scene.fog, hemi, sun }, SUN_FILE, (player.cart && player.cart.to === 'Sunspan') || (S && S.home === 'Sunspan')); heroShadow.material.opacity = sun.castShadow ? 0.5 : 1;
+  const pick = selOpen && selModel; SUN.tick(at, camera, pick ? null : { fog: scene.fog, hemi, sun }, SUN_FILE, (player.cart && player.cart.to === 'Sunspan') || (S && S.home === 'Sunspan')); heroShadow.material.opacity = sun.castShadow && sun.shadow.intensity ? 0.5 : 1;
   LIFE.frost.visible = !CITY.hides(LIVES[0]); { const d = Math.hypot(player.x - LIFE.low.position.x, player.z - LIFE.low.position.z); LIFE.low.visible = d < 200; LIFE.high.visible = d < 260 && !SUN.hides({ id: 'noor' }); }
   if (!pick) { const share = S && S.opt.gfx === 2 ? 0.45 : grassW < 1 ? 0.65 : 1; FARM.tick(now, player, camera, share); const up = awake(HR.h); FOLK.tick(now, player, camera, scene, share, up); SUN.people(now, player, camera, share, up); CITY.people(now, player, camera, share); } // fewer walkers on a slow device
   CITY.life(now, at, look => { const g = humanoid(look); scene.add(g); return g; }, animHuman, shadow);

@@ -8,7 +8,7 @@ const SIZE = { CheeseRack: 1.3, Nest: 1.6, Midden: 2.1, MineCart: 1.5, WeaponRac
 // wide, shallow things block feet as a row of small circles: [half the row, radius of each]
 const ROW = { CheeseRack: [1.1, 0.6], WickRack: [1.1, 0.6], WeaponRack: [0.8, 0.5], MeatRack: [1.4, 0.6], HerbRack: [1, 0.45], Masks: [1.2, 0.55], CandleBank: [0.8, 0.6], LongTable: [1.9, 1.05], GolemForge: [1.3, 1.1], MineCart: [0.6, 0.65], Coffins: [0.6, 1] };
 export const roomScale = (w) => (w === 'LongTable' || w === 'GolemForge' || w === 'Rod' || w === 'Roost' ? 1 : 1.22);
-export const roomSize = (w) => SIZE[w] * roomScale(w);
+export const roomSize = (w) => (SIZE[w] || 0) * roomScale(w);
 export const roomBlocks = (w, x, z, ry) => { const s = roomScale(w), q = ROW[w]; if (!q) return w === 'Nest' || w === 'MushRing' ? [] : [{ x, z, r: SIZE[w] * s * 0.82 }]; return [-1, 0, 1].map((e) => ({ x: x + Math.cos(ry) * e * q[0] * s, z: z - Math.sin(ry) * e * q[0] * s, r: q[1] * s })); };
 // what throws light: [height, colour (none: the cave's own glow), strength]
 export const ROOM_LAMP = { Cauldron: [1.9, [0.5, 1, 0.3], 0.9], Vat: [1.9, [0.6, 1, 0.25], 1.5], CandleBank: [1.9, [1, 0.66, 0.34], 1.6], MushRing: [0.9, [0.35, 1, 0.45], 1], RatShrine: [1.6, [1, 0.66, 0.34], 1], Rod: [5.4, [0.6, 0.72, 1], 1.8], GolemForge: [2, [1, 0.52, 0.2], 1.3], LongTable: [2, [1, 0.66, 0.34], 1.5] };

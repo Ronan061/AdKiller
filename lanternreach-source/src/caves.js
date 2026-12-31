@@ -8,6 +8,7 @@ import { STORY_CAVE, STORY_PAL, STORY_MOUTH } from './story.js'; /* story */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { W } from './warp.js';
+import { ROOMS, roomBlocks, roomSize } from './rooms.js';
 import { caveTops, dressFace, dressQuarry, dressTube, makeCavern } from './cavern.js'; // Dec 30: how the caves look
 
 export const CAVE_X0 = 2000;
@@ -70,6 +71,9 @@ Object.assign(PALS, {
 });
 PALS.dark = STORY_PAL;
 const palOf = c => PALS[c.pal || 'earth'];
+// the colour of the air in each kind of dungeon, after Unreal's fog: [the dark at the end of a hall, the light that falls on people and creatures]
+const AIR = { earth: [.10, .065, .04], ice: [.10, .17, .24], crypt: [.07, .055, .085], water: [.03, .12, .15], bog: [.055, .09, .03], mud: [.09, .06, .035], temple: [.15, .105, .05], bone: [.08, .085, .065], sand: [.17, .10, .05], amber: [.15, .085, .02], dark: [.04, .032, .07] }, airs = new Map();
+export const caveTone = c => { const k = AIR[c && c.pal] ? c.pal : 'earth'; if (!airs.has(k)) { const f = AIR[k], m = Math.max(...f); airs.set(k, { air: new THREE.Color(...f.map(v => v * 0.12)), sky: new THREE.Color(...f.map(v => 0.5 + 0.5 * v / m)), ground: new THREE.Color(...f.map(v => 0.035 + 0.02 * v / m)) }); } return airs.get(k); };
 export const caveAir = c => (PALS[c.pal || 'earth'] || {}).air || null;
 export const CAVES = DEFS.map(d => {
   const c = { id: d.id, name: d.name, glow: d.glow, pal: d.pal || 'earth', circ: [], seg: [], rooms: [] };
@@ -101,6 +105,25 @@ function margin(c, x, z) {
   for (const o of c.circ) { const v = o.r - Math.hypot(x - o.x, z - o.z); if (v > m) m = v; }
   for (const s of c.seg) { const dx = s.bx - s.ax, dz = s.bz - s.az, t = Math.max(0, Math.min(1, ((x - s.ax) * dx + (z - s.az) * dz) / (dx * dx + dz * dz))), v = s.hw - Math.hypot(x - s.ax - dx * t, z - s.az - dz * t); if (v > m) m = v; }
   return m;
+}
+/* What each room is for (rooms.js) takes the place of the camp things strewn about before. Called when creatures, people and quest things all have their places: nothing is put on top of them.
+   It has random numbers of its own, the same for every player, so nothing else in the world moves. keep: [{x, z, r}] what must stay free */
+export function furnishCaves(colliders, keep) {
+  const gone = new Set(), fresh = [];
+  for (const c of CAVES) {
+    const plan = ROOMS[c.id]; if (!plan || !c.kit) continue; const R = rng(977 + CAVES.indexOf(c) * 41), camp = c.id === 'warren' || c.id === 'burrow', out = new Set(camp ? ['junk', 'crate'] : ['tent', 'junk', 'crate', 'coffin', 'banner']);
+    for (let i = c.kit.length - 1; i >= 0; i--) if (out.has(c.kit[i][0])) { gone.add(c.kit[i][1] + ',' + c.kit[i][2]); c.kit.splice(i, 1); }
+    const taken = [...c.cols.map(p => ({ x: p.x, z: p.z, r: p.r * 1.4 })), ...c.torches.map(p => ({ x: p.x, z: p.z, r: 0.7 })), ...c.kit.map(e => ({ x: e[1], z: e[2], r: e[0] === 'throne' ? 4.5 : 1.6 })), ...keep.filter(k => Math.abs(k.x - c.cx) < c.R + 20 && Math.abs(k.z - c.cz) < c.R + 20), { x: c.exit.x, z: c.exit.z, r: 6 }, { x: c.arrive.x, z: c.arrive.z, r: 5 }];
+    const lane = (x, z, wide) => { let q = 1e9; for (const s of c.seg) { const dx = s.bx - s.ax, dz = s.bz - s.az, t = Math.max(0, Math.min(1, ((x - s.ax) * dx + (z - s.az) * dz) / (dx * dx + dz * dz))); q = Math.min(q, Math.hypot(x - s.ax - dx * t, z - s.az - dz * t) - (wide ? s.hw : 0)); } return q; }; // wide: from the edge of the way, where the frames of the tunnels stand
+    for (const [no, list] of Object.entries(plan)) {
+      const o = c.circ[no]; if (!o) continue; const todo = list.split(' ').flatMap(e => { const [w, n = 1] = e.split('*'); return Array(+n).fill(w); }).sort((a, b) => roomSize(b) - roomSize(a)), a0 = R() * 6.283;
+      todo.forEach((w, i) => { const s = roomSize(w), mid = o.r > 14 && i % 2 === 1;
+        for (let t = 0; t < 40; t++) { const a = a0 + (i / todo.length) * 6.283 + (t % 2 ? -1 : 1) * Math.ceil(t / 2) * 0.16, q = (mid ? o.r * 0.6 : o.r - s - 0.9) - (t > 20 ? 1.5 : 0), x = o.x + Math.cos(a) * q, z = o.z + Math.sin(a) * q; if (q < 1 || margin(c, x, z) < s + 0.35 || lane(x, z) < s + 1.7 || !mid && lane(x, z, true) < s + 0.3 || taken.some(k => Math.hypot(k.x - x, k.z - z) < k.r + s + 0.25)) continue;
+          const ry = Math.atan2(o.x - x, o.z - z) + (R() - 0.5) * 0.28; c.kit.push([w, x, z, caveFloor(x, z), ry]); taken.push({ x, z, r: s }); fresh.push(...roomBlocks(w, x, z, ry)); break; } });
+    }
+    c.look.again();
+  }
+  for (let i = colliders.length - 1; i >= 0; i--) if (colliders[i].x > CAVE_X0 && gone.has(colliders[i].x + ',' + colliders[i].z)) colliders.splice(i, 1); colliders.push(...fresh);
 }
 export const caveMargin = (x, z) => { const c = caveAt(x, z); return c ? margin(c, x, z) : -1e9; };
 export const caveInside = (x, z, r = 0) => caveMargin(x, z) >= r;
@@ -247,7 +270,7 @@ export function buildCaves(scene, colliders, occl) {
     for (const t of torches) { const f = caveFloor(t.x, t.z); parts.push([tr(new THREE.CylinderGeometry(0.1, 0.14, 2.4, 5), t.x, f + 1.2, t.z), ICE || CRYPT ? 0x3a3a44 : 0x4a3424], [tr(new THREE.CylinderGeometry(0.22, 0.14, 0.35, 6), t.x, f + 2.45, t.z), 0x3a3a3e]); flames.push([tr(new THREE.ConeGeometry(0.2, 0.62, 6), t.x, t.y + 0.15, t.z), PL.flame[0]], [tr(new THREE.ConeGeometry(0.11, 0.4, 5), t.x, t.y + 0.08, t.z), PL.flame[1]]); }
     flames.push(...flames0);
     if (caveTops[c.id]) c.top = caveTops[c.id]; else caveRock(c, torches);
-    c.look = makeCavern(c, { grp, PL, margin, floor: caveFloor, ceil: caveCeil, torches, kit, stal });
+    c.kit = kit; c.look = makeCavern(c, { grp, PL, margin, floor: caveFloor, ceil: caveCeil, torches, kit, stal });
     const gp = new Float32Array(torches.length * 3); torches.forEach((t, i) => { gp[i * 3] = t.x; gp[i * 3 + 1] = t.y + 0.2; gp[i * 3 + 2] = t.z; });
     const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(gp, 3));
     const glow = new THREE.Points(gg, new THREE.PointsMaterial({ map: glowTex(), color: PL.glow, size: 3.4, sizeAttenuation: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
