@@ -1,3 +1,4 @@
+import { EVE } from './hours.js';
 // The land's new look: trees, bushes, rocks, flowers, grass and ground.
 // dressNature() is called once from buildWorld(), just before the scenery is put in the scene. It swaps what each plant looks like;
 // where things stand, how big they are and what you bump into stay exactly as world.js laid them out.
@@ -78,12 +79,20 @@ function crown(S, clumps, mid, { pics, per, size, dark = 0.42, sway = 0.5, lift 
 }
 const bend = (S, a, b, n, k) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return add([mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)], [S.u(-k, k), Math.sin(t * 3.14) * k, S.u(-k, k)], i && i < n ? 1 : 0); });
 
-function oak(seed, lod) { // about 8.9 m tall at size 1, as before
-  const S = new Shape(seed), lean = S.u(-0.25, 0.25), clumps = [[0.2, 7.0, 0, 1.9]], N = 6; for (let i = 0; i < N; i++) { const a = (i / N) * 6.283 + S.u(-0.25, 0.25), d = S.u(1.75, 2.35), y = i % 2 ? S.u(4.55, 5.0) : S.u(5.6, 6.2); clumps.push([Math.cos(a) * d, y, Math.sin(a) * d, S.u(1.3, 1.6)]); }
-  const T = [[0, -0.35, 0], [0.02, 0.35, 0], [lean * 0.3, 1.5, 0.05], [lean, 2.9, -0.04], [lean * 0.8, 4.4, 0.05], [0.15, 6.4, 0]], Q = [0.62, 0.43, 0.35, 0.3, 0.2, 0.07], side = [9, 5, 4][lod];
-  S.tube(lod ? [T[0], T[2], T[5]] : T, lod ? [0.52, 0.35, 0.08] : Q, side, 'oak', (p) => mix(1.5, 0.75, clamp(p[1] / 6)), { flare: lod ? 0 : 0.55 });
-  if (lod < 2) for (const [x, y, z] of clumps.slice(1, lod ? 4 : 7)) S.tube(bend(S, [lean * 0.8, 2.5 + S.u(0, 1.1), 0], [x * 0.8, y, z * 0.8], lod ? 1 : 3, 0.14), lod ? [0.13, 0.03] : [0.16, 0.12, 0.08, 0.03], lod ? 3 : 5, 'oak', 1.0, {});
-  crown(S, clumps, [0.1, 5.7, 0], { pics: ['oakA', 'oakB'], per: 6.4, size: 1.85, lod }); return S.geo();
+// after Unreal's broadleaf trees: a stout trunk that forks low, limbs you can see, and an open, uneven crown with sky between its parts
+const LEAFY = { // height, how far the limbs reach, how low the first one leaves the trunk, thickness, limbs
+  3: [8.6, 2.9, 2.0, 1, 5], 8: [9.4, 3.1, 2.5, 1.16, 6], 15: [8.0, 2.5, 2.3, 0.95, 5] };
+function leafy(seed, lod) {
+  const S = new Shape(seed), [H, W, low, R, N] = LEAFY[seed], fork = low + 0.9, lean = S.u(-0.35, 0.35), top = [lean * 0.5 + S.u(-0.4, 0.4), H - 1.1, S.u(-0.4, 0.4)], at = (y) => { const t = clamp(y / top[1]); return [lean * Math.sin(t * 2.6) + top[0] * t * t, y, top[2] * t * t]; };
+  const limbs = [], clumps = [[top[0], top[1], top[2], 1.05], [top[0] * 0.7 + S.u(-0.5, 0.5), top[1] - 1.35, S.u(-0.5, 0.5), 1.2]], a0 = S.u(0, 6.28);
+  for (let i = 0; i < N; i++) { // each limb goes out and then up, with one bough at its end and one part of the way along on the side
+    const a = a0 + i * 2.4 + S.u(-0.2, 0.2), t = i / (N - 1), b = at(mix(low, fork + 1.7, t)), d = W * mix(1.02, 0.66, t) * S.u(0.86, 1.1), y = mix(low + 2.1, H - 2.0, t) + S.u(-0.3, 0.35), e = [b[0] + Math.cos(a) * d, y, b[2] + Math.sin(a) * d], m = [mix(b[0], e[0], 0.5), mix(b[1], e[1], 0.36), mix(b[2], e[2], 0.5)], q = a + (i % 2 ? 0.75 : -0.75), s = [m[0] + Math.cos(q) * d * 0.5, mix(m[1], e[1], 0.95) + S.u(0, 0.4), m[2] + Math.sin(q) * d * 0.5];
+    limbs.push([b, m, e, s, mix(0.2, 0.13, t) * R]); clumps.push([e[0], e[1] + 0.15, e[2], S.u(1.0, 1.25)], [s[0], s[1] + 0.1, s[2], S.u(0.85, 1.05)]);
+  }
+  const T = [[0, -0.35, 0], [0.02, 0.35, 0], at(1.4), at(low + 0.2), at(fork + 1), at(H * 0.72), top], Q = [0.62, 0.42, 0.33, 0.3, 0.2, 0.11, 0.03].map((v) => v * R), pick = lod ? [0, 2, 4, 6] : [0, 1, 2, 3, 4, 5, 6];
+  S.tube(pick.map((i) => T[i]), pick.map((i) => Q[i] * (lod && !i ? 0.85 : 1)), [9, 5, 4][lod], 'oak', (p) => mix(1.5, 0.85, clamp(p[1] / 6)), { flare: lod ? 0 : 0.6 });
+  for (const [b, m, e, s, w] of limbs) { if (lod > 1) { S.tube([b, e], [w * 0.9, 0.03], 3, 'oak', 1); continue; } S.tube(lod ? [b, m, e] : [b, add(b, add(m, b, -1), 0.5), m, add(add(m, add(e, m, -1), 0.5), [0, 0.12, 0]), e], lod ? [w, w * 0.7, 0.03] : [w * 1.25, w * 0.9, w * 0.72, w * 0.5, 0.03], lod ? 3 : 6, 'oak', 1.05); S.tube([m, s], [w * 0.5, 0.02], lod ? 3 : 4, 'oak', 1); }
+  crown(S, clumps, [top[0] * 0.5, H * 0.62, 0], { pics: ['oakA', 'oakB'], per: 7.4, size: 1.5, dark: 0.36, sway: 0.55, lod }); return S.geo();
 }
 function birch(seed, lod) {
   const S = new Shape(seed), k = S.u(-0.3, 0.3), T = [[0, -0.3, 0], [0.02, 0.4, 0], [k * 0.4, 2.4, 0.08], [k, 4.8, -0.06], [k * 0.7, 7.2, 0.05], [k * 0.4, 9.2, 0]]; S.tube(lod ? [T[0], T[3], T[5]] : T, lod ? [0.25, 0.14, 0.02] : [0.31, 0.22, 0.18, 0.14, 0.08, 0.02], [8, 5, 3][lod], 'pale', (p) => (p[1] < 0.3 ? 0.75 : 1.2), { flare: lod ? 0 : 0.35, vs: 0.16 });
@@ -357,9 +366,9 @@ function quickShadows() {
 quickShadows();
 function groundMaterial(m) {
   const old = m.onBeforeCompile; m.map = groundTex; m.onBeforeRender = (r, sc, cam, g, o) => { o.renderOrder = 5; }; // drawn after everything that stands on it, so hidden ground costs nothing
-  m.onBeforeCompile = (sh, r) => { old(sh, r); sh.uniforms.uHere = HERE;
+  m.onBeforeCompile = (sh, r) => { old(sh, r); sh.uniforms.uHere = HERE; sh.uniforms.uEve = EVE.sky;
     // the twelve cave mouths are cut out of the ground dot by dot: only ask about them on the few pieces of ground that have one
-    { const f = sh.fragmentShader, a = f.indexOf('for (int i = 0; i < 12; i++) { vec4 a = uTA[i]'), b = f.indexOf('discard; } }', a); if (a > 0 && b > a) { sh.fragmentShader = 'varying float vMouth;\n' + f.slice(0, a) + 'if ( vMouth > 0.0 ) ' + f.slice(a); sh.vertexShader = 'uniform vec4 uTA[12]; uniform vec4 uTB[12]; varying float vMouth;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vMouth = 0.0; for ( int i = 0; i < 12; i ++ ) if ( uTB[i].x > 0.0 && vTw.z > uTA[i].y - 8.0 && vTw.z < uTA[i].y + uTB[i].x + 11.0 && abs( vTw.x - uTA[i].x ) < uTB[i].y + 8.0 ) vMouth = 1.0;'); } } sh.fragmentShader = 'uniform vec4 uHere; varying vec2 vWide;\n' + sh.fragmentShader; sh.vertexShader = 'uniform sampler2D map; varying vec2 vWide;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vWide = textureLod( map, vMapUv * 0.083 + vec2( 0.13, 0.52 ), 3.0 ).rg;'); const a = sh.fragmentShader.indexOf('#ifdef USE_MAP'), b = sh.fragmentShader.indexOf('#endif', a); if (a < 0 || b < 0) return;
+    { const f = sh.fragmentShader, a = f.indexOf('for (int i = 0; i < 12; i++) { vec4 a = uTA[i]'), b = f.indexOf('discard; } }', a); if (a > 0 && b > a) { sh.fragmentShader = 'varying float vMouth;\n' + f.slice(0, a) + 'if ( vMouth > 0.0 ) ' + f.slice(a); sh.vertexShader = 'uniform vec4 uTA[12]; uniform vec4 uTB[12]; varying float vMouth;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vMouth = 0.0; for ( int i = 0; i < 12; i ++ ) if ( uTB[i].x > 0.0 && vTw.z > uTA[i].y - 8.0 && vTw.z < uTA[i].y + uTB[i].x + 11.0 && abs( vTw.x - uTA[i].x ) < uTB[i].y + 8.0 ) vMouth = 1.0;'); } } sh.fragmentShader = 'uniform vec4 uHere; uniform vec4 uEve; varying vec2 vWide;\n' + sh.fragmentShader; sh.vertexShader = 'uniform sampler2D map; varying vec2 vWide;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vWide = textureLod( map, vMapUv * 0.083 + vec2( 0.13, 0.52 ), 3.0 ).rg;'); const a = sh.fragmentShader.indexOf('#ifdef USE_MAP'), b = sh.fragmentShader.indexOf('#endif', a); if (a < 0 || b < 0) return;
     sh.fragmentShader = sh.fragmentShader.slice(0, a) + `#ifdef USE_MAP
       vec4 dA = texture2D( map, vMapUv * 3.1 ), dB = texture2D( map, mat2( 0.8, 0.6, -0.6, 0.8 ) * vMapUv * 0.71 );
       vec2 dC = vWide; // the wide slow patches, looked up once for each corner of the land instead of for every dot
@@ -373,7 +382,8 @@ function groundMaterial(m) {
       vec3 gt = mix( vc, vec3( dot( vc, vec3( 0.3, 0.6, 0.1 ) ) ), 0.26 ) * mix( vec3( 1.0 ), mix( vec3( 1.12, 0.98, 0.8 ), vec3( 0.84, 0.98, 0.95 ), dC.g ), 0.8 );
       gt *= mix( vec3( 1.0 ), vec3( 0.95, 1.04, 0.66 ), smoothstep( 12.0, 29.0, distance( vTw.xz, uHere.xy ) / uHere.w ) * ( 1.0 - 0.6 * far ) ); // past the blades the ground itself takes their green
       diffuseColor.rgb *= mix( vc, gt, grass ) / max( vc, vec3( 0.001 ) ) * vc / max( vColor.rgb, vec3( 0.001 ) ) * t * ( 0.82 + 0.36 * dC.r ) * mix( vec3( 1.0 ), vec3( 0.90, 0.975, 1.13 ), snow );
-    ` + sh.fragmentShader.slice(b); }; m.customProgramCacheKey = () => 'ground3'; m.needsUpdate = true;
+      { vec3 vq = max( vColor.rgb, vec3( 0.001 ) ), c = diffuseColor.rgb * vq; float hi = max( c.r, max( c.g, c.b ) ), dk = ( 1.0 - uEve.x ) * ( 1.0 - smoothstep( 0.08, 0.2, hi ) ) * ( 1.0 - grass ); diffuseColor.rgb = mix( c, vec3( 0.27, 0.185, 0.15 ) * ( 0.5 + 0.5 * clamp( hi / 0.07, 0.0, 1.6 ) ), dk * 0.85 ) / vq; } // very dark earth (Hollow) would be a black hole under the moon. The land's own colour (vColor) is only multiplied in after this
+    ` + sh.fragmentShader.slice(b); }; m.customProgramCacheKey = () => 'ground4'; m.needsUpdate = true;
 }
 
 /* ---------- near and far ----------
@@ -460,8 +470,8 @@ export function dressNature(I, { hAt, groundColor, collide, bare, region, sunDir
   };
   const pair = (top, trunk) => { trunk.at = (i) => top.at(i); trunk.build = () => null; }; // trunk and leaves are one mesh now
   const spot = (it) => (Math.abs(Math.round(it[0] * 7.3 + it[2] * 3.1)) % 97) / 97, bog = (it) => { const r = region(it[0], it[2]); return r === 'swamp' || r === 'fen'; };
-  const O = [[1, 2].map((s) => (l) => oak(s * 11, l)), (l) => willow(5, l)].flat().map((f) => [f(0), f(1), f(2)]);
-  split(I.oaks, O, (it) => (bog(it) ? 2 : spot(it) < 0.5 ? 0 : 1)); pair(I.oaks, I.oakTrunks);
+  const O = [[3, 8, 15].map((s) => (l) => leafy(s, l)), (l) => willow(5, l)].flat().map((f) => [f(0), f(1), f(2)]);
+  split(I.oaks, O, (it) => (bog(it) ? 3 : Math.floor(spot(it) * 2.999))); pair(I.oaks, I.oakTrunks);
   split(I.birches, [[0, 1, 2].map((l) => birch(4, l))]); pair(I.birches, I.birchTrunks);
   const parched = (it) => (dry ? dry(it[0], it[2]) : 0), cold = (it) => !parched(it) && (it[1] > 15 || region(it[0], it[2]) === 'ridge'), fade = (a, b, k) => [16, 8, 0].reduce((s, q) => s | (Math.round(((a >> q) & 255) * (1 - k) + ((b >> q) & 255) * k) << q), 0);
   I.pines.list = I.pines.list.filter((it) => { const k = parched(it); if (!k) return true; it[6] = fade(it[6], 0xa3946a, k * 0.85); const stays = spot(it) < 1 - k * 0.6; if (!stays && dry.gone) dry.gone.push([it[0], it[2]]); return stays; }); // toward the desert: few and dry
