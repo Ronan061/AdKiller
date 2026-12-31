@@ -2,6 +2,7 @@ import { smallCrowds, TOWNS } from './folk.js';
 import { settleTowns } from './market.js';
 import { fpsBox, makePace } from './pace.js';
 import { lie } from './gait.js';
+import { nameRoom } from './names.js';
 import { cullSparks, freezeWorld, makeWarm, oneSkin } from './rig.js';
 import { cells as landCells, CITY, CITY_AT, onShown, setFar, SUN, FARM } from './world.js';
 import { natureHere, stepAside, wholeSteps } from './nature.js';
@@ -2380,6 +2381,7 @@ function updateMobs(dt) {
   for (let i = mobs.length - 1; i >= 0; i--) { const m = mobs[i]; if (m.temp && m.dead && m.anim.dt > 5) { scene.remove(m.g); scene.remove(m.sh); mobs.splice(i, 1); if (player.tgt === m) setTarget(null); } }
 }
 let emberT = 0, now = 0, TS = 1, camK = 1, cullT = 0, noRender = false, dbgShot = null;
+const named = []; function names(dt) { named.length = 0; for (const o of others.values()) if (o.lab) { if (o.bub) named.push({ lab: o.bub, said: true }); named.push(o); } for (const n of npcs) if (n.lab.visible || n.lab.material.opacity) named.push(n); if (named.length) { camera.updateMatrixWorld(); nameRoom(named, camera, dt); } }
 function updateVisuals(dt) {
   const p = player; p.y = hAt(p.x, p.z);
   townT -= dt; if (townT <= 0) { townT = 0.4; refreshMountBtn(); nearTown = p.x < CAVE_X0 && nearVillagers(p.x, p.z); if (p.mounted) { const w = placeBlocksRide(p); if (w) dismount(w); } else if (p.autoRe && !placeBlocksRide(p)) { if (!p.inCombat && !p.dead) mountUp(true); else p.autoRe = false; } }
@@ -2903,7 +2905,7 @@ function loop(t) {
   if (!paused) for (let k = 0; k < TS; k++) { updatePlayer(dt); updateMinions(dt); updateMobs(dt); updateShots(dt); }
   if (!paused && started) { markTowns(dt); checkPortals(); updatePortalRide(dt); } if (portalCd > 0) portalCd -= dt; updatePortalFx(dt); updateTempleFar();
   CV.update(dt, selOpen && selModel ? 0 : player.x, selOpen && selModel ? 0 : player.z);
-  updateVisuals(dt * TS); if (started) mpUpdate(dt); if (selOpen && selModel) updateSel(dt); else updateCamera(dt);
+  updateVisuals(dt * TS); if (started) mpUpdate(dt); if (selOpen && selModel) updateSel(dt); else { updateCamera(dt); if (started) names(dt); }
   if (shadowsOn) followSun(selOpen && selModel ? selModel.position.x : player.x, selOpen && selModel ? selModel.position.z : player.z);
   updateAmbient(dt);
   cullT -= dt; if (cullT <= 0) { cullT = 0.25; if (selOpen && selModel) cullScenery(selModel.position.x, selModel.position.z); else { const c = caveAt(player.x, player.z); if (c && c.tube) cullScenery(c.tube.mx, c.tube.mz + c.tube.Ls * 0.5); else cullScenery(player.x, player.z); } }

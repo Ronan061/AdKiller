@@ -806,9 +806,9 @@ export function makeTextures() {
   TEX.danger = canvasTex(128, 128, (g) => { g.translate(64, 64); const r = g.createRadialGradient(0, 0, 10, 0, 0, 63); r.addColorStop(0, 'rgba(255,60,40,.15)'); r.addColorStop(.85, 'rgba(255,60,40,.45)'); r.addColorStop(.95, 'rgba(255,120,80,.95)'); r.addColorStop(1, 'rgba(255,60,40,0)'); g.fillStyle = r; g.beginPath(); g.arc(0, 0, 64, 0, Math.PI * 2); g.fill(); });
   TEX.spark = canvasTex(32, 32, (g) => { const r = g.createRadialGradient(16, 16, 0, 16, 16, 15); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.4, 'rgba(255,255,255,.6)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 32, 32); });
 }
-export function label(text, color = '#fff', sub) {
-  const t = canvasTex(256, 64, (g) => { g.font = '700 26px Outfit, system-ui, sans-serif'; g.textAlign = 'center'; g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText(text, 128, sub ? 26 : 38); g.fillStyle = color; g.fillText(text, 128, sub ? 26 : 38); if (sub) { g.font = '600 18px Outfit, system-ui, sans-serif'; g.lineWidth = 5; g.strokeText(sub, 128, 52); g.fillStyle = '#e8dcb8'; g.fillText(sub, 128, 52); } });
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false, transparent: true })); s.scale.set(2.6, 0.65, 1); s.renderOrder = 5; return s;
+export function label(text, color = '#fff', sub) { let wide = 1;
+  const t = canvasTex(256, 64, (g) => { g.font = '700 26px Outfit, system-ui, sans-serif'; g.textAlign = 'center'; wide = g.measureText(text).width; g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText(text, 128, sub ? 26 : 38); g.fillStyle = color; g.fillText(text, 128, sub ? 26 : 38); if (sub) { g.font = '600 18px Outfit, system-ui, sans-serif'; wide = Math.max(wide, g.measureText(sub).width); g.lineWidth = 5; g.strokeText(sub, 128, 52); g.fillStyle = '#e8dcb8'; g.fillText(sub, 128, 52); } });
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false, transparent: true })); s.scale.set(2.6, 0.65, 1); s.renderOrder = 5; s.userData.wide = Math.min(1, (wide + 8) / 256); return s;
 }
 export function shadow(r) { const m = new THREE.Mesh(geo('shadowplane', () => new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), mc.shadowM || (mc.shadowM = new THREE.MeshBasicMaterial({ map: TEX.shadow, transparent: true, depthWrite: false }))); m.scale.set(r * 2.4, 1, r * 2.4); m.renderOrder = 1; return m; }
 // Dec 23: other players' heroes: the many small parts hanging off each joint are melted into one mesh per joint,
