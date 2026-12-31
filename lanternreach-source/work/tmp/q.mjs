@@ -1,0 +1,1 @@
+const V = await import('../../src/village-assets.js'), C = await import('../../src/crowd-assets.js'); const M = V.META || Object.values(V).find(x => x && x.people); console.log(Object.keys(V).join(' ')); if (M) console.log('people', Object.entries(M.people).map(([k, m]) => k + ':' + m.ni / 3).join(' ')); console.log(JSON.stringify(C.THIN));

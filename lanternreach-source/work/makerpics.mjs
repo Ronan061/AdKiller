@@ -1,0 +1,5 @@
+// the hero creator with random looks: node work/makerpics.mjs <build> <tag>
+import { open, sleep } from '../tests/harness.mjs'; const h = await open({ width: 844, height: 390 }, 1.5, process.argv[2]), { p } = h; const errs = []; p.on('pageerror', e => errs.push(e.message)); await p.goto(h.url('lanternreach.html')); for (;;) { if (await p.evaluate(() => !!(window.lanternreach && document.getElementById('loading').hidden))) break; await sleep(150); }
+for (let k = 0; k < 3; k++) { const v = await p.evaluate(() => { const s = document.getElementById('selMake'); if (s && s.offsetParent) return 'open'; const l = [...document.querySelectorAll('button')].filter(b => b.offsetParent); document.getElementById('bPlay').click(); return l.map(b => b.id + ':' + b.textContent.trim().slice(0, 14)).join('|'); }); console.log(v); if (v === 'open') break; await sleep(900); }
+for (let i = 0; i < 4; i++) { await p.screenshot({ path: `shots/face/${process.argv[3]}-maker${i}.png` }); await p.evaluate(() => { const b = document.getElementById('mkRand'); b.click(); }); await sleep(900); }
+console.log('errors', JSON.stringify(errs)); await h.close(); process.exit(0);

@@ -6,7 +6,7 @@ import { DESIGNS } from './village-houses.js';
 import { COTTAGES } from './cottage.js';
 import { COTTAGE_SHADE } from './cottage-shade.js';
 import { lin, ROOF, SHUT } from './village-kit.js';
-import { faceOf } from './people.js';
+import { carvedHead, faceOf } from './people.js';
 import { HOUSE_C, HOUSE_N, PEOPLE_C, PEOPLE_N, META, PACK, PACK_SIZE } from './village-assets.js';
 
 /* ---------- which house stands where: same order as the first houses in world.js ----------
@@ -86,6 +86,14 @@ export const villageShade = (name, n) => { if (COTTAGE_SHADE[name]) { const [m, 
 // Same joints and names as humanoid() in models.js, so the game's own idle, walk and look-around moves drive them.
 let peopleMat = null;
 const BIND = { armL: [0, 0, -0.08], elL: [-0.25, 0, 0], armR: [0, 0, 0], elR: [-0.35, 0, 0], cape: [0.08, 0, 0] };
+// the carved heads they wear, in the colours their own faces were painted in
+const HEAD_OF = { maren: { head: 'fo', f: true, skin: 0xe0b090, hair: 0xb8b4ac, eye: 0x5a7f98 }, pip: { head: 'm', skin: 0xe6b48f, hair: 0x8a4a22, eye: 0x5a7a46 }, tobbin: { head: 'm', skin: 0xc98a62, hair: 0x4a3020, eye: 0x6a4a2a }, ysolde: { head: 'f', f: true, skin: 0xe2b896, hair: 0x5a3420, eye: 0x5a7a46 }, jory: { head: 'm', skin: 0xd9a07c, hair: 0x8a5a2c, eye: 0x4f7f9c } };
+function faceless(pos, idx, joint) { // the corners without the old face and eyes: whole parts of the body, found by where they lie
+  const n = pos.length / 3, par = [], key = new Map(), at = new Int32Array(n), top = (i) => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; }; for (let i = 0; i < n; i++) { const k = Math.round(pos[i * 3] * 5e3) + ',' + Math.round(pos[i * 3 + 1] * 5e3) + ',' + Math.round(pos[i * 3 + 2] * 5e3); let c = key.get(k); if (c === undefined) { c = par.length; key.set(k, c); par.push(c); } at[i] = c; }
+  for (let i = 0; i < idx.length; i += 3) { const a = top(at[idx[i]]); par[top(at[idx[i + 1]])] = a; par[top(at[idx[i + 2]])] = a; } const box = new Map();
+  for (let i = 0; i < n; i++) { const c = top(at[i]); let b = box.get(c); if (!b) box.set(c, (b = [9, -9, 9, -9, 9, -9, true])); for (let k = 0; k < 3; k++) { b[k * 2] = Math.min(b[k * 2], pos[i * 3 + k]); b[k * 2 + 1] = Math.max(b[k * 2 + 1], pos[i * 3 + k]); } if (joint(i) !== 2) b[6] = false; }
+  const off = (b) => b[6] && ((b[2] < 1.57 && b[3] > 1.8 && b[5] > 0.135) || (b[2] > 1.73 && b[3] < 1.8 && b[4] > 0.07 && b[0] > -0.062 && b[1] < 0.062)), I = []; let gone = 0; for (let i = 0; i < idx.length; i += 3) if (off(box.get(top(at[idx[i]])))) gone++; else I.push(idx[i], idx[i + 1], idx[i + 2]); return Uint16Array.from(I);
+}
 export function townsperson(id) {
   const M = META.people[id]; if (!M) return null;
   const B = pack(), nv = M.nv, ni = M.ni; let o = M.at;
@@ -97,9 +105,9 @@ export function townsperson(id) {
     let x = OX[i] / META.nq, z = OY[i] / META.nq, y = 1 - Math.abs(x) - Math.abs(z); if (y < 0) { const t = x; x = (1 - Math.abs(z)) * (x >= 0 ? 1 : -1); z = (1 - Math.abs(t)) * (z >= 0 ? 1 : -1); } const l = Math.hypot(x, y, z) || 1; nor.set([x / l, y / l, z / l], i * 3);
     uv[i * 2] = U[0][i] / META.uq[0]; uv[i * 2 + 1] = U[1][i] / META.uq[1]; si[i * 4] = J0[i]; si[i * 4 + 1] = J1[i]; sw[i * 4] = 255 - W[i]; sw[i * 4 + 1] = W[i];
   }
-  const face = faceOf(id); for (let i = 0; i < nv; i++) if ((W[i] > 127 ? J1[i] : J0[i]) === 2) { const r = face([pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]]); pos[i * 3] = r[0]; pos[i * 3 + 1] = r[1]; pos[i * 3 + 2] = r[2]; }
+  const joint = (i) => (W[i] > 127 ? J1[i] : J0[i]), old = pos.slice(); const face = faceOf(id); for (let i = 0; i < nv; i++) if ((W[i] > 127 ? J1[i] : J0[i]) === 2) { const r = face([pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]]); pos[i * 3] = r[0]; pos[i * 3 + 1] = r[1]; pos[i * 3 + 2] = r[2]; }
   for (let i = 0, top = 0; i < ni; i++) { const d = B[o + i] | (B[o + ni + i] << 8); idx[i] = top - d; if (!d) top++; }
-  const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(pos, 3)); g.setAttribute('normal', new BufferAttribute(nor, 3)); g.setAttribute('uv', new BufferAttribute(uv, 2)); g.setAttribute('skinIndex', new BufferAttribute(si, 4)); g.setAttribute('skinWeight', new BufferAttribute(sw, 4, true)); g.setIndex(new BufferAttribute(idx, 1));
+  const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(pos, 3)); g.setAttribute('normal', new BufferAttribute(nor, 3)); g.setAttribute('uv', new BufferAttribute(uv, 2)); g.setAttribute('skinIndex', new BufferAttribute(si, 4)); g.setAttribute('skinWeight', new BufferAttribute(sw, 4, true)); g.setIndex(new BufferAttribute(faceless(old, idx, joint), 1));
   if (!peopleMat) peopleMat = new MeshLambertMaterial({ map: picture(PEOPLE_C, true), normalMap: picture(PEOPLE_N), side: DoubleSide }); peopleMat.color.setRGB(1.45, 1.42, 1.36);
   const holds = M.glow.length > 0, root = new Group(), body = new Group(), up = (v, y = 1) => [v[0], v[1] - y, v[2]];
   const bone = (parent, world, rot) => { const b = new Bone(); parent.updateWorldMatrix(true, false); b.position.fromArray(world).applyMatrix4(new Matrix4().copy(parent.matrixWorld).invert()); if (rot) b.rotation.set(...rot); parent.add(b); b.updateMatrixWorld(); return b; };
@@ -108,6 +116,7 @@ export function townsperson(id) {
   const armL = bone(torso, M.sh[0], BIND.armL), elL = bone(armL, M.el[0], BIND.elL), armR = bone(torso, M.sh[1], holds ? [-0.3, 0, 0] : BIND.armR), elR = bone(armR, M.el[1], holds ? [-0.55, 0, 0] : BIND.elR);
   const pole = bone(elR, holds ? M.pole : M.wr[1], holds ? [0.85, 0, 0] : null), cape = bone(torso, [0, 1.4, -0.12], BIND.cape), bones = [hips, torso, head, armL, elL, armR, elR, pole, cape, kneeL, kneeR, legL, legR];
   const m = new SkinnedMesh(g, peopleMat); m.bind(new Skeleton(bones), new Matrix4()); m.boundingSphere = new Sphere(new Vector3(0, 1.2, 0), 1.6); m.receiveShadow = true; root.add(m); farther(m);
+  { const H = carvedHead(id, HEAD_OF[id]), h = new SkinnedMesh(H.geometry, H.material); h.bind(m.skeleton, new Matrix4()); h.boundingSphere = m.boundingSphere; h.receiveShadow = true; root.add(h); farther(h); }
   for (const [x, y, z, r, c] of M.glow) { const f = new Mesh(FLAME, new MeshBasicMaterial({ color: c })); f.scale.setScalar(r); f.position.set(x, y, z).applyMatrix4(new Matrix4().copy(pole.matrixWorld).invert()); pole.add(f); }
   root.scale.setScalar(1.06); root.userData.h = 1.85; root.userData.cape = cape;
   root.userData.p = { body, hips, torso, head, legL, legR, kneeL, kneeR, armL, armR, elL, elR, weapon: null, pole: holds ? pole : null, handBow: null, backBow: null, lantern: null };

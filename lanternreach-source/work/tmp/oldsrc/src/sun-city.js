@@ -1,0 +1,90 @@
+// Sunspan in the game: where you can walk above and below, what the camera sees, the view from the top, and who lives there.
+// The pictures come from lanternreach-sunspan.js, fetched as you come near. Until they are there, a plain shape of the same size stands in.
+import { EVE, HR } from './hours.js';
+import { citrus } from './nature.js';
+import { BoxGeometry, Color, Group, Mesh, MeshLambertMaterial } from 'three';
+import { above, floor, foot, level, press, rampX, rampY, reach, setGround, SUN as S, walk } from './sun-plan.js';
+import { crowd } from './crowd.js';
+import { houseMaterials, picture, unzip } from './village.js';
+const ROCK = new Color(0xa9835a), D = Math.PI / 180, RIM = 260, L = (tunic, legs, skin, hair, o) => ({ tunic, legs, skin, hair, ...o });
+// who stands where: x, z, facing in degrees (0 south, 90 east); above the pass unless low is set
+const PEOPLE = [
+  { id: 'dalia', name: 'Dalia Two-Sides', title: 'Keeper of the Span', at: [-45, 4.6, -70], look: L(0x2c7a8c, 0x4a3a2c, 0xb0805a, 0x241a14, { robe: true }), hello: "Welcome to Sunspan. On the one hand, it's a very high bridge. On the other hand, it's a very good view." },
+  { id: 'noor', name: 'Noor', title: 'Keeper of the Lamp House', at: [-84.2, 1.6, 90], look: L(0x2a2f5c, 0x22222c, 0xa87850, 0x14100e, { robe: true }), hello: "Good morning. ... Is it evening? Then it's my morning." },
+  { id: 'zafir', name: 'Zafir Halloun', title: 'Master Glassblower', at: [66.2, 37.6, 170], look: L(0x3c7a4a, 0x4a3a2c, 0xb0805a, 0x3a3028, { apron: 0x6a4a30, beard: true, big: true }), hello: "Come in, come in! Don't touch that. Or that. That one you can touch, it's only a spoon!" },
+  { id: 'marrash', name: 'Marrash', title: 'Warden of the Dial', at: [-60.2, 2.4, 60], look: L(0xd8c8a0, 0x5a4a38, 0x9a6a48, 0xb8b0a4, { robe: true, thin: true, beard: 'short' }), hello: "You are here at eleven minutes past the hour. Nobody asked, but now you know." },
+  { id: 'pimm', name: 'Old Pimm', title: 'Sits by the Deep Well', at: [-60, -31.6, -50], look: L(0x8a7050, 0x5a4a38, 0xb08058, 0xc8c4bc, { beard: true }), hello: "Sit down. It's cooler here. Everybody comes past in the end, so I don't see why I should walk." },
+  { id: 'rasha', name: 'Rasha Longroad', title: 'Mistress of the Caravan Court', at: [-60.2, -25.6, -30], look: L(0xb0402c, 0x4a3428, 0xb0805a, 0x1c1410, { apron: 0xd8b060, big: true }), hello: "Ha! New face! Have you eaten? Sit! Eat! THEN tell me who you are!", vendor: true },
+  { id: 'ashka', name: 'Ashka Blue-Hands', title: 'Dyer of the Lamp Terrace', at: [-86.4, 13.6, 30], look: L(0xe0d4b8, 0x2a3a70, 0x9a6a48, 0x1c1614, { apron: 0x24387c, gloves: 0x2c4aa0 }), hello: "Don't shake my hand. It won't come off for a week." },
+  { id: 'bebo', name: 'Bebo', title: 'Keeper of the Pigeon Post', at: [2.6, 10.4, 190], look: L(0xc88a30, 0x5a4a38, 0xa87850, 0x181210, { thin: true }), hello: "Shh! ... She's asleep. The third one from the left. She had a long flight.", low: true },
+  { id: 'hadi', name: 'Hadi Slowwheel', title: 'Caravan Driver of Sunspan', at: [-17.5, 8.6, 60], look: L(0x9a6a3c, 0x4a3a2c, 0xb0805a, 0x5a4a3c, { beard: true }), hello: "The city's up there, and I'm down here. The cart doesn't like the ramp, and neither do I. Where to?", low: true },
+  { id: 'bashir', name: 'Bashir Tolle', title: 'Spice Seller', at: [55, -2.4, 35], look: L(0x7a3a6a, 0x4a3426, 0x94603e, 0x2a1c14, { beard: true, big: true, hat: 'hood', hatc: 0xf0c060 }), hello: 'Smell this. No, closer. That is saffron, and that is why my grandmother never once came down off this mountain.' },
+];
+// the crowd: friends in groups, shoppers, walkers on their rounds
+function streetPlan() {
+  const away = ([x, z, f], d, low) => [x + Math.sin(f * D) * d, z + Math.cos(f * D) * d, low], shop = [[55.6, 2.75, 0], [59, -2.75, 180], [63.4, 2.75, 0], [67, -2.75, 180], [79, 2.75, 0], [83, -2.75, 180], [87.4, 2.75, 0], [91, -2.75, 180]], stand = [], ring = Array.from({ length: 13 }, (e, i) => [S.dial[0] + Math.sin(i * 30 * D) * 12.4, S.dial[1] + Math.cos(i * 30 * D) * 12.4]);
+  for (const [list, low] of [[S.stalls, false], [S.low, true]]) for (const [i, s] of list.entries()) { const [a, b] = away(s, 1.75), [c, d] = away(s, -0.4); if (i % 3 !== 1) shop.push([a + 0.4, b + 0.2, s[2] + 180, low]); if (i % 2 === 0) shop.push([a - 0.6, b - 0.3, s[2] + 165, low]); stand.push([c, d, s[2], low]); }
+  const south = [[-36.6, 2]]; for (let z = 8; z <= 70; z += 6) south.push([rampX(z, 0), z]); south.push([-38, 80]); const north = [[36.6, -2]]; for (let z = 8; z <= 70; z += 6) north.push([-rampX(z, 1), -z]); north.push([30, -80]);
+  return { looks: ['cs1', 'cs2', 'cs3', 'cs4', 'cs5', 'cs6'], shop, stand,
+    groups: [[-55.5, -3, 3], [-70, 9.6, 4], [-57.6, 9.2, 2], [-76.4, -8.4, 3], [-43.8, 31.6, 2], [-66, 20.4, 3], [-91, 19.6, 3], [-84.8, -28.6, 3], [-66.4, -24.4, 3], [-67.6, -33, 2], [-70.4, 42.6, 2], [-87, 38, 3], [-59.6, 38, 2], [-14.4, 3.4, 2], [16, -3.4, 3], [25, 3.2, 2], [43.6, 34.4, 3], [43.8, -15.6, 2], [57, -11.8, 2], [85.6, -11.6, 3], [68.4, -28.2, 2], [77.6, -29, 3], [93.6, -28, 2], [95.6, 3.4, 2], [63, 19.4, 3], [72.4, 23.8, 2], [54.6, 24.4, 4], [80.8, 18.8, 2], [53, 41.6, 3], [77, 41.4, 3], [83, 29, 2], [-12, 9.6, 3, 0.85, true], [12.6, -9.4, 2, 0.85, true], [18, 8, 3, 0.85, true], [-17.4, -8.6, 2, 0.85, true]],
+    sit: [[-42.4, 25.4, -90, 0.52], [-42.4, 26.7, -90, 0.52], [42.4, -26.4, 90, 0.52], [42.4, 24.6, 90, 0.52], [-64.1, 15.4, 180, 0.52], [-62.9, -15.4, 0, 0.52], [-87.5, 44.6, 180, 0.52], [67.6, 44.6, 180, 0.52], [66.3, 44.6, 180, 0.52], [-68.35, -26.5, -90, 0.48], [-70.45, -26.5, 90, 0.48], [-56.55, -34.5, -90, 0.48], [58.5, 39.1, 40, 0.42], [61.5, 39.1, -40, 0.42], [-75.5, 40.6, 40, 0.42], [-29, -4, 60, 0.45, true], [-26.7, -4.9, -60, 0.45, true]],
+    walks: [{ path: ring, loop: true, n: 5 }, { path: [[-50, 0], [-40, 0], [40, 0], [48, 0], [92, 0], [95.4, -3]], n: 12 }, { path: [[-44.1, 43], [-44.1, -5], [-42.9, -8], [-42.9, -12], [-44.1, -15], [-44.1, -43]], n: 5 }, { path: [[44.1, 43], [44.1, -43]], n: 5 }, { path: [[-45, -34], [45, -34], [49, -32.6], [82, -32.6], [95.6, -31.4]], n: 5 }, { path: [[-79.4, -11.4], [-84.6, -14.6], [-84.6, -43]], n: 3 }, { path: [[-49, 17.4], [-95.6, 17.4]], n: 3 }, { path: [[47, -11.7], [92.6, -11.7]], n: 4 }, { path: [[52, 16.6], [76, 16.6], [76, 32.6], [52, 32.6], [52, 16.6]], loop: true, n: 4 }, { path: [[-51, 36.4], [-95, 36.4]], n: 2 }, { path: south, n: 4 }, { path: north, n: 4 }, { path: [[1, -78], [2.7, -33], [0, 0], [-4, 33], [-11, 66], [-19, 99]], n: 6, low: true }, { path: [[-29, 8.6], [-9.4, 7], [9, 8.2], [19.6, -8]], n: 3, low: true }] };
+}
+const high = new Set(PEOPLE.filter((p) => !p.low).map((p) => p.id));
+export const SUNSPAN = { x: 58, z: 210, shrine: [-45.2, -10], area: 104 };
+let lamps = null;
+export function sunspan() {
+  let over = false, street = null, was = [1e9, 0], X = 0, Z = 0, on = false, up = false, art = null, steps = null, asked = false, plain = null, k = 0, wide = 0; let trees = null; const scene = {}, c = new Color(), P = (x, z) => [x - X, z - Z];
+  const zone = (x, z, r = 0) => Math.abs(x) < S.X1 + 2 + r && Math.abs(z) < S.ramp.end + 3 + r;
+  const city = {
+    get on() { return on; }, set on(v) { on = v; }, get x() { return X; }, get z() { return Z; }, get up() { return up; }, get ready() { return !!art; },
+    place([x, z], ground) { X = x + 19.3; Z = z; setGround((a, b) => ground(x + 19.3 + a, z + b)); },
+    // the height you stand at, or null where the land goes on as it was; who: someone other than the hero, who remembers for themselves
+    y(x, z, who) { if (!on) return null; [x, z] = P(x, z); if (!zone(x, z)) return null; const l = level(x, z); if (l !== null && who) who.up = l; return floor(x, z, l ?? (who ? !!who.up : up)); },
+    low(x, z, h) { [x, z] = P(x, z); return Math.abs(x) < RIM && Math.abs(z) < 235 ? Math.max(0, h - press(x, z)) : 0; }, // the mountain is cut down to carry the city
+    bare(x, z) { [x, z] = P(x, z); return zone(x, z) && (Math.abs(x) > S.X0 - 3 ? Math.abs(z) < S.Z + 4 : floor(x, z, false) !== null); }, // no grass grows on stone
+    near(x, z, r = 0) { [x, z] = P(x, z); return on && zone(x, z, r); },
+    walk(x, z, r, old) { let [a, b] = P(x, z); const near = Math.hypot(a - was[0], b - was[1]) < 3, u = near ? up : level(a, b) ?? false; if (near ? above(...was, u) : above(a, b, u)) { [a, b] = walk(a, b, r, u); return [a + X, b + Z]; } [a, b] = foot(a, b, r); return old(a + X, b + Z, r); },
+    under(x, z, y) { if (!on) return null; const [a, b] = P(x, z); if (!zone(a, b)) return null; return y < S.T - 3 && Math.abs(a) >= S.X0 - 4 && !floor(a, b, false) ? S.G : y < S.T - 3 && Math.abs(a) >= S.X0 ? S.G : floor(a, b, y > S.T - 2); },
+    see(x, y, z, a, b, d) { const [p, q] = P(x, z); return on && zone(p, q, 12) ? reach(p, y, q, a - X, b, d - Z) : 1; },
+    spot(a, b) { return [a + X, b + Z]; },
+    // the town joins the lists the game already keeps
+    shrine(list) { const [x, z] = city.spot(...SUNSPAN.shrine); list.push({ x, z: z + 2, name: 'Sunspan' }); },
+    join({ people, towns, carters, homes, homeTowns, areas }) { for (const p of PEOPLE) { const [x, z] = city.spot(p.at[0], p.at[1]); people.push({ id: p.id, name: p.name, title: p.title, x, z, ry: p.at[2] * D, look: p.look, hello: p.hello, ...(p.vendor ? { vendor: true } : {}) }); } towns.push('Sunspan'); carters.hadi = 'Sunspan'; homes.noor = 'Sunspan'; if (!homeTowns.includes('Sunspan')) homeTowns.push('Sunspan'); areas.unshift({ name: 'Sunspan', x: X, z: Z, r: SUNSPAN.area }); },
+    // rocks, trees and bushes that stood on the summit go; those on the slopes sink with the land
+    clear(world, lists) {
+      const gone = (x, z) => { [x, z] = P(x, z); const a = Math.abs(x); return (a > S.X0 - 5 && a < S.X1 + 8 && Math.abs(z) < S.Z + 8) || (a < S.X0 && zone(x, z) && (floor(x, z, false) !== null || [0, 1].some((n) => { const s = n ? -1 : 1; return z * s > 0 && Math.abs(x * s - rampX(z * s, n)) < 5.5; }))); };
+      const felled = new Set(city.dry.gone.map(([x, z]) => Math.round(x * 4) + ',' + Math.round(z * 4))); for (const l of lists) { let n = 0; for (const o of l) if (o.keep || !(gone(o.x, o.z) || felled.has(Math.round(o.x * 4) + ',' + Math.round(o.z * 4)))) l[n++] = o; l.length = n; }
+      world.traverse((m) => { if (m.isInstancedMesh) { const e = m.instanceMatrix.array; let hit = false; for (let i = 0; i < m.count; i++) { const x = e[i * 16 + 12], z = e[i * 16 + 14]; if (Math.abs(x - X) > RIM || Math.abs(z - Z) > 235) continue; const q = gone(x, z) ? 900 : city.low(x, z, scene.land(x, z)); if (q > 0.01) { e[i * 16 + 13] -= q; hit = true; } } if (hit) m.instanceMatrix.needsUpdate = true; }
+        else if (m.isPoints) { const p = m.geometry.attributes.position; let hit = false; for (let i = 0; i < p.count; i++) if (gone(p.getX(i), p.getZ(i))) { p.setY(i, -900); hit = true; } if (hit) p.needsUpdate = true; } });
+    },
+    set land(f) { scene.land = f; },
+    open(o) { Object.assign(scene, o); on = true; const g = (plain = new Group()), m = new MeshLambertMaterial({ color: 0xcfa671 }), b = (x0, x1, y0, y1, z0, z1) => { const q = new Mesh(new BoxGeometry(x1 - x0, y1 - y0, z1 - z0), m); q.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); g.add(q); }; // the stand-in
+      for (const s of [-1, 1]) { b(s < 0 ? -S.X1 : S.X0, s < 0 ? -S.X0 : S.X1, 3, S.T, -S.Z, S.Z); b(s * S.piers[0] - 2, s * S.piers[0] + 2, 3, S.T - 1, -5, 5); for (let i = 0; i < 20; i++) { const z = 10 + i * 3, y = rampY(z + 3), x = rampX(z + 1.5, s > 0); b(s < 0 ? x - 3.6 : -x - 3.6, s < 0 ? x + 3.6 : -x + 3.6, 3, y, s < 0 ? z : -z - 3, s < 0 ? z + 3 : -z); } } b(-S.X0, S.X0, S.T - 1, S.T, -S.main, S.main); b(-S.X0, S.X0, S.T - 1, S.T, S.thin[0] - 2, S.thin[0] + 2); b(-40, -32.8, 3, S.T, 6, 10); b(32.8, 40, 3, S.T, -10, -6); g.position.set(X, 0, Z); g.visible = false; scene.scene.add(g); },
+    ask(url) { if (asked) return; asked = true; if (!window.__LRS) { const s = document.createElement('script'); s.src = url; s.async = true; s.onerror = () => { s.remove(); setTimeout(() => { asked = false; }, 8000); }; document.head.append(s); } },
+    build(ms) {
+      if (art || !on || !window.__LRS) return; steps = steps || window.__LRS.make({ picture, houses: houseMaterials().solid.map, time: scene.time, unzip, eve: EVE }); const end = performance.now() + ms; let r; do r = steps.next(); while (!r.done && performance.now() < end); if (!r.done) return;
+      art = r.value; steps = null; art.position.set(X, 0, Z); for (const m of art.children) { m.updateMatrixWorld(true); m.visible = false; } scene.scene.add(art); trees = citrus(S.trees.map(([x, z], i) => [X + x, S.T, Z + z, 3.2 + (i % 3) * 0.35, i * 1.9])); trees.visible = false; scene.scene.add(trees); if (scene.warm) scene.warm(art); lamps = (art.lamps || []).map((l) => [X + l[0], l[1], Z + l[2]]);
+    },
+    // hero, camera, and the lights and air that the open land has just set
+    tick(hero, cam3, env, url, coming) { // coming: on the cart to Sunspan, or at home there, so it should be ready before you are
+      if (!on) return; const cam = cam3.position, [hx, hz] = P(hero.x, hero.z), far = hero.x > 1500, d = Math.hypot(hx, hz), cd = Math.hypot(cam.x - X, cam.z - Z); const jumped = Math.hypot(hx - was[0], hz - was[1]) > 6; was = far ? [1e9, 0] : [hx, hz]; if (!far) { const l = level(hx, hz); if (l !== null) up = l; else if (jumped || !zone(hx, hz)) up = false; } // under a bridge after a jump means down on the road
+      const soon = coming || (!far && d < 700); if (soon) city.ask(url); if (!art && soon) city.build(d < 230 && !far ? 40 : coming ? 8 : 3);
+      const show = !far && cd < 420; if (art && !art.paint.map.image) plain.visible = show; else if (art) { if (plain.parent) scene.scene.remove(plain); const cx = cam.x - X, cz = cam.z - Z, streets = (over = up || cam.y > S.T - 1), deep = cam.y < S.T - 8 && Math.abs(cx) < 34 && Math.abs(cz) < 40; trees.visible = show && streets; for (const [i, m] of art.children.entries()) { m.visible = show && (i < 6 ? !deep : i < 9 || streets); if (m.children.length) { const c = m.geometry.boundingSphere; m.children[0].visible = Math.hypot(c.center.x - cx, c.center.y - cam.y, c.center.z - cz) - c.radius < 62; } } /* from between the cliffs the city over your head is out of sight */ if (show && env) { const e = (env.hemi.intensity / 1.5 / HR.fill) * 0.4 + (env.sun.intensity / 3) * 0.6; /* the hour is in the paint itself */ art.paint.color.setScalar(Math.min(1.05, e)); } } else plain.visible = show;
+      const top = !far && up && zone(hx, hz) ? 1 : 0, dt = env ? env.dt || 0.016 : 0; k += (top - k) * (1 - Math.exp(-dt * 1.6)); if (Math.abs(top - k) < 0.002) k = top; const edge = top && (Math.abs(hx) < 50 || hz > 26) ? 1 : 0; wide += (edge - wide) * (1 - Math.exp(-dt * 1.2)); if (Math.abs(edge - wide) < 0.002) wide = edge; if (env && k > 0) { const { fog, sun } = env; if (k > 0.5) sun.castShadow = false; /* the light of the city was worked out ahead */ fog.near += (110 - fog.near) * k; fog.far += (420 - fog.far) * k; }
+      const reachFar = 200 + Math.round(k * 26) * 10; if (cam3 && cam3.far !== reachFar) { cam3.far = reachFar; cam3.updateProjectionMatrix(); }
+    },
+    get high() { return wide; }, // how much farther the land shows: at the edge and on the bridges, not in the lanes
+    get top() { return k; }, get lamps() { return art && art.visible !== false ? lamps : null; },
+    dry: (x, z) => (Math.abs(x - X) < 420 && Math.abs(z - Z) < 300 ? Math.max(0.01, 1 - Math.max(0, Z - z - 70) / 120) : 0), // the last mountains before the sand: no snow on these, and drier the nearer you come
+    thaw(x, z, c) { const e = Math.min(1, Math.max(0, Math.min((430 - Math.abs(x - X)) / 60, (310 - Math.abs(z - Z)) / 60))); if (e <= 0) return c; const lo = Math.min(c.r, c.g, c.b), k = e * Math.min(1, Math.max(0, (lo - 0.3) / 0.2)); return k > 0 ? c.lerp(ROCK, k) : c; },
+    people(t, hero, cam, share, up = 1) { if (!art || !art.paint.map.image) return; if (!street) street = crowd(streetPlan(), (x, z, p) => floor(x, z, !p.low) ?? S.G, (x, z, r, who) => { const p = who.low ? foot(x, z, r) : walk(x, z, r, true); return Math.hypot(p[0] - x, p[1] - z); }); const show = hero.x < 1500 && Math.hypot(cam.position.x - X, cam.position.z - Z) < 260; if (!street.ready) { if (show) street.build(scene.scene, X, Z); return; } if (show) street.tick(t, hero, cam, share, 0, up); else street.show(false); },
+    get street() { return street; },
+    hides(n) { return high.has(n.id) && !up && !over; }, // from the road, nobody up there can be seen
+    // the city on the map: p turns a place into a point on the picture, u is points a metre
+    map(d, p, u) { const [x, y] = p(X, Z), R = (a, b, c0, c1, f) => { d.fillStyle = f; d.fillRect(x + a * u, y + c0 * u, (b - a) * u, (c1 - c0) * u); }, dot = (a, b, r, f) => { d.fillStyle = f; d.beginPath(); d.arc(x + a * u, y + b * u, r * u, 0, 7); d.fill(); }; d.save();
+      for (const [a, b] of [[-S.X1, -S.X0], [S.X0, S.X1]]) { R(a - 1.5, b + 1.5, -S.Z - 1.5, S.Z + 1.5, '#a9824f'); R(a, b, -S.Z, S.Z, '#e2c28e'); } R(-S.X0, S.X0, -S.main, S.main, '#d9b67e'); R(-S.X0, S.X0, S.thin[0] - 2, S.thin[0] + 2, '#d9b67e'); for (const n of [0, 1]) for (let z = 10; z < 70; z += 4) { const s = n ? -1 : 1, a = s * rampX(z + 2, n); R(a - 3, a + 3, s > 0 ? z : -z - 2.6, s > 0 ? z + 2.6 : -z, '#f0dcb4'); }
+      for (const [a, b, c0, c1] of S.houses) R(a + 0.4, b - 0.4, c0 + 0.4, c1 - 0.4, '#b98a58'); const I = S.inn; R(I.x0, I.x1, I.z0, I.z1, '#a9784a'); R(...I.yard, '#e2c28e'); const M = S.bazaar; R(M.x0, M.x1, -M.w, M.w, '#a9784a'); R(M.x0, M.x1, -M.nave, M.nave, '#c4483a'); dot(...S.hall.slice(0, 2), 9.4, '#2a8a94'); dot(...S.hall.slice(0, 2), 4, '#ffcf5a'); dot(S.dial[0], S.dial[1], 11, '#3a7fae'); dot(S.dial[0], S.dial[1], 8.6, '#e2c28e'); dot(S.dial[0], S.dial[1], 2, '#c99a3a'); dot(0, 0, 4, '#1f8a94'); R(S.pool[0] - 5, S.pool[0] + 5, S.pool[1] - 2, S.pool[1] + 2, '#4aa8c0'); d.restore(); },
+  };
+  city.dry.gone = []; const T = (window.__LRT = window.__LRT || {}); (T.towns = T.towns || {}).sun = city; return city;
+}

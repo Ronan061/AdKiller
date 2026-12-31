@@ -8,6 +8,7 @@ import { CROWD } from './crowd-looks.js';
 import { boneMat, boneShape } from './bones.js';
 import { REGALIA, regalia } from './regalia.js';
 import { WEAR_C, WEAR_N, WEAR, WEAR_PACK, WEAR_SIZE } from './people-assets.js';
+import { HEADS, HEADS_PACK, HEADS_SIZE } from './heads-assets.js';
 
 /* ---------- who wears what: words from the wardrobe, on top of the colours each look already has ----------
    f: a woman's face and build   old: an older face   then hair, beard, clothes and hats by name */
@@ -60,8 +61,19 @@ const mix = (a, b, t) => [16, 8, 0].reduce((s, k) => s | (Math.round(((a >> k) &
 
 /* ---------- pieces ---------- */
 let bytes = null; const pieces = {};
+// The carved heads and eyes (heads-assets.js): no picture, a colour at every corner. slot: whose colour it is mixed with, 0 the skin, 1 the hair, 2 nobody, 3 the iris
+let carved = null; const SKIN_TONE = [1.72, 1.72, 1.5];
+function carvedPiece(name) {
+  const B = carved || (carved = unzip(HEADS_PACK, HEADS_SIZE)), [start, n, m, f] = HEADS[name]; let o = start; const u16 = (k) => { const a = new Uint16Array(k); let v = 0; for (let i = 0; i < k; i++) { const z = B[o + i] | (B[o + k + i] << 8); v = (v + ((z >>> 1) ^ -(z & 1))) & 65535; a[i] = v; } o += k * 2; return a; }, u8 = () => { const a = B.subarray(o, o + n); o += n; return a; };
+  const X = [u16(n), u16(n), u16(n)], C = [u8(), u8(), u8()], slot = u8(), idx = u16(m), far = u16(f), p = new Float32Array(n * 3), q = new Float32Array(n * 3), uv = new Float32Array(n * 2), col = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) { p[i * 3 + k] = [-0.16, 1.5, -0.16][k] + X[k][i] / 2e4; col[i * 3 + k] = (C[k][i] / 255) ** 2 * 2 * (slot[i] || name === 'eyes' ? 1 : SKIN_TONE[k]); } uv[i * 2] = 0.44; uv[i * 2 + 1] = 0.94; }
+  for (let i = 0; i < m; i += 3) { const [a, b, c] = [idx[i] * 3, idx[i + 1] * 3, idx[i + 2] * 3], u = [0, 1, 2].map((k) => p[b + k] - p[a + k]), v = [0, 1, 2].map((k) => p[c + k] - p[a + k]), w = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; for (const e of [a, b, c]) for (let k = 0; k < 3; k++) q[e + k] += w[k]; }
+  for (let i = 0; i < n * 3; i += 3) { const l = Math.hypot(q[i], q[i + 1], q[i + 2]) || 1; q[i] /= l; q[i + 1] /= l; q[i + 2] /= l; }
+  return { n, p, q, uv, idx, sl: null, bone: 'head', mirror: 0, sheen: 0, col, slot, far };
+}
+const FACETS = /^(head|hair|beard|hand)_|^moustache/; // cut into flat planes
 function piece(name) { // unpacked once, in metres, standing and facing +z
-  if (pieces[name]) return pieces[name]; if (name.startsWith('garb_')) return (pieces[name] = regalia(name.slice(5))); const M = WEAR.parts[name]; if (!M) return null; const B = bytes || (bytes = unzip(WEAR_PACK, WEAR_SIZE)), n = M.nv, m = M.ni; let o = M.at;
+  if (pieces[name]) return pieces[name]; if (HEADS[name]) return (pieces[name] = carvedPiece(name)); if (name.startsWith('garb_')) return (pieces[name] = regalia(name.slice(5))); const M = WEAR.parts[name]; if (!M) return null; const B = bytes || (bytes = unzip(WEAR_PACK, WEAR_SIZE)), n = M.nv, m = M.ni; let o = M.at;
   const plane = () => { const a = new Uint16Array(n); let v = 0; for (let i = 0; i < n; i++) { const z = B[o + i] | (B[o + n + i] << 8); v = (v + ((z >>> 1) ^ -(z & 1))) & 65535; a[i] = v; } o += n * 2; return a; }, i8 = () => { const a = new Int8Array(B.buffer, o, n); o += n; return a; };
   const P = [plane(), plane(), plane()], U = [plane(), plane()], X = i8(), Z = i8(), sl = M.sl ? new Uint8Array(B.buffer, o, n) : null, p = new Float32Array(n * 3), q = new Float32Array(n * 3), uv = new Float32Array(n * 2), idx = new Uint16Array(m);
   if (sl) o += n;
@@ -96,12 +108,15 @@ function build(o) { // how this body differs from the one the clothes were cut o
       const dy = -nose * 0.011 * q('nl') + tip * 0.005 * q('nt') + mouth * 0.006 * q('mh') + brow * 0.007 * q('bh') - chin * 0.013 * q('cl') + ear * (y - 0.112) * 0.5 * q('e');
       z += nose * 0.009 * q('nl') + tip * 0.009 * q('nt') + bridge * 0.011 * q('nb') + full * 0.007 * q('ch') + bone * 0.004 * q('cb') + brow * 0.01 * q('bd') + mouth * 0.005 * q('l') + chin * 0.006 * q('cl'); x += x * (nose * 0.5 * q('nw') + tip * 0.35 * q('nt') + mouth * 0.24 * q('mw') + chin * 0.26 * Math.exp(-((ax / 0.05) ** 2)) * q('cw')) + s * (full * 0.013 * q('ch') + bone * 0.009 * q('cb') + ear * 0.017 * q('e')); y += dy; }
     x *= 1 + (face.wide + face.jaw * ss(0.115, 0.02, y)) * hd; if (y < 0.13) y = 0.13 + (y - 0.13) * (1 + face.long * hd); return [x, y + HEAD[1], z + HEAD[2]]; };
-  const eye = (v) => { const s = v[0] < 0 ? -1 : 1, c = [0.0355 * s, HEAD[1] + 0.1345, HEAD[2] + 0.0765], k = 1 + face.eye; return skull([c[0] + (v[0] - c[0]) * k, c[1] + (v[1] - c[1]) * k, c[2] + (v[2] - c[2])]); };
+  const eye = (v) => { const s = v[0] < 0 ? -1 : 1, c = [0.0388 * s, HEAD[1] + 0.127, HEAD[2] + 0.0686], k = 1; return skull([c[0] + (v[0] - c[0]) * k, c[1] + (v[1] - c[1]) * k, c[2] + (v[2] - c[2])]); };
   return { flesh, skull, eye, shift, at, W, tall: 1 + r(1, 0.025) - F * 0.028 + (o.big ? 0.015 : 0) };
 }
 const along = (x, y, z, p, r) => { const d = [r[0] - p[0], r[1] - p[1], r[2] - p[2]]; return ((x - p[0]) * d[0] + (y - p[1]) * d[1] + (z - p[2]) * d[2]) / (d[0] ** 2 + d[1] ** 2 + d[2] ** 2); };
 // Hollowmere's five have clothes of their own; this gives each a face of their own too
 export const faceOf = (id) => build({ h: hash(id), face: traits(id) }).skull;
+export function carvedHead(id, look) { // a mesh for a body that has clothes of its own; same joints: 1 the body, 2 the head
+  const o = { h: hash(id), face: traits(id), f: look.f, hat: null, L: [['head_' + look.head, look.skin, look.hair], ['eyes', 0xffffff, look.eye, 0]] }, had = cache.get('head ' + id), G = dress(o, 'head ' + id); if (!had) { const a = G.g.attributes.position.array; for (let i = 0; i < a.length; i++) a[i] /= SIZE; } return { geometry: G.g, material: cloth() }; // these bodies are enlarged as a whole
+}
 function grip(bone, x, y, z, sleeve, out) { // which joints pull this corner, and how hard: [joint, weight, ...]
   const sd = x < 0 ? 0 : 1, ax = Math.abs(x); let t;
   switch (bone) {
@@ -121,28 +136,30 @@ function grip(bone, x, y, z, sleeve, out) { // which joints pull this corner, an
   return kn > 0 ? out(LEG[0], pull * (1 - r) * (1 - kn) + (1 - pull) * 0.5, LEG[1], pull * r * (1 - kn) + (1 - pull) * 0.5, KNEE[sd], pull * kn) : out(HIPS, 1 - pull, LEG[0], pull * (1 - r), LEG[1], pull * r);
 }
 const DYED = new Set(['tunic', 'robe', 'coat', 'workshirt', 'roll', 'cape', 'cowl', 'mantle_shawl', 'mantle_short', 'hat_wrap', 'hood', 'scarf']), cache = new Map(), dye = (c) => { const l = lin(c, 1.6), g = l[0] * 0.3 + l[1] * 0.59 + l[2] * 0.11; return l.map((x) => (x + (g - x) * 0.32) * 0.97 + 0.012); }; // cloth is never quite as bright, or as black, as paint
+const tint = (t, slot, q) => (slot === 0 ? t.a[q] : slot === 2 && !t.glow ? 1.6 : t.b[q]);
 function dress(o, key) { // one mesh per person
   const hit = cache.get(key); if (hit) { cache.delete(key); cache.set(key, hit); return hit; }
   const B = build(o), T = o.L.map(([name, a, b, glow, side]) => ({ P: piece(name), name, a: dye(a || 0xffffff), b: dye(b || a || 0xffffff), glow, side })).filter((t) => t.P); let nv = 0, ni = 0; const both = (t) => (t.P.mirror ? [0, 1, 1, 2][t.side ?? 3] : 1); for (const t of T) { nv += t.P.n * both(t); ni += t.P.idx.length * both(t); }
   const pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 4), uv = new Float32Array(nv * 2), A = new Uint16Array(nv * 4), C = new Uint16Array(nv * 4), si = new Uint8Array(nv * 4), sw = new Uint8Array(nv * 4), idx = new (nv > 65535 ? Uint32Array : Uint16Array)(ni); let v = 0, n = 0; const c16 = (x) => Math.min(65535, Math.round(x * 32768));
   const over = T.some((t) => t.name.startsWith('mantle') || t.name === 'hood'), steel = T.some((t) => t.name === 'greaves'), leg = (x, y, z) => { const s = Math.sign(x), c = s * (0.1 + 0.008 * ss(0.9, 0.3, y)), k = steel ? 1 - 0.3 * ss(0.74, 0.62, y) : 1, l = ss(0.62, 0.9, y); return y > 0.85 ? B.flesh([x * (1 - 0.07 * ss(0.86, 0.9, y)), y, z * (1 - 0.09 * ss(0.86, 0.9, y))]) : [(c + (x - c) * k) * (1 + (B.W - 1) * l) + (1 - l) * (B.W - 1) * 0.11 * s, y, z * k]; }; // under plate the trousers are tied close
-  const parts = []; for (const t of T) { parts.push([t.name, n]); const P = t.P, hb = P.bone === 'head', hair = t.name.startsWith('hair_'), limb = P.bone === 'elL' || P.bone === 'elR' || P.bone === 'armR', boot = P.bone === 'boot', hand = t.name.startsWith('hand_');
+  const parts = []; for (const t of T) { parts.push([t.name, n]); const P = t.P, hb = P.bone === 'head', hair = t.name.startsWith('hair_'), limb = P.bone === 'elL' || P.bone === 'elR' || P.bone === 'armR', boot = P.bone === 'boot', hand = t.name.startsWith('hand_'), facet = FACETS.test(t.name);
     for (const m of P.mirror ? [1, -1] : [1]) { if (P.mirror && !((t.side ?? 3) & (m > 0 ? 1 : 2))) continue; const base = v;
       for (let i = 0; i < P.n; i++, v++) { let x = P.p[i * 3] * m, y = P.p[i * 3 + 1], z = P.p[i * 3 + 2], k = 0, sum = 0;
         const tag = P.tags ? P.tags[i] : P.bone; grip(tag, x, y, z, P.sl ? P.sl[i] / 255 : 0, (...g) => { for (let q = 0; q < g.length; q += 2) if (g[q + 1] > 0.004) { si[v * 4 + k] = g[q]; const u = Math.round(g[q + 1] * 255); sw[v * 4 + k++] = u; sum += u; } sw[v * 4] += 255 - sum; });
         const r = P.tags ? (tag === 'skull' || tag === 'stiff' ? [x, y, z] : B.flesh([x, y, z], tag === 'arm')) : t.name === 'eyes' ? B.eye([x, y, z]) : hb || (P.bone === 'hood' && y > 1.6) ? B.skull([x, y, z], hair, o.hat) : hand ? [x + B.shift(x), y, z] : boot ? [x + (B.W - 1) * 0.11 * m, y, z] : P.bone === 'legs' ? leg(x, y, z) : B.flesh([x, y, t.name === 'apron' ? z + 0.009 : over && t.name === 'cape' ? z * (1 - 0.16 * ss(1.27, 1.36, y)) : z], limb);
         pos[v * 3] = r[0] * SIZE; pos[v * 3 + 1] = r[1] * SIZE; pos[v * 3 + 2] = r[2] * SIZE; nor[v * 4] = P.q[i * 3] * m * 127; nor[v * 4 + 1] = P.q[i * 3 + 1] * 127; nor[v * 4 + 2] = P.q[i * 3 + 2] * 127; nor[v * 4 + 3] = DYED.has(t.name) ? 127 : 0; uv[v * 2] = P.uv[i * 2]; uv[v * 2 + 1] = P.uv[i * 2 + 1];
-        for (let q = 0; q < 3; q++) { A[v * 4 + q] = c16(P.col ? P.col[i * 3 + q] : t.a[q]); C[v * 4 + q] = c16(P.col ? P.col[i * 3 + q] : t.b[q]); } A[v * 4 + 3] = P.gleam ? (P.gleam[i] > 1 ? 65535 : Math.round(P.gleam[i] * 60000)) : t.glow ? 65535 : Math.round(P.sheen * 60000); }
+        for (let q = 0; q < 3; q++) { const own = P.col ? P.col[i * 3 + q] * (P.slot ? tint(t, P.slot[i], q) : 1) : 0; A[v * 4 + q] = c16(P.col ? own : t.a[q]); C[v * 4 + q] = c16(P.col ? own : t.b[q]); } C[v * 4 + 3] = facet ? 65535 : 0; A[v * 4 + 3] = P.gleam ? (P.gleam[i] > 1 ? 65535 : Math.round(P.gleam[i] * 60000)) : t.glow ? 65535 : Math.round(P.sheen * 60000); }
       for (let i = 0; i < P.idx.length; i += 3) { idx[n++] = base + P.idx[i]; idx[n++] = base + P.idx[i + (m > 0 ? 1 : 2)]; idx[n++] = base + P.idx[i + (m > 0 ? 2 : 1)]; } } }
   const g = new BufferGeometry(), at = (k, a, s, nm) => g.setAttribute(k, new BufferAttribute(a, s, nm)); at('position', pos, 3); at('normal', nor, 4, true); at('uv', uv, 2); at('dyeA', A, 4, true); at('dyeB', C, 4, true); at('skinIndex', si, 4); at('skinWeight', sw, 4, true); g.setIndex(new BufferAttribute(idx, 1)); g.boundingSphere = new Sphere(new Vector3(0, 1.1, 0), 1.7);
+  if (T.length > 1 && T[0].P.far && T[1].P.far) { const a = T[0].P, b = T[1].P; g.userData.kept = { n: a.n + b.n, idx: [...a.far, ...Array.from(b.far, (i) => i + a.n)] }; } // far away the face stays a face (far.js)
   const r = { g, B, parts }; cache.set(key, r); if (cache.size > 220) { const [k, x] = cache.entries().next().value; cache.delete(k); x.g.dispose(); } return r;
 }
 let mat = null;
 export function cloth() { // one material for everyone: the piece's own colours, dyed twice, with a cheap gleam for metal and hair
   if (mat) return mat; mat = new MeshLambertMaterial({ map: picture(WEAR_C, true), normalMap: picture(WEAR_N), side: DoubleSide });
-  mat.onBeforeCompile = (sh) => { sh.vertexShader = 'attribute vec4 dyeA, dyeB; varying vec4 vDyeA; varying vec3 vDyeB;\n' + sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n vDyeA = dyeA; vDyeB = dyeB.rgb;');
-    sh.fragmentShader = 'varying vec4 vDyeA; varying vec3 vDyeB;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n vec3 wearN = texture2D( normalMap, vNormalMapUv ).xyz; diffuseColor.rgb *= 2.0 * mix( vDyeA.rgb, vDyeB, smoothstep( 0.25, 0.75, wearN.z ) );')
-      .replace('#include <normal_fragment_maps>', 'vec2 wearT = wearN.xy * 2.0 - 1.0; normal = normalize( tbn * vec3( wearT, sqrt( max( 0.05, 1.0 - dot( wearT, wearT ) ) ) ) );')
+  mat.onBeforeCompile = (sh) => { sh.vertexShader = 'attribute vec4 dyeA, dyeB; varying vec4 vDyeA; varying vec3 vDyeB; varying float vFacet;\n' + sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n vDyeA = dyeA; vDyeB = dyeB.rgb; vFacet = dyeB.a;');
+    sh.fragmentShader = 'varying vec4 vDyeA; varying vec3 vDyeB; varying float vFacet;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n vec3 wearN = texture2D( normalMap, vNormalMapUv ).xyz; diffuseColor.rgb *= 2.0 * mix( vDyeA.rgb, vDyeB, smoothstep( 0.25, 0.75, wearN.z ) );')
+      .replace('#include <normal_fragment_maps>', 'vec2 wearT = wearN.xy * 2.0 - 1.0; normal = normalize( tbn * vec3( wearT, sqrt( max( 0.05, 1.0 - dot( wearT, wearT ) ) ) ) ); vec3 cutN = cross( dFdx( vViewPosition ), dFdy( vViewPosition ) ); if ( vFacet > 0.5 && dot( cutN, cutN ) > 0.0 ) normal = normalize( mix( normal, normalize( cutN ), 0.88 ) );')
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         { float glow = step( 0.99, vDyeA.a ), sheen = vDyeA.a * ( 1.0 - glow ); vec3 up = ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz; float h = dot( reflect( - normalize( vViewPosition ), normal ), up );
           vec3 lit = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse; float sky = mix( 0.35, 1.0, smoothstep( -0.2, 0.0, h ) ) * mix( 1.0, 0.55, smoothstep( 0.0, 0.16, h ) ) + 1.5 * smoothstep( 0.42, 0.95, h );
