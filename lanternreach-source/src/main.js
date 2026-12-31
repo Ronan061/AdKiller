@@ -2388,7 +2388,7 @@ function updateVisuals(dt) {
   if (p.dead) { heroModel.rotation.z = 0; heroModel.position.y = p.y - 0.4; heroModel.rotation.x = -1.3; } else heroModel.rotation.x = 0;
   animHuman(heroModel, p.anim, dt); FXS.swipe(heroModel, p.anim, 0xffe6bc); if (!p.mounted && !p.air && !p.dead && !p.cart && !p.dash) steps(p, p.anim, 0, 1, true); readyVoices(dt);
   for (const mn of minions) { mn.y = SUN.y(mn.x, mn.z, mn) ?? hAt(mn.x, mn.z); mn.g.position.set(mn.x, mn.y - (1 - mn.rise) * 1.9, mn.z); mn.g.rotation.y = mn.ry; animHuman(mn.g, mn.anim, dt); FXS.swipe(mn.g, mn.anim, 0x9dffb8); boneSteps(mn, mn.anim); mn.sh.position.set(mn.x, mn.y + 0.05, mn.z); }
-  heroShadow.position.set(p.x, p.y + 0.05, p.z); { const k = 1 / (1 + p.jy * 0.45); heroShadow.scale.set(k, 1, k); }
+  heroShadow.position.set(p.x, p.y + 0.05, p.z); { const k = 1 / (1 + p.jy * 0.45); heroShadow.scale.set(k * 1.44, 1, k * 1.44); }
   for (const m of mobs) {
     // far creatures are taken out of the scene altogether, so the renderer never walks through their parts
     if (d2(m, p) > (p.x > CAVE_X0 ? 60 : 95)) { /* underground the walls hide anything farther off anyway */ if (m.g.visible || !m.far) { m.far = true; m.g.visible = false; m.sh.visible = false; } if (!m.out && !m.temp) { scene.remove(m.g); scene.remove(m.sh); m.out = true; } continue; }
