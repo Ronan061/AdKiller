@@ -1,0 +1,4 @@
+// which dungeons wear which rock, and which of them break in ledges: node work/ledgelist.mjs <build>
+import fs from 'fs'; import { open, sleep } from '../tests/harness.mjs'; const h = await open(undefined, 1, process.argv[2]), { p } = h; p.setDefaultNavigationTimeout(180000); await p.goto(h.url('lanternreach.html')); while (!await p.evaluate(() => !!window.lanternreach)) await sleep(150);
+const src = fs.readFileSync('src/cavern.js', 'utf8'), L = [...src.matchAll(/\n  (\w+): \{ wall:[^\n]*/g)].filter(m => m[0].includes('ledge: [')).map(m => m[1]); const c = await p.evaluate(() => lanternreach.CAVES.map(c => [c.id, c.name, c.pal]));
+console.log('kinds with ledges', L.join(' ')); for (const [id, n, pal] of c) console.log(L.includes(pal) ? 'LEDGES ' : 'as before', id, '|', n, '|', pal); console.log(c.filter(q => L.includes(q[2])).length, 'of', c.length); await h.close(); process.exit(0);

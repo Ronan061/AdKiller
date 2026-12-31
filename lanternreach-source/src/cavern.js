@@ -30,12 +30,12 @@ const LOOK = {
   crypt: { wall: ['block', 1.05], floor: ['flag', 1.1], roof: ['block', 0.8], rough: 0, fillet: 0.3, vault: 6.5, band: 0.15, arch: 'stone', cut: true, trim: ['shelf', 'drape', 'shelf', 'tomb'], center: 'ring', lift: 1.8 },
   water: { wall: ['rock', 0.95], floor: ['dune', 0.55], roof: ['rock', 0.9], rough: 1.9, fillet: 1.8, vault: 4.5, band: 0.6, gloss: 0.35, ledge: [1.2, 5.5, 2.2, 4.8], arch: 'weed', trim: ['coral', 'weeds', 'coral', 'shell'], lift: 1.25 },
   bog: { wall: ['rock', 0.9], floor: ['earth', 1], roof: ['rock', 0.9], rough: 1.8, fillet: 2, vault: 5, band: 0.4, ledge: [1.5, 3.5, 2.4, 3], arch: 'root', trim: ['caps', 'roots', 'caps'], lift: 1.8 },
-  mud: { wall: ['earth', 1], floor: ['earth', 1], roof: ['earth', 0.8], rough: 1.5, fillet: 2.4, vault: 5.5, band: 0.5, gloss: 0.18, arch: 'root', trim: ['eggs', 'roots', 'holes'], lift: 1.7 },
+  mud: { wall: ['earth', 1], floor: ['earth', 1], roof: ['earth', 0.8], rough: 1.5, fillet: 2.4, vault: 5.5, band: 0.5, gloss: 0.18, ledge: [1.3, 2.6, 5.2, 2.3], hew: 0.45, arch: 'root', trim: ['eggs', 'roots', 'holes'], lift: 1.7 },
   temple: { wall: ['block', 1.05], floor: ['flag', 0.8], roof: ['block', 0.8], rough: 0, fillet: 0.3, vault: 3, band: 0.25, arch: 'stone', cut: true, trim: ['idol', 'bowl', 'idol'], lift: 1.3 },
   sky: { wall: ['earth', 0.12], floor: ['flag', 0.42], roof: ['earth', 0.1], rough: 5, fillet: 3, vault: 5, band: 0, arch: 'stone', cut: true, puffs: true, trim: ['shards', 'bowl'], lift: 1.1 },
   bone: { wall: ['rock', 1], floor: ['dune', 0.6], roof: ['rock', 0.9], rough: 1.6, fillet: 1.6, vault: 5, band: 0.5, ledge: [1.7, 3.6, 2.2, 3], arch: 'rib', trim: ['skulls', 'ribs', 'skulls'], lift: 1.15 },
   sand: { wall: ['rock', 1.05], floor: ['dune', 0.9], roof: ['rock', 1], rough: 2, fillet: 2.2, vault: 6, band: 1, ledge: [1.6, 6.5, 2, 5.6], arch: null, trim: ['eggs', 'husk', 'eggs'], lift: 1.35 },
-  amber: { wall: ['comb', 1.05], floor: ['earth', 0.9], roof: ['comb', 0.9], rough: 1.7, fillet: 1.8, vault: 6, band: 0.3, gloss: 0.4, arch: 'wax', trim: ['drips', 'eggs', 'drips'], lift: 1.25 },
+  amber: { wall: ['comb', 1.05], floor: ['earth', 0.9], roof: ['comb', 0.9], rough: 1.7, fillet: 1.8, vault: 6, band: 0.3, gloss: 0.4, ledge: [1.4, 2.5, 2.5, 2.3], hew: 0.6, arch: 'wax', trim: ['drips', 'eggs', 'drips'], lift: 1.25 },
   dark: { wall: ['block', 1], floor: ['flag', 1.1], roof: ['block', 0.8], rough: 0, fillet: 0.3, vault: 5, band: 0.2, arch: 'stone', cut: true, trim: ['lamps', 'drape', 'lamps'], center: 'lamps', lift: 2.7 },
 };
 const cutTex = blank(false); let asked = false; const mats = {};
@@ -44,7 +44,7 @@ function material(pal, side, floor) { // one picture to a material: the floor's 
   const key = pal + (side || '') + (floor ? 'f' : ''); if (mats[key]) return mats[key]; const L = LOOK[pal] || LOOK.earth, [name, strong] = floor ? L.floor : L.wall, n = S[name][0], gloss = floor ? 0 : L.gloss || 0;
   const m = new MeshLambertMaterial({ map: n < 4 ? groundTex : cutTex, vertexColors: true }); if (side) m.side = side; m.color.setScalar(3);
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uPick: { value: new Vector4(...[0, 1, 2, 3].map((k) => (k === n % 4 ? 1 : 0))) }, uK: { value: strong }, uGloss: { value: gloss }, uHew: { value: floor || !L.ledge ? 0 : 1 } });
+    Object.assign(sh.uniforms, { uPick: { value: new Vector4(...[0, 1, 2, 3].map((k) => (k === n % 4 ? 1 : 0))) }, uK: { value: strong }, uGloss: { value: gloss }, uHew: { value: floor || !L.ledge ? 0 : L.hew || 1 } });
     sh.fragmentShader = 'uniform vec4 uPick; uniform float uK; uniform float uGloss; uniform float uHew; float relief;\n' + sh.fragmentShader.replace('#include <map_fragment>', 'relief = dot( texture2D( map, vMapUv ), uPick ); diffuseColor.rgb *= max( 0.12, 1.0 + uK * ( relief * 2.2 - 1.0 ) );')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       if ( uHew > 0.0 ) { vec3 flatN = normalize( cross( dFdx( vViewPosition ), dFdy( vViewPosition ) ) ); diffuseColor.rgb *= clamp( 1.0 + uHew * dot( flatN - normal, normalize( viewMatrix[1].xyz * 1.0 + viewMatrix[0].xyz * 0.45 + viewMatrix[2].xyz * 0.3 ) ) * 1.6, 0.4, 1.8 ); normal = normalize( mix( normal, flatN, 0.6 * uHew ) ); }
@@ -212,7 +212,7 @@ export function makeCavern(c, K) {
     }
     const seen = new Map(), quad = (a, b, d, e, flip) => { // four corners round an edge
       const P = [a, b, d, e].map((q) => V[q]), N = [a, b, d, e].map((q) => NR[q]); if (P.every((p) => p[2] < zc)) return; const mx = (P[0][0] + P[1][0] + P[2][0] + P[3][0]) / 4, my = (P[0][1] + P[1][1] + P[2][1] + P[3][1]) / 4, mz = (P[0][2] + P[1][2] + P[2][2] + P[3][2]) / 4, up = (N[0][1] + N[1][1] + N[2][1] + N[3][1]) / 4, s = up < -0.55 && my > K.floor(mx, mz) + (c.open ? 9 : (K.ceil(mx, mz) - K.floor(mx, mz)) * 0.72) ? 2 : 1; if (up > 0.6 && P.every((p) => p[1] < K.floor(p[0], p[2]) - 0.02)) return; const w = s === 1 ? L.wall : L.roof, m = S[w[0]][1], o = s === 1 ? where(mx, mz) : null;
-      const id = [a, b, d, e].map((q, j) => { const p = P[j], u = o ? along(o, p[0], p[2], mx, mz, m) : p[0] / m, v = o ? p[1] / m : p[2] / m, key = q + '|' + s + '|' + Math.round(u * 200); let r = seen.get(key); if (r === undefined) { let cl; if (s === 2) cl = mix3(roof, strata[0], 0.4); else { cl = mul(rock(p), 0.8 + 0.42 * n3(p[0] * 0.19, p[1] * 0.19, p[2] * 0.19)); if (!L.cut) cl = mix3(cl, fA, sm(0.4, 0.75, N[j][1]) * sm(3.2, 1.2, p[1] - K.floor(p[0], p[2]))); if (L.puffs) cl = mix3(cl, [1, 1, 1], 0.5); } r = out.put(p, N[j], u, v, cl, s); seen.set(key, r); } return r; });
+      const id = [a, b, d, e].map((q, j) => { const p = P[j], u = o ? along(o, p[0], p[2], mx, mz, m) : p[0] / m, v = o ? p[1] / m : p[2] / m, key = q + '|' + s + '|' + Math.round(u * 200); let r = seen.get(key); if (r === undefined) { let cl; const over = mix3(roof, strata[0], 0.4); { cl = mul(rock(p), 0.8 + 0.42 * n3(p[0] * 0.19, p[1] * 0.19, p[2] * 0.19)); if (!L.cut) cl = mix3(cl, fA, sm(0.4, 0.75, N[j][1]) * sm(3.2, 1.2, p[1] - K.floor(p[0], p[2]))); if (L.puffs) cl = mix3(cl, [1, 1, 1], 0.5); const f = K.floor(p[0], p[2]); cl = mix3(cl, over, c.open ? (s === 2 ? 1 : 0) : sm(0.5, 0.86, (p[1] - f) / Math.max(1, K.ceil(p[0], p[2]) - f)) * sm(0.35, -0.45, N[j][1])); } r = out.put(p, N[j], u, v, cl, s); seen.set(key, r); } return r; });
       flip ? out.i.push(id[0], id[2], id[1], id[0], id[3], id[2]) : out.i.push(id[0], id[1], id[2], id[0], id[2], id[3]);
     };
     const ce = (i, j, k) => cell[(j * n + k) * n + i];
