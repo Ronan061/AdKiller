@@ -13,25 +13,28 @@ const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)
 const rand = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const h3 = (i, j, k) => { let h = (Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(k, 1440662683)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const n3 = (x, y, z) => { const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z); let u = x - i, v = y - j, w = z - k; u *= u * (3 - 2 * u); v *= v * (3 - 2 * v); w *= w * (3 - 2 * w); return mix(mix(mix(h3(i, j, k), h3(i + 1, j, k), u), mix(h3(i, j + 1, k), h3(i + 1, j + 1, k), u), v), mix(mix(h3(i, j, k + 1), h3(i + 1, j, k + 1), u), mix(h3(i, j + 1, k + 1), h3(i + 1, j + 1, k + 1), u), v), w); };
+// rock that breaks in blocks: beds one on another, each cut into pieces that stand out or fall back, 0 to 1 (after Unreal's ledge in dungeon.py)
+const steep = (t) => { t = clamp((t - 0.5) * 2.6 + 0.5); return t * t * (3 - 2 * t); }, bed = (x, j, z) => { x += h3(j, 5, 1) * 7; z += h3(j, 9, 2) * 7; const i = Math.floor(x), k = Math.floor(z), u = steep(x - i), w = steep(z - k); return mix(mix(h3(i, j, k), h3(i + 1, j, k), u), mix(h3(i, j, k + 1), h3(i + 1, j, k + 1), u), w); };
+const ledge = (x, y, z, [, a, b, c]) => { const t = (y + x * 0.07 - z * 0.05) / b, j = Math.floor(t), v = steep(t - j); x /= a; z /= c; return v <= 0 ? bed(x, j, z) : v >= 1 ? bed(x, j + 1, z) : mix(bed(x, j, z), bed(x, j + 1, z), v); };
 const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
 
 /* ---------- surfaces ---------- */
 // which of the eight grey pictures a surface wears: [picture, metres it covers, how strong]
 const S = { earth: [0, 3.4], lawn: [1, 3], slab: [2, 4.2], dune: [3, 4.4], block: [4, 4.6], flag: [5, 5.2], comb: [6, 4.6], rock: [7, 5.4] };
 const WHITE = 'white', PALE = [1.7, 1.55, 1.35], WOOD = [1.35, 1.3, 1.25];
-// rough: how far the rock swells, in metres; fillet: how round the foot of the wall is; vault: how round the wall meets the roof
+// ledge: how far its blocks stand out, and how long, high and deep they are, in metres. rough: how far the rock swells, in metres; fillet: how round the foot of the wall is; vault: how round the wall meets the roof
 const LOOK = {
   stone: { wall: ['rock', 1.05], floor: ['earth', 1], roof: ['rock', 1] },
-  earth: { wall: ['rock', 1.1], floor: ['earth', 0.9], roof: ['rock', 1], rough: 1.7, fillet: 1.3, vault: 4, band: 0.7, arch: 'timber', trim: ['holes', 'roots', 'planks'], lift: 1.7 },
-  ice: { wall: ['rock', 0.42], floor: ['earth', 0.35], roof: ['rock', 0.5], rough: 1.5, fillet: 2, vault: 5, band: 0.55, gloss: 0.5, arch: 'icicles', trim: ['shards', 'icefall', 'shards'], lift: 1.15 },
+  earth: { wall: ['rock', 1.1], floor: ['earth', 0.9], roof: ['rock', 1], rough: 1.7, fillet: 1.3, vault: 4, band: 0.7, ledge: [1.7, 3.8, 2.3, 3.2], arch: 'timber', trim: ['holes', 'roots', 'planks'], lift: 1.7 },
+  ice: { wall: ['rock', 0.42], floor: ['earth', 0.35], roof: ['rock', 0.5], rough: 1.5, fillet: 2, vault: 5, band: 0.55, gloss: 0.5, ledge: [2.2, 3.6, 4.2, 3.1], arch: 'icicles', trim: ['shards', 'icefall', 'shards'], lift: 1.15 },
   crypt: { wall: ['block', 1.05], floor: ['flag', 1.1], roof: ['block', 0.8], rough: 0, fillet: 0.3, vault: 6.5, band: 0.15, arch: 'stone', cut: true, trim: ['shelf', 'drape', 'shelf', 'tomb'], center: 'ring', lift: 1.8 },
-  water: { wall: ['rock', 0.95], floor: ['dune', 0.55], roof: ['rock', 0.9], rough: 1.9, fillet: 1.8, vault: 4.5, band: 0.6, gloss: 0.35, arch: 'weed', trim: ['coral', 'weeds', 'coral', 'shell'], lift: 1.25 },
-  bog: { wall: ['rock', 0.9], floor: ['earth', 1], roof: ['rock', 0.9], rough: 1.8, fillet: 2, vault: 5, band: 0.4, arch: 'root', trim: ['caps', 'roots', 'caps'], lift: 1.8 },
+  water: { wall: ['rock', 0.95], floor: ['dune', 0.55], roof: ['rock', 0.9], rough: 1.9, fillet: 1.8, vault: 4.5, band: 0.6, gloss: 0.35, ledge: [1.2, 5.5, 2.2, 4.8], arch: 'weed', trim: ['coral', 'weeds', 'coral', 'shell'], lift: 1.25 },
+  bog: { wall: ['rock', 0.9], floor: ['earth', 1], roof: ['rock', 0.9], rough: 1.8, fillet: 2, vault: 5, band: 0.4, ledge: [1.5, 3.5, 2.4, 3], arch: 'root', trim: ['caps', 'roots', 'caps'], lift: 1.8 },
   mud: { wall: ['earth', 1], floor: ['earth', 1], roof: ['earth', 0.8], rough: 1.5, fillet: 2.4, vault: 5.5, band: 0.5, gloss: 0.18, arch: 'root', trim: ['eggs', 'roots', 'holes'], lift: 1.7 },
   temple: { wall: ['block', 1.05], floor: ['flag', 0.8], roof: ['block', 0.8], rough: 0, fillet: 0.3, vault: 3, band: 0.25, arch: 'stone', cut: true, trim: ['idol', 'bowl', 'idol'], lift: 1.3 },
   sky: { wall: ['earth', 0.12], floor: ['flag', 0.42], roof: ['earth', 0.1], rough: 5, fillet: 3, vault: 5, band: 0, arch: 'stone', cut: true, puffs: true, trim: ['shards', 'bowl'], lift: 1.1 },
-  bone: { wall: ['rock', 1], floor: ['dune', 0.6], roof: ['rock', 0.9], rough: 1.6, fillet: 1.6, vault: 5, band: 0.5, arch: 'rib', trim: ['skulls', 'ribs', 'skulls'], lift: 1.15 },
-  sand: { wall: ['rock', 1.05], floor: ['dune', 0.9], roof: ['rock', 1], rough: 2, fillet: 2.2, vault: 6, band: 1, arch: null, trim: ['eggs', 'husk', 'eggs'], lift: 1.35 },
+  bone: { wall: ['rock', 1], floor: ['dune', 0.6], roof: ['rock', 0.9], rough: 1.6, fillet: 1.6, vault: 5, band: 0.5, ledge: [1.7, 3.6, 2.2, 3], arch: 'rib', trim: ['skulls', 'ribs', 'skulls'], lift: 1.15 },
+  sand: { wall: ['rock', 1.05], floor: ['dune', 0.9], roof: ['rock', 1], rough: 2, fillet: 2.2, vault: 6, band: 1, ledge: [1.6, 6.5, 2, 5.6], arch: null, trim: ['eggs', 'husk', 'eggs'], lift: 1.35 },
   amber: { wall: ['comb', 1.05], floor: ['earth', 0.9], roof: ['comb', 0.9], rough: 1.7, fillet: 1.8, vault: 6, band: 0.3, gloss: 0.4, arch: 'wax', trim: ['drips', 'eggs', 'drips'], lift: 1.25 },
   dark: { wall: ['block', 1], floor: ['flag', 1.1], roof: ['block', 0.8], rough: 0, fillet: 0.3, vault: 5, band: 0.2, arch: 'stone', cut: true, trim: ['lamps', 'drape', 'lamps'], center: 'lamps', lift: 2.7 },
 };
@@ -41,11 +44,12 @@ function material(pal, side, floor) { // one picture to a material: the floor's 
   const key = pal + (side || '') + (floor ? 'f' : ''); if (mats[key]) return mats[key]; const L = LOOK[pal] || LOOK.earth, [name, strong] = floor ? L.floor : L.wall, n = S[name][0], gloss = floor ? 0 : L.gloss || 0;
   const m = new MeshLambertMaterial({ map: n < 4 ? groundTex : cutTex, vertexColors: true }); if (side) m.side = side; m.color.setScalar(3);
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uPick: { value: new Vector4(...[0, 1, 2, 3].map((k) => (k === n % 4 ? 1 : 0))) }, uK: { value: strong }, uGloss: { value: gloss } });
-    sh.fragmentShader = 'uniform vec4 uPick; uniform float uK; uniform float uGloss; float relief;\n' + sh.fragmentShader.replace('#include <map_fragment>', 'relief = dot( texture2D( map, vMapUv ), uPick ); diffuseColor.rgb *= max( 0.12, 1.0 + uK * ( relief * 2.2 - 1.0 ) );')
+    Object.assign(sh.uniforms, { uPick: { value: new Vector4(...[0, 1, 2, 3].map((k) => (k === n % 4 ? 1 : 0))) }, uK: { value: strong }, uGloss: { value: gloss }, uHew: { value: floor || !L.ledge ? 0 : 1 } });
+    sh.fragmentShader = 'uniform vec4 uPick; uniform float uK; uniform float uGloss; uniform float uHew; float relief;\n' + sh.fragmentShader.replace('#include <map_fragment>', 'relief = dot( texture2D( map, vMapUv ), uPick ); diffuseColor.rgb *= max( 0.12, 1.0 + uK * ( relief * 2.2 - 1.0 ) );')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      if ( uHew > 0.0 ) { vec3 flatN = normalize( cross( dFdx( vViewPosition ), dFdy( vViewPosition ) ) ); diffuseColor.rgb *= clamp( 1.0 + uHew * dot( flatN - normal, normalize( viewMatrix[1].xyz * 1.0 + viewMatrix[0].xyz * 0.45 + viewMatrix[2].xyz * 0.3 ) ) * 1.6, 0.4, 1.8 ); normal = normalize( mix( normal, flatN, 0.6 * uHew ) ); }
       { vec3 sx = dFdx( - vViewPosition ), sy = dFdy( - vViewPosition ), r1 = cross( sy, normal ), r2 = cross( normal, sx ); float det = dot( sx, r1 ) * faceDirection; vec2 d = vec2( dFdx( relief ), dFdy( relief ) ) * uK * 0.22 * clamp( length( fwidth( vMapUv ) ) * 300.0, 0.0, 1.0 ); normal = normalize( abs( det ) * normal - sign( det ) * ( d.x * r1 + d.y * r2 ) ); }`)
-      .replace('#include <opaque_fragment>', !gloss ? '#include <opaque_fragment>' : `{ float e = 1.0 - abs( dot( normal, normalize( vViewPosition ) ) ); outgoingLight += diffuseColor.rgb * uGloss * ( e * e * e * 2.0 + pow( max( 0.0, relief * 1.7 - 0.55 ), 3.0 ) * 0.7 ); }
+      .replace('#include <opaque_fragment>', !gloss ? '#include <opaque_fragment>' : `{ float e = 1.0 - abs( dot( normal, normalize( vViewPosition ) ) ); outgoingLight += diffuseColor.rgb * uGloss * ( 1.0 - smoothstep( 0.55, 0.9, dot( normal, normalize( viewMatrix[1].xyz ) ) ) ) * ( e * e * e * 2.0 + pow( max( 0.0, relief * 1.7 - 0.55 ), 3.0 ) * 0.7 ); }
       #include <opaque_fragment>`);
     if (window.__noBump) sh.fragmentShader = sh.fragmentShader.replace(/\{ vec3 sx = dFdx[^\n]*\n/, '\n');
   }; m.customProgramCacheKey = () => 'cavern' + (gloss ? 1 : 0); return (mats[key] = m);
@@ -176,9 +180,9 @@ export function makeCavern(c, K) {
   const column = (x, z) => { const m = K.margin(c, x, z); let q = 1e9, qr = 0; if (!L.cut) for (const p of c.cols) { const d = Math.hypot(x - p.x, z - p.z) - p.r; if (d < q) { q = d; qr = p.r; } } return [m, K.floor(x, z), c.open ? 60 : K.ceil(x, z), q, qr]; };
   const dens = ([m, f, t, q, qr], x, y, z) => {
     if (m < -7) return -2; const h = y - f + 0.16; let w = m; // the rock runs on a hand below the floor, so the two meet in a clean line
-    if (L.rough && m < 9) { const e = sm(0.2, 3.5, h); if (L.puffs) w += (n3(x * 0.13, y * 0.16, z * 0.13) - 0.42) * 7 * e - Math.max(0, h - 5.5) * -0.55; else w += (n3(x * 0.2, y * 0.27, z * 0.2) - 0.3) * L.rough * (0.35 + 0.65 * e) + (n3(x * 0.53 + 9, y * 0.8, z * 0.53) - 0.45) * L.rough * 0.38; w += L.puffs ? 0 : Math.sin(clamp(h / 7) * Math.PI) * 0.35; if (h < 2.4) w = Math.min(w, m + 0.9); }
+    if (L.rough && m < 9) { const e = sm(0.2, 3.5, h); if (L.puffs) w += (n3(x * 0.13, y * 0.16, z * 0.13) - 0.42) * 7 * e - Math.max(0, h - 5.5) * -0.55; else w += (n3(x * 0.2, y * 0.27, z * 0.2) - 0.3) * L.rough * (0.35 + 0.65 * e) + (n3(x * 0.53 + 9, y * 0.8, z * 0.53) - 0.45) * L.rough * 0.38; w += L.puffs ? 0 : Math.sin(clamp(h / 7) * Math.PI) * 0.35; const up = L.ledge ? sm(1.6, 4, h) : 0; if (L.ledge) w += L.ledge[0] * (0.45 + 0.55 * up) * (ledge(x, y, z, L.ledge) - 0.5 * up); if (h < 2.4) w = Math.min(w, m + 0.9); }
     if (L.puffs && m < -2.4) w = Math.min(w, (m + 2.4) * 1.5); let d = smin(w, h, L.fillet); if (t < 59) d = smin(d, t - y + (L.cut ? 0 : (n3(x * 0.16, 3, z * 0.16) - 0.5) * 2.4 - Math.max(0, n3(x * 0.5, 7, z * 0.5) - 0.66) * 4), L.vault);
-    if (q < 9) { const f2 = clamp(h / Math.max(1, t - f)), fat = 0.95 * (1 - sm(0, 0.22, f2)) + 0.8 * sm(0.72, 1, f2) + (n3(x * 0.6, y * 0.5, z * 0.6) - 0.5) * 0.5; d = smin(d, q - qr * fat * 0.8, 1.1); }
+    if (q < 9) { const f2 = clamp(h / Math.max(1, t - f)), fat = 0.95 * (1 - sm(0, 0.22, f2)) + 0.8 * sm(0.72, 1, f2) + (n3(x * 0.6, y * 0.5, z * 0.6) - 0.5) * 0.5; const up = L.ledge ? sm(1.6, 4, h) : 0; d = smin(d, q - qr * fat * 0.8 + (L.ledge ? L.ledge[0] * 1.05 * (ledge(x + 31, y, z, L.ledge) - 0.45 * up) : 0), L.ledge ? 0.7 : 1.1); }
     return d;
   };
   // the light of torches and glowing things on a corner; a little falls from everywhere

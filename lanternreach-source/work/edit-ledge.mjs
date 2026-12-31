@@ -1,0 +1,13 @@
+import fs from 'fs'; let s = fs.readFileSync('src/cavern.js', 'utf8'); const r = (a, b) => { if (s.split(a).length !== 2) throw 'not once: ' + a; s = s.replace(a, () => b); };
+r("const smin = (a, b, k) =>", `// rock that breaks in blocks: beds one on another, each cut into pieces that stand out or fall back, 0 to 1 (after Unreal's ledge in dungeon.py)
+const steep = (t) => { t = clamp((t - 0.5) * 2.6 + 0.5); return t * t * (3 - 2 * t); }, bed = (x, j, z) => { x += h3(j, 5, 1) * 7; z += h3(j, 9, 2) * 7; const i = Math.floor(x), k = Math.floor(z), u = steep(x - i), w = steep(z - k); return mix(mix(h3(i, j, k), h3(i + 1, j, k), u), mix(h3(i, j, k + 1), h3(i + 1, j, k + 1), u), w); };
+const ledge = (x, y, z, [, a, b, c]) => { const t = (y + x * 0.07 - z * 0.05) / b, j = Math.floor(t), v = steep(t - j); x /= a; z /= c; return v <= 0 ? bed(x, j, z) : v >= 1 ? bed(x, j + 1, z) : mix(bed(x, j, z), bed(x, j + 1, z), v); };
+const smin = (a, b, k) =>`);
+const L = { earth: '[1.7, 3.8, 2.3, 3.2]', ice: '[2.2, 3.6, 4.2, 3.1]', water: '[1.2, 5.5, 2.2, 4.8]', bog: '[1.5, 3.5, 2.4, 3]', bone: '[1.7, 3.6, 2.2, 3]', sand: '[1.6, 6.5, 2, 5.6]' };
+for (const k in L) { const re = new RegExp(`(\\n  ${k}: \\{.*?)(, arch:)`); if (!re.test(s)) throw k; s = s.replace(re, `$1, ledge: ${L[k]}$2`); }
+r("// rough: how far the rock swells, in metres;", "// ledge: how far its blocks stand out, and how long, high and deep they are, in metres. rough: how far the rock swells, in metres;");
+r("if (h < 2.4) w = Math.min(w, m + 0.9); }", "const up = L.ledge ? sm(1.6, 4, h) : 0; if (L.ledge) w += L.ledge[0] * (0.45 + 0.55 * up) * (ledge(x, y, z, L.ledge) - 0.5 * up); if (h < 2.4) w = Math.min(w, m + 0.9); }"); // near the ground the blocks only fall back, so no way gets narrower
+r("d = smin(d, q - qr * fat * 0.8, 1.1); }", "const up = L.ledge ? sm(1.6, 4, h) : 0; d = smin(d, q - qr * fat * 0.8 + (L.ledge ? L.ledge[0] * 0.75 * (ledge(x + 31, y, z, L.ledge) - 0.45 * up) : 0), L.ledge ? 0.7 : 1.1); }");
+r("uGloss: { value: gloss } });", "uGloss: { value: gloss }, uHew: { value: floor || !L.ledge ? 0 : 1 } });");
+r("uniform float uGloss; float relief;", "uniform float uGloss; uniform float uHew; float relief;");
+r("{ vec3 sx = dFdx( - vViewPosition ), sy = dFdy( - vViewPosition ), r1", "if ( uHew > 0.0 ) { vec3 flatN = normalize( cross( dFdx( vViewPosition ), dFdy( vViewPosition ) ) ); diffuseColor.rgb *= clamp( 1.0 + uHew * dot( flatN - normal, normalize( viewMatrix[1].xyz * 1.0 + viewMatrix[0].xyz * 0.45 + viewMatrix[2].xyz * 0.3 ) ) * 0.95, 0.45, 1.6 ); normal = normalize( mix( normal, flatN, 0.6 * uHew ) ); }\n      { vec3 sx = dFdx( - vViewPosition ), sy = dFdy( - vViewPosition ), r1"); fs.writeFileSync('src/cavern.js', s);
