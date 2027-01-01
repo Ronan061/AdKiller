@@ -52,7 +52,6 @@ final class Game: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         view.scrollView.contentInsetAdjustmentBehavior = .never
         #if DEBUG
         view.isInspectable = true
-        if ProcessInfo.processInfo.arguments.contains("-trial") { Task { await trial(view) } }
         #endif
         view.load(URLRequest(url: home))
         return view
@@ -78,21 +77,33 @@ final class Game: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
 
     #if DEBUG
     // test builds only: plays a little by itself and writes down what it found (see ci/iphone.yml)
+    private var loads = 0, stops = 0
+    func webView(_ view: WKWebView, didFinish navigation: WKNavigation!) {
+        loads += 1
+        if loads == 1, ProcessInfo.processInfo.arguments.contains("-trial") { Task { await trial(view) } }
+    }
     private func trial(_ view: WKWebView) async {
         let steps = """
-        const w = ms => new Promise(r => setTimeout(r, ms)), t0 = performance.now();
-        while (!window.lanternreach || document.getElementById('title').hidden) { if (performance.now() - t0 > 90000) return JSON.stringify({ stuck: document.body.innerText.slice(0, 200) }); await w(200); }
-        const o = { ready: Math.round(performance.now()), app: __LRAPP.version }, kept = __LRAPP.save ? JSON.parse(__LRAPP.save) : null;
+        window.__trial = { step: "waiting" }; addEventListener("error", e => { window.__trial.error = e.message; });
+        (async () => { const w = ms => new Promise(r => setTimeout(r, ms)), t0 = performance.now();
+        while (!window.lanternreach || document.getElementById('title').hidden) { await w(200); }
+        const o = window.__trial; o.step = "title"; o.ready = Math.round(performance.now()); o.app = __LRAPP.version; const kept = __LRAPP.save ? JSON.parse(__LRAPP.save) : null;
         o.kept = kept && [kept.lvl, kept.gold]; await document.fonts.ready; o.fonts = [...document.fonts].map(f => f.family + ' ' + f.status);
         o.code = typeof CompressionStream; o.friends = typeof RTCPeerConnection; o.size = [innerWidth, innerHeight, devicePixelRatio];
         const g = document.createElement('canvas').getContext('webgl2'); o.webgl2 = !!g;
-        lanternreach.startAs('bram'); await w(3000); o.started = [lanternreach.S.lvl, lanternreach.S.gold];
+        o.step = 'starting'; lanternreach.startAs('bram'); await w(3000); o.step = 'playing'; o.started = [lanternreach.S.lvl, lanternreach.S.gold];
         if (!kept) { lanternreach.S.lvl = 9; lanternreach.S.gold = 4321; } lanternreach.persist();
         let n = 0; const t1 = performance.now(); while (performance.now() - t1 < 8000) { await new Promise(requestAnimationFrame); n++; }
-        o.pictures = Math.round(n / (performance.now() - t1) * 10000) / 10; return JSON.stringify(o);
+        o.pictures = Math.round(n / (performance.now() - t1) * 10000) / 10; o.step = 'done'; })().catch(e => { window.__trial.failed = String(e); }); 0
         """
         var said = ""
-        do { said = try await view.callAsyncJavaScript(steps, arguments: [:], in: nil, contentWorld: .page) as? String ?? "nothing" } catch { said = "failed: \(error)" }
+        view.evaluateJavaScript(steps, completionHandler: nil)
+        for _ in 0..<80 { // at most 160 seconds
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            view.evaluateJavaScript("JSON.stringify(window.__trial || { step: 'the page is new' })") { answer, _ in if let text = answer as? String { said = text } }
+            if said.contains("\"step\":\"done\"") || said.contains("\"failed\"") || loads > 1 || stops > 0 { break }
+        }
+        said += " loads \(loads) stops \(stops)"
         try? said.write(to: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("trial.txt"), atomically: true, encoding: .utf8)
     }
     #endif
@@ -104,6 +115,9 @@ final class Game: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
 
     // the phone may stop the game to free memory: start again where you were
     func webViewWebContentProcessDidTerminate(_ view: WKWebView) {
+        #if DEBUG
+        stops += 1
+        #endif
         tellGame()
         view.load(URLRequest(url: home))
     }
