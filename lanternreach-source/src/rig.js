@@ -1,7 +1,7 @@
 // rig.js: fewer things for the processor to walk through and draw.
 import { farther } from './far.js';
 import { wild } from './wild.js';
-import { BufferAttribute, BufferGeometry, Color, Matrix4, MeshLambertMaterial, Skeleton, SkinnedMesh, Sphere, Vector3, DoubleSide } from 'three';
+import { BufferAttribute, BufferGeometry, Color, Matrix4, MeshLambertMaterial, Object3D, Skeleton, SkinnedMesh, Sphere, Vector3, DoubleSide } from 'three';
 /* ---------- a creature of twenty loose pieces becomes one skin ----------
    Every piece keeps moving with the joint it hung on, so the animation code stays as it is. Glowing eyes keep their glow through one more number per point. */
 const skins = new Map(), mats = {}; let still = null;
@@ -45,6 +45,18 @@ const nothing = () => {};
 export function freeze(o) { o.updateMatrixWorld(true); o.updateMatrixWorld = nothing; o.updateWorldMatrix = nothing; return o; }
 // the scenery in patches, and the town group that dressTowns() marks as standing still
 export function freezeWorld(scene, cells) { let n = 0; for (const c of cells) { freeze(c.m); n++; } scene.traverse((g) => { if (g.userData.still) for (const m of g.children) if (m.isMesh) { freeze(m); n++; } }); return n; }
+
+// Jan 1: when a picture is drawn, what is hidden is not worked out either. It is once, the first time, and again as soon as it shows
+export function skipHidden(scene) {
+  const P = Object3D.prototype, old = P.updateMatrixWorld; let on = false;
+  P.updateMatrixWorld = function (force) {
+    if (!on) return old.call(this, force);
+    if (this.matrixAutoUpdate) this.updateMatrix();
+    if (this.matrixWorldNeedsUpdate || force) { if (this.matrixWorldAutoUpdate === true) { if (this.parent === null) this.matrixWorld.copy(this.matrix); else this.matrixWorld.multiplyMatrices(this.parent.matrixWorld, this.matrix); } this.matrixWorldNeedsUpdate = false; force = true; }
+    for (const o of this.children) { if (o.visible) o.updateMatrixWorld(force); else if (!once.has(o)) { once.add(o); o.updateMatrixWorld(force); } else if (force) o.matrixWorldNeedsUpdate = true; }
+  };
+  const once = new WeakSet(); scene.updateMatrixWorld = function (force) { on = true; try { P.updateMatrixWorld.call(this, force); } finally { on = false; } };
+}
 
 // little flames and lamp glows are only drawn when they are in view
 export function cullSparks(scene) { scene.traverse((o) => { const p = o.isPoints && !o.frustumCulled && o.geometry.attributes.position; if (!p || p.count > 4 || !p.count) return; o.geometry.computeBoundingSphere(); o.geometry.boundingSphere.radius += 3; o.frustumCulled = true; }); }

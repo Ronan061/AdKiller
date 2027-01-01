@@ -7,7 +7,7 @@ import { fpsBox, makePace } from './pace.js';
 import { lie } from './gait.js';
 import { nameRoom } from './names.js';
 import { sizeOf, spread } from './floats.js';
-import { cullSparks, freezeWorld, makeWarm, oneSkin } from './rig.js';
+import { cullSparks, freezeWorld, skipHidden, makeWarm, oneSkin } from './rig.js';
 import { cells as landCells, CITY, CITY_AT, onShown, setFar, SUN, FARM } from './world.js';
 import { farShadows, natureHere, stepAside, wholeSteps , dimShine, PC } from './nature.js';
 import { mapPainter } from './painter.js';
@@ -2268,25 +2268,31 @@ function updatePlayer(dt) {
     }
   }
   // regen
-  p.inCombat = mobs.some(m => m.st === 'chase' && !m.dead);
+  p.inCombat = liveM.some(m => m.st === 'chase' && !m.dead);
   const mh = maxHp();
   if (!p.inCombat && p.combatT > 4) p.hp = Math.min(mh, p.hp + mh * (has('trailwise') ? 0.15 : 0.05) * (1 + FX().ooc) * dt);
   else { const rg = regenIC() + (has('resolve') ? mh * 0.005 : 0) + mh * FX().regen; if (rg) p.hp = Math.min(mh, p.hp + rg * dt); }
   p.hp = Math.min(p.hp, mh);
 }
 // the red ring and red screen edge only stay while a living boss is mid-slam
-function clearTele() { if (mobs.some(m => !m.dead && m.slamT > 0 && m.st === 'chase')) return; tele.visible = false; $('tele').classList.remove('on'); }
+function clearTele() { if (liveM.some(m => !m.dead && m.slamT > 0 && m.st === 'chase')) return; tele.visible = false; $('tele').classList.remove('on'); }
 // Dec 24: a hero alone is meant to fight one or two creatures at a time, three at the very most. Creatures only notice you
 // by themselves while fewer than NOTICE_CAP are already on you, and a pack calls at most one friend, so walking past a pocket
 // starts a fight with one or two. Hitting more of them on purpose (a sweep, a fire nova) still pulls them all in.
 const NOTICE_CAP = 2;
 let onMe = 0;
+// Jan 1: of the thousands of creatures only those near you (or busy) are gone through in every picture. A sleeper is idle, far off and already out of the scene; the list is made anew four times a second, and at once after a leap or when a creature comes or goes
+let liveM = [], liveT = 0, liveN = -1, liveX = 1e9, liveZ = 1e9;
+function liveMobs(dt) {
+  const p = player; if ((liveT -= dt) > 0 && liveN === mobs.length && Math.abs(p.x - liveX) + Math.abs(p.z - liveZ) < 12) return; liveT = 0.25; liveN = mobs.length; liveX = p.x; liveZ = p.z;
+  liveM = mobs.filter(m => !(m.out && m.far && !m.dead && !m.temp && !m.net && (m.st === 'idle' || m.st === 'wander') && Math.abs(m.x - p.x) + Math.abs(m.z - p.z) > 175));
+}
 const chasingMe = m => m.st === 'chase' && !m.dead && !m.temp && !(m.foe && m.foe !== player) && d2(m, player) < 30;
 function updateMobs(dt) {
   const p = player;
-  onMe = 0; for (const m of mobs) if (chasingMe(m)) onMe++;
+  onMe = 0; for (const m of liveM) if (chasingMe(m)) onMe++;
   if (tele.visible || $('tele').classList.contains('on')) clearTele();
-  for (const m of mobs) {
+  for (const m of liveM) {
     m.anim.hit = Math.max(0, m.anim.hit - dt); m.anim.atk = Math.max(0, m.anim.atk - dt);
     if (m.dead) {
       m.respawn -= dt;
@@ -2368,9 +2374,9 @@ function updateMobs(dt) {
     m.anim.speed = speed;
   }
   // keep chasers from stacking
-  for (let i = 0; i < mobs.length; i++) {
-    const a = mobs[i]; if (a.dead || a.st !== 'chase') continue;
-    for (let j = i + 1; j < mobs.length; j++) { const b = mobs[j]; if (b.dead || b.st !== 'chase') continue; const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz), mn = (a.r + b.r) * 0.9; if (d < mn && d > 1e-3) { const k = (mn - d) / d * 0.5; a.x -= dx * k; a.z -= dz * k; b.x += dx * k; b.z += dz * k; } }
+  for (let i = 0; i < liveM.length; i++) {
+    const a = liveM[i]; if (a.dead || a.st !== 'chase') continue;
+    for (let j = i + 1; j < liveM.length; j++) { const b = liveM[j]; if (b.dead || b.st !== 'chase') continue; const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz), mn = (a.r + b.r) * 0.9; if (d < mn && d > 1e-3) { const k = (mn - d) / d * 0.5; a.x -= dx * k; a.z -= dz * k; b.x += dx * k; b.z += dz * k; } }
     const dx = a.x - p.x, dz = a.z - p.z, d = Math.hypot(dx, dz), mn = a.r + p.r; if (d < mn && d > 1e-3) { a.x = p.x + dx / d * mn; a.z = p.z + dz / d * mn; }
   }
   // temp mobs cleanup
@@ -2389,7 +2395,7 @@ function updateVisuals(dt) {
   animHuman(heroModel, p.anim, dt); FXS.swipe(heroModel, p.anim, 0xffe6bc); if (!p.mounted && !p.air && !p.dead && !p.cart && !p.dash) steps(p, p.anim, 0, 1, true); readyVoices(dt);
   for (const mn of minions) { mn.y = SUN.y(mn.x, mn.z, mn) ?? hAt(mn.x, mn.z); mn.g.position.set(mn.x, mn.y - (1 - mn.rise) * 1.9, mn.z); mn.g.rotation.y = mn.ry; animHuman(mn.g, mn.anim, dt); FXS.swipe(mn.g, mn.anim, 0x9dffb8); boneSteps(mn, mn.anim); mn.sh.position.set(mn.x, mn.y + 0.05, mn.z); }
   heroShadow.position.set(p.x, p.y + 0.05, p.z); { const k = 1 / (1 + p.jy * 0.45); heroShadow.scale.set(k * 1.44, 1, k * 1.44); }
-  for (const m of mobs) {
+  for (const m of liveM) {
     // far creatures are taken out of the scene altogether, so the renderer never walks through their parts
     if (d2(m, p) > (p.x > CAVE_X0 ? 60 : 95)) { /* underground the walls hide anything farther off anyway */ if (m.g.visible || !m.far) { m.far = true; m.g.visible = false; m.sh.visible = false; } if (!m.out && !m.temp) { scene.remove(m.g); scene.remove(m.sh); m.out = true; } continue; }
     if (m.out) { scene.add(m.g); scene.add(m.sh); m.out = false; }
@@ -2878,7 +2884,7 @@ function startPace() {
   $('bQual').insertAdjacentHTML('afterend', '<button class="btn alt" id="bFps"></button>'); const lab = () => { $('bFps').textContent = 'Show fps: ' + (fpsG.on ? 'on' : 'off'); }; $('bFps').onclick = () => { fpsG.toggle(); lab(); }; lab();
   if (canFull) { $('bQual').insertAdjacentHTML('afterend', '<button class="btn alt" id="bFull"></button>'); const say = () => { $('bFull').textContent = 'Full sharpness: ' + (fullOn ? 'on' : 'off'); }; say();
     $('bFull').onclick = () => { fullOn = !fullOn; try { localStorage.setItem(FULL_KEY, fullOn ? '1' : '0'); } catch (e) { } say(); if (S.opt.gfx === 2) { if (fullOn) toast('Full sharpness shows with graphics on auto or sharp.', 'q', 2600); return; } pr = topPr(); renderer.setPixelRatio(pr); resize(); applyGfx(); if (fullOn) toast('Sharper picture, more work for your phone. If it stutters, turn this off.', 'q', 3200); }; }
-  warmG = makeWarm(renderer, scene, camera); onShown(m => { for (const q of m.children.length ? m.children : [m]) warmG.add(q); }); freezeWorld(scene, landCells); cullSparks(scene); warmG.paints([...mobs.map(m => m.g), ...landCells.map(c => c.m)]);
+  warmG = makeWarm(renderer, scene, camera); onShown(m => { for (const q of m.children.length ? m.children : [m]) warmG.add(q); }); freezeWorld(scene, landCells); skipHidden(scene); cullSparks(scene); warmG.paints([...mobs.map(m => m.g), ...landCells.map(c => c.m)]);
 }
 // once a frame: true when the picture should be drawn
 function paceStep(t) {
@@ -2916,7 +2922,7 @@ function loop(t) {
   const see = paceStep(t);
   now += dt; treeTime.value = now; fireTime.value = now; waterTime.value = now; updateGlow(now);
   if (!S || !heroModel) { CITY.ask(CITY_FILE); CITY.build(4); cullT -= dt; if (cullT <= 0) { cullT = 0.25; cullScenery(SELX, SELZ); } if (see) renderer.render(scene, camera); return; }
-  if (!paused) for (let k = 0; k < TS; k++) { updatePlayer(dt); updateMinions(dt); updateMobs(dt); updateShots(dt); }
+  liveMobs(dt); if (!paused) for (let k = 0; k < TS; k++) { updatePlayer(dt); updateMinions(dt); updateMobs(dt); updateShots(dt); }
   if (!paused && started) { markTowns(dt); checkPortals(); updatePortalRide(dt); } if (portalCd > 0) portalCd -= dt; updatePortalFx(dt); updateTempleFar();
   CV.update(dt, selOpen && selModel ? 0 : player.x, selOpen && selModel ? 0 : player.z);
   updateVisuals(dt * TS); if (started) mpUpdate(dt); if (selOpen && selModel) updateSel(dt); else { updateCamera(dt); if (started) names(dt); }
