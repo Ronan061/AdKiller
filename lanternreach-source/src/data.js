@@ -1,4 +1,5 @@
 import { addStory } from './story.js'; /* story */
+import { applyDoc } from './doc-text.js'; /* the words of the Google Doc */
 import { TAL2, EVOLVE, EVO_IDS, EVO_EVERY } from './talents2.js';
 import { W, S, warpObj } from './warp.js';
 // Lanternreach game data: creatures, villagers, quests, items. All names are original.
@@ -343,3 +344,4 @@ export const OLD_CLS = { knight: 'bram', gravecaller: 'morrow', ranger: 'wren' }
   for (const s of SHRINES) put(s); put(BEACON);
   for (const l of LANTERNS) { const [x, z] = W(l[0], l[1]); l[0] = +x.toFixed(2); l[1] = +z.toFixed(2); }
 }
+applyDoc(QUESTS); // Jan 1: last, so that the doc's words win (doc-text.js)
