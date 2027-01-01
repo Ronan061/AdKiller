@@ -1,0 +1,29 @@
+# builds the iPhone app on one of GitHub's Macs, starts it in a simulated iPhone and keeps pictures. Runs only when started by hand.
+name: iPhone app
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          xcodebuild -version
+          xcodebuild -project lanternreach-source/app/Lanternreach.xcodeproj -scheme Lanternreach -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath out CODE_SIGNING_ALLOWED=NO build | tail -40
+          exit ${PIPESTATUS[0]}
+      - name: Run in a simulated iPhone
+        run: |
+          mkdir -p shots; P='iPhone 17'
+          xcrun simctl boot "$P"; xcrun simctl bootstatus "$P" -b
+          xcrun simctl install "$P" out/Build/Products/Debug-iphonesimulator/Lanternreach.app
+          ls -la out/Build/Products/Debug-iphonesimulator/Lanternreach.app
+          xcrun simctl launch "$P" io.github.ronan061.lanternreach
+          for s in 10 30 60; do sleep 20; xcrun simctl io "$P" screenshot shots/at-$s.png; done
+          xcrun simctl spawn "$P" log show --last 3m --predicate 'process == "Lanternreach"' --style compact | tail -60 > shots/log.txt || true
+          xcrun simctl spawn "$P" launchctl list | grep -i lanternreach
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: iphone, path: shots, retention-days: 7 }

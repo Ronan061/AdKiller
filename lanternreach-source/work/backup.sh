@@ -3,7 +3,7 @@
 # Left out on purpose: NOTES.md and HANDOFF.md (personal), the older copies, whatever can be made again. Stops if a personal word is in it.
 cd "$(dirname "$0")/.." || exit 1; A=../AdKiller; T=$A/lanternreach-source
 git -C $A fetch -q origin main; [ -z "$(git -C $A status --porcelain)" ] && [ "$(git -C $A rev-parse HEAD)" = "$(git -C $A rev-parse origin/main)" ] || { echo "NOT BACKED UP: AdKiller is not clean or is behind"; exit 1; }
-L=$(mktemp); git ls-files -co --exclude-standard src tales tests work build.mjs tales.mjs package.json package-lock.json | grep -v '^work/sounds/wav/\|^work/spells/\(src\|dist\)/\|^work/patch\|^work/fixt' | while read -r f; do [ -f "$f" ] && echo "$f"; done > $L
+L=$(mktemp); git ls-files -co --exclude-standard src tales tests work app build.mjs tales.mjs package.json package-lock.json | grep -v '^work/sounds/wav/\|^work/spells/\(src\|dist\)/\|^work/patch\|^work/fixt' | while read -r f; do [ -f "$f" ] && echo "$f"; done > $L
 W="$(whoami | sed 's/.*[\\+]//')"; H=$(tr '\n' '\0' < $L | xargs -0 grep -IliE "\bethan\b|$W|@gmail\.|ghp_|github_pat_|sk-ant-|PRIVATE KEY"  | grep -v '^work/backup.sh$'); [ -z "$H" ] || { echo "NOT BACKED UP, personal words in: $H"; exit 1; }
 [ "$1" = "--list" ] && { wc -l < $L; exit 0; }
 rm -rf "$T"; mkdir -p "$T"; tar cf - -T $L | tar xf - -C "$T"

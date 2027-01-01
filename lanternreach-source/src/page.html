@@ -10,9 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Lanternreach">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<script>document.write(window.__LRAPP ? '<link href="fonts/fonts.css" rel="stylesheet">' : '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">')</script>
 <style>
 :root{color-scheme:dark;--ink:#f6efdc;--soft:#cfc3a3;--gold:#f2c35b;--gold2:#ffdf8a;--glass:rgba(16,22,18,.72);--glass2:rgba(26,34,28,.92);--line:rgba(242,195,91,.35);--hp:#d9473a;--hp2:#ff7a5c;--xp:#8a5cf0;--green:#5fd068;--blue:#5aa8ff;--purple:#b77cff;
 --st:env(safe-area-inset-top);--sr:env(safe-area-inset-right);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left)}
@@ -345,9 +343,14 @@ body.flon .ab:not(.flk),body.flon #jump,body.flon #talk{opacity:.22;transition:o
     <button class="btn alt" id="bQual">Graphics: auto</button>
     <button class="btn alt" id="bHow">How to play</button>
     <button class="btn alt" id="bStuck">I'm stuck: take me to the nearest shrine</button>
+    <button class="btn alt" id="bMove">Move my heroes</button>
     <button class="btn alt" id="bBack">Back to Ad killer</button>
     <button class="btn alt" id="bReset" style="color:#ff9f8a">Start over</button>
   </div></div></div>
+<div class="sheet" id="mv" hidden><div class="card" role="dialog" aria-modal="true" aria-label="Move my heroes"><button class="x" data-close aria-label="Close">×</button><h2>Move my heroes</h2><div class="who">Between the website and the app, or from one device to another. Where both have the same hero, the one played last stays.</div>
+  <div class="btnrow" style="flex-direction:column;margin-top:12px"><button class="btn" id="mvOut">Copy my heroes from here</button>
+  <textarea id="mvText" rows="4" placeholder="Paste your heroes here" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Hero text" style="width:100%;border-radius:10px;border:1px solid rgba(242,195,91,.45);background:rgba(0,0,0,.35);color:#fff;font:14px/1.4 ui-monospace,monospace;padding:10px;resize:none;word-break:break-all;-webkit-user-select:text;user-select:text;touch-action:auto"></textarea>
+  <button class="btn alt" id="mvIn">Bring these heroes here</button><div class="small" id="mvSay" role="status"></div></div></div></div>
 <div class="sheet" id="mp" hidden><div class="card" role="dialog" aria-modal="true" aria-label="Play together"><button class="x" data-close aria-label="Close">×</button><h2>Play together</h2><div id="mpBody"></div></div></div>
 <div class="sheet" id="tal" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="talH"><button class="x" data-close aria-label="Close">×</button><h2 id="talH">Talents</h2><div class="who" id="talSub"></div>
   <div class="ttabs" id="talTabs"></div>

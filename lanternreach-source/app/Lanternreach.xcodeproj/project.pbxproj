@@ -1,0 +1,175 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+		146BC3647A683ADAB06DE432 /* LanternreachApp.swift */ = {isa = PBXBuildFile; fileRef = 9C8FA1CB49AEDBC4427D966F; };
+		864EB6FEF7B6A2F3E7E39BB9 /* lanternreach.html */ = {isa = PBXBuildFile; fileRef = EB860C91B897A41A9F1AF4D4; };
+		607B2FCE071558E612EED117 /* lanternreach-assets.js */ = {isa = PBXBuildFile; fileRef = 1A6FF5468658291A0822B744; };
+		335D171EC36F8AD2A13487BC /* lanternreach-crags.js */ = {isa = PBXBuildFile; fileRef = D34F103D58F4600DF9DA32ED; };
+		0E901D66BDCB03B5891BDAE1 /* lanternreach-frostwatch.js */ = {isa = PBXBuildFile; fileRef = 9C880020E0AF125701E3EC66; };
+		5413C0C992DB1267CF5BD081 /* lanternreach-sounds.js */ = {isa = PBXBuildFile; fileRef = 64A750FDFF0F8E0318CBCB8A; };
+		9B4986173DE580DFD1C48661 /* lanternreach-sunspan.js */ = {isa = PBXBuildFile; fileRef = 440A795682014F76EC3D594F; };
+		1FCC45B94B56850AA185ED65 /* Assets.xcassets */ = {isa = PBXBuildFile; fileRef = 241F7CADC15AD7D2686B7090; };
+		112D3BF97E4A0B87430C1180 /* PrivacyInfo.xcprivacy */ = {isa = PBXBuildFile; fileRef = CFD0EC385EED8CAC4AC43D5F; };
+		7C8E45CADF3898ECD46E3076 /* fonts */ = {isa = PBXBuildFile; fileRef = 080021AD6D02EC06106ADA01; };
+		9C8FA1CB49AEDBC4427D966F /* LanternreachApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LanternreachApp.swift"; sourceTree = "<group>"; };
+		733C70A6C4918F37B0368C82 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info.plist"; sourceTree = "<group>"; };
+		241F7CADC15AD7D2686B7090 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets.xcassets"; sourceTree = "<group>"; };
+		CFD0EC385EED8CAC4AC43D5F /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "PrivacyInfo.xcprivacy"; sourceTree = "<group>"; };
+		080021AD6D02EC06106ADA01 /* fonts */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "fonts"; sourceTree = "<group>"; };
+		EB860C91B897A41A9F1AF4D4 /* lanternreach.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = "lanternreach.html"; path = "../../lanternreach.html"; sourceTree = SOURCE_ROOT; };
+		1A6FF5468658291A0822B744 /* lanternreach-assets.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = "lanternreach-assets.js"; path = "../../lanternreach-assets.js"; sourceTree = SOURCE_ROOT; };
+		D34F103D58F4600DF9DA32ED /* lanternreach-crags.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = "lanternreach-crags.js"; path = "../../lanternreach-crags.js"; sourceTree = SOURCE_ROOT; };
+		9C880020E0AF125701E3EC66 /* lanternreach-frostwatch.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = "lanternreach-frostwatch.js"; path = "../../lanternreach-frostwatch.js"; sourceTree = SOURCE_ROOT; };
+		64A750FDFF0F8E0318CBCB8A /* lanternreach-sounds.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = "lanternreach-sounds.js"; path = "../../lanternreach-sounds.js"; sourceTree = SOURCE_ROOT; };
+		440A795682014F76EC3D594F /* lanternreach-sunspan.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = "lanternreach-sunspan.js"; path = "../../lanternreach-sunspan.js"; sourceTree = SOURCE_ROOT; };
+		F1F7DBC47780401320EFAE67 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Lanternreach.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E5C79DA2D4896C4BBA8A6EFD = {
+			isa = PBXGroup;
+			children = (040C9BB9C84231F96B46EE24, 9D5793FCA60AF8830179D783, 6B40AE4C06B9E2C7F1159806);
+			sourceTree = "<group>";
+		};
+		040C9BB9C84231F96B46EE24 = {
+			isa = PBXGroup;
+			children = (9C8FA1CB49AEDBC4427D966F, 733C70A6C4918F37B0368C82, 241F7CADC15AD7D2686B7090, CFD0EC385EED8CAC4AC43D5F, 080021AD6D02EC06106ADA01);
+			path = Lanternreach;
+			sourceTree = "<group>";
+		};
+		9D5793FCA60AF8830179D783 = {
+			isa = PBXGroup;
+			children = (EB860C91B897A41A9F1AF4D4, 1A6FF5468658291A0822B744, D34F103D58F4600DF9DA32ED, 9C880020E0AF125701E3EC66, 64A750FDFF0F8E0318CBCB8A, 440A795682014F76EC3D594F);
+			name = "The game";
+			sourceTree = "<group>";
+		};
+		6B40AE4C06B9E2C7F1159806 = {
+			isa = PBXGroup;
+			children = (F1F7DBC47780401320EFAE67);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		99186D438A9AE936E00033EA = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (146BC3647A683ADAB06DE432);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		321A64EFECEE950C633346E9 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (864EB6FEF7B6A2F3E7E39BB9, 607B2FCE071558E612EED117, 335D171EC36F8AD2A13487BC, 0E901D66BDCB03B5891BDAE1, 5413C0C992DB1267CF5BD081, 9B4986173DE580DFD1C48661, 1FCC45B94B56850AA185ED65, 112D3BF97E4A0B87430C1180, 7C8E45CADF3898ECD46E3076);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		81D11CCE45D228E66A559017 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D567F5DB9B4149E291C7B963 /* Lanternreach */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B1F6A7B197EFE7310062A81A;
+			buildPhases = (99186D438A9AE936E00033EA, 81D11CCE45D228E66A559017, 321A64EFECEE950C633346E9);
+			buildRules = ();
+			dependencies = ();
+			name = Lanternreach;
+			productName = Lanternreach;
+			productReference = F1F7DBC47780401320EFAE67;
+			productType = "com.apple.product-type.application";
+		};
+		D31DAACD2D8DFB46C11DCDB2 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+			};
+			buildConfigurationList = A97E1A09E8D5C31973D8E624;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base);
+			mainGroup = E5C79DA2D4896C4BBA8A6EFD;
+			productRefGroup = 6B40AE4C06B9E2C7F1159806;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (D567F5DB9B4149E291C7B963);
+		};
+		2DE844559415AB70CC6D954D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = "NO";
+				CLANG_ENABLE_MODULES = "YES";
+				CLANG_ENABLE_OBJC_ARC = "YES";
+				IPHONEOS_DEPLOYMENT_TARGET = "16.4";
+				SDKROOT = "iphoneos";
+				SWIFT_VERSION = "5.0";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				ONLY_ACTIVE_ARCH = "YES";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		4653D5A9C0952218B0E6FB27 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = "NO";
+				CLANG_ENABLE_MODULES = "YES";
+				CLANG_ENABLE_OBJC_ARC = "YES";
+				IPHONEOS_DEPLOYMENT_TARGET = "16.4";
+				SDKROOT = "iphoneos";
+				SWIFT_VERSION = "5.0";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				SWIFT_COMPILATION_MODE = "wholemodule";
+				VALIDATE_PRODUCT = "YES";
+			};
+			name = Release;
+		};
+		776888CFC88550AE49FAA945 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+				CODE_SIGN_STYLE = "Automatic";
+				CURRENT_PROJECT_VERSION = "1";
+				GENERATE_INFOPLIST_FILE = "NO";
+				INFOPLIST_FILE = "Lanternreach/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = "1.0";
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.ronan061.lanternreach";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+			};
+			name = Debug;
+		};
+		10111B709EF941D6BD5A84F2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+				CODE_SIGN_STYLE = "Automatic";
+				CURRENT_PROJECT_VERSION = "1";
+				GENERATE_INFOPLIST_FILE = "NO";
+				INFOPLIST_FILE = "Lanternreach/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = "1.0";
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.ronan061.lanternreach";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+			};
+			name = Release;
+		};
+		A97E1A09E8D5C31973D8E624 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (2DE844559415AB70CC6D954D, 4653D5A9C0952218B0E6FB27);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B1F6A7B197EFE7310062A81A = {
+			isa = XCConfigurationList;
+			buildConfigurations = (776888CFC88550AE49FAA945, 10111B709EF941D6BD5A84F2);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+	};
+	rootObject = D31DAACD2D8DFB46C11DCDB2;
+}

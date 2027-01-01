@@ -7,6 +7,7 @@ import { fpsBox, makePace } from './pace.js';
 import { lie } from './gait.js';
 import { nameRoom } from './names.js';
 import { sizeOf, spread } from './floats.js';
+import { APP, SITE, appSave, copyText, heroCode, readCode, tellApp } from './app-link.js';
 import { cullSparks, freezeWorld, skipHidden, makeWarm, oneSkin } from './rig.js';
 import { cells as landCells, CITY, CITY_AT, onShown, setFar, SUN, FARM } from './world.js';
 import { farShadows, natureHere, stepAside, wholeSteps , dimShine, PC } from './nature.js';
@@ -154,7 +155,7 @@ let dirty = false, lastSaveT = 0, parentAnswered = false, playerName = '';
 function persist() {
   dirty = false; S.at = Date.now(); S.hat = S.at; S.x = +player.x.toFixed(2); S.z = +player.z.toFixed(2); S.ry = +player.ry.toFixed(2); S.hp = Math.round(player.hp);
   if (EMBED && parentAnswered) { try { window.parent.postMessage({ type: 'lr-save', save: JSON.parse(JSON.stringify(S)) }, location.origin === 'null' ? '*' : location.origin); } catch (e) { } }
-  else { try { localStorage.setItem(LK, JSON.stringify(S)); } catch (e) { } }
+  else { const t = JSON.stringify(S); try { localStorage.setItem(LK, t); } catch (e) { } if (APP) tellApp({ save: t }); } // the app keeps its own file as well
 }
 const saveSoon = () => { dirty = true; };
 
@@ -656,7 +657,7 @@ function bigText(a, b, ms = 2400) { $('biga').textContent = a; $('bigb').textCon
 const iname = it => `${wicon(it)}<span class="c${it.r}">${esc(dname(it))}</span>`;
 let panelOpen = null;
 function openSheet(id) { closeSheets(); $(id).hidden = false; panelOpen = id; sfx('ui'); }
-function closeSheets() { for (const id of ['dlg', 'bag', 'log', 'map', 'menu', 'how', 'tal', 'mp']) $(id).hidden = true; panelOpen = null; shopMode = false; resetArm = false; talResetArm = false; $('bReset').textContent = 'Start over'; }
+function closeSheets() { for (const id of ['dlg', 'bag', 'log', 'map', 'menu', 'how', 'tal', 'mp', 'mv']) $(id).hidden = true; panelOpen = null; shopMode = false; resetArm = false; talResetArm = false; $('bReset').textContent = 'Start over'; }
 document.querySelectorAll('.sheet').forEach(sh => {
   sh.addEventListener('pointerdown', e => { if (e.target === sh && sh.id !== 'death') closeSheets(); });
   sh.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeSheets());
@@ -1854,6 +1855,16 @@ function applyGfx() { const fast = S.opt.gfx === 2; shadowsOn = null; setShadows
 $('bStuck').onclick = () => { if (player.inCombat) { toast('Not while you are fighting.', 'r', 1800); return; } const sh = nearShrine(); player.x = sh.x; player.z = sh.z; closeSheets(); saveSoon(); };
 const goBack = () => { persist(); if (EMBED) { try { window.parent.postMessage({ type: 'lr-back' }, location.origin === 'null' ? '*' : location.origin); } catch (e) { } } else location.href = './'; };
 $('bBack').onclick = () => { closeSheets(); goBack(); };
+if (APP) $('bBack').hidden = true; // there is nothing behind the app
+// Jan 1: heroes carried from the website to the app, or from one device to another, as a text you copy and paste. Each hero keeps whichever copy was played last
+$('bMove').onclick = () => { $('mvText').value = ''; $('mvSay').textContent = ''; openSheet('mv'); };
+$('mvOut').onclick = async () => { persist(); let t; try { t = await heroCode(S); } catch (e) { $('mvSay').textContent = 'This browser is too old for this.'; return; } $('mvText').value = t; copyText(t).then(() => { $('mvSay').textContent = 'Copied. Open Lanternreach in the other place, come to this page there, and paste it.'; }, () => { $('mvText').focus(); $('mvText').select(); $('mvSay').textContent = 'Copy the text in the box, then paste it on this page in the other place.'; }); };
+$('mvIn').onclick = async () => {
+  if (player.inCombat) { $('mvSay').textContent = 'Not while you are fighting.'; return; } if (mpOn()) { $('mvSay').textContent = 'Leave the game with your friends first.'; return; }
+  const got = await readCode($('mvText').value); if (!got) { $('mvSay').textContent = 'That is not a whole hero text. Copy it again, all of it.'; return; }
+  persist(); const mine = JSON.parse(JSON.stringify(S)), r = Math.max(+mine.reset || 0, +got.reset || 0); mine.reset = got.reset = r; // starting over in one place must not wipe the heroes of the other here
+  S = clean(mergeSaves(mine, got)); applyState(); persist(); closeSheets(); if (selOpen) renderSel(); toast('Your heroes are here.', 'g', 2800);
+};
 let resetArm = false;
 $('bReset').onclick = () => {
   if (!resetArm) { resetArm = true; $('bReset').textContent = 'Tap again to erase this hero'; return; }
@@ -2857,7 +2868,7 @@ function renderMp(soft) {
     const far = o.have ? Math.round(d2(o, player)) : null, hp = Math.round(o.hp / o.max * 100);
     return `<div class="mprow"><span class="mpn">${esc(o.info.name)}</span><span>Level ${o.info.lvl} · ${o.dead ? 'down' : hp + '%'}${far !== null ? ' · ' + far + ' steps' : ''}</span><span>${o.have ? `<button class="btn alt small" data-meet="${esc(id)}">Meet up</button>` : ''}</span></div>`;
   }).join('');
-  b.innerHTML = `<div class="mpcodebox"><div class="mpcl">Room code</div><div class="mpbig">${esc(NET.code)}</div>${navigator.clipboard ? '<button class="btn alt small" id="mpCopy">Copy invite link</button>' : ''}</div>
+  b.innerHTML = `<div class="mpcodebox"><div class="mpcl">Room code</div><div class="mpbig">${esc(NET.code)}</div>${APP || navigator.clipboard ? '<button class="btn alt small" id="mpCopy">Copy invite link</button>' : ''}</div>
     <div class="mpl">${NET.roster.size} of ${MAX_PLAYERS} players · creatures get tougher only for the players fighting them</div>${rows}
     <div class="mpchat">${chatLog.map(([n, t]) => `<div><b>${esc(n)}:</b> ${esc(t)}</div>`).join('')}</div>
     <div class="btnrow"><input id="mpSay" maxlength="80" placeholder="Say something" autocomplete="off"><button class="btn alt small" id="mpSend">Send</button></div>
@@ -2865,7 +2876,7 @@ function renderMp(soft) {
   $('mpLeave').onclick = () => { NET.leave(); toast('You left the game', '', 2200); };
   const say = () => { const t = $('mpSay').value.trim().slice(0, 80); if (!t) return; NET.send({ t: 'c', s: t }); chatLog.push([myName(), t]); if (chatLog.length > 6) chatLog.shift(); $('mpSay').value = ''; renderMp(); };
   $('mpSend').onclick = say; $('mpSay').onkeydown = e => { if (e.key === 'Enter') say(); };
-  if ($('mpCopy')) $('mpCopy').onclick = () => { navigator.clipboard.writeText(location.origin + location.pathname + '?room=' + NET.code).then(() => toast('Invite link copied', '', 2000), () => toast('Couldn\'t copy. Share the code instead.', 'r', 2400)); };
+  if ($('mpCopy')) $('mpCopy').onclick = () => { copyText((APP ? SITE : location.origin + location.pathname) + '?room=' + NET.code).then(() => toast('Invite link copied', '', 2000), () => toast('Couldn\'t copy. Share the code instead.', 'r', 2400)); };
   b.querySelectorAll('[data-meet]').forEach(btn => btn.onclick = () => {
     const o = others.get(btn.dataset.meet); if (!o || !o.have) return;
     if (player.inCombat) { toast('Finish your fight first', 'r', 2000); return; }
@@ -2988,7 +2999,7 @@ function showTitle() {
   $('loading').hidden = true;
   const has = roster().length > 0;
   $('bPlay').textContent = has ? 'Choose your hero' : 'Create your hero';
-  $('titleNote').textContent = playerName ? `Playing as ${playerName}. Your hero saves with your Ad killer player.` : EMBED ? 'Progress saves on this device. Sign in on the Ad killer home page to keep it on GitHub too.' : 'Progress saves on this device.';
+  $('titleNote').textContent = APP ? 'Your heroes are kept on this phone.' : playerName ? `Playing as ${playerName}. Your hero saves with your Ad killer player.` : EMBED ? 'Progress saves on this device. Sign in on the Ad killer home page to keep it on GitHub too.' : 'Progress saves on this device.';
   $('title').hidden = false;
   // slow orbit behind the title
   camYaw = 2.4; camPitch = 0.3; camDist = 16;
@@ -3010,7 +3021,7 @@ function boot(save, name) {
   playerName = name || ''; S = clean(save); applyState();
   showTitle();
 }
-function loadLocal() { try { return JSON.parse(localStorage.getItem(LK) || 'null'); } catch (e) { return null; } }
+function loadLocal() { let d = null; try { d = JSON.parse(localStorage.getItem(LK) || 'null'); } catch (e) { } return APP ? mergeSaves(d, appSave()) : d; }
 addEventListener('message', e => {
   if (e.source !== window.parent || (e.origin !== location.origin && location.origin !== 'null')) return;
   const m = e.data; if (!m || typeof m !== 'object') return;
