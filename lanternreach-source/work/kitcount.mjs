@@ -1,0 +1,4 @@
+// triangles in the two wooden gates, part by part: node work/kitcount.mjs
+import { Kit } from '../src/village-kit.js'; import { WOODEN } from '../src/gates.js';
+const count = (k) => (k.idx.length + k.gidx.length) / 3, T = { bone: (k, a, b, r, c) => { k.with({ tint: c }, () => k.tube(a, b, r, r, 5, 'white')); }, curve: (k, P, r0, r1, c, n = 6) => { for (let i = 0; i < P.length - 1; i++) k.tube(P[i], P[i + 1], r0, r1, n, 'white'); } };
+for (const id of ['warren', 'burrow']) { const k = new Kit(5), by = {}; for (const m of ['tube', 'box', 'beam', 'face', 'blob']) { const f = k[m].bind(k); let deep = 0; k[m] = (...a) => { const c = count(k); if (k.busy) return f(...a); k.busy = true; f(...a); k.busy = false; by[m] = by[m] || [0, 0]; by[m][0]++; by[m][1] += count(k) - c; }; } WOODEN[id](k, T, { HW: 6, HT: 8, r: Math.random, pale: [1, 1, 1] }); console.log(id, count(k), JSON.stringify(by)); }

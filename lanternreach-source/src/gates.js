@@ -3,8 +3,8 @@
 import { add, mul, sub, unit } from './village-kit.js';
 const TAU = Math.PI * 2, mix = (a, b, t) => a + (b - a) * t, clamp = (x) => Math.min(1, Math.max(0, x)), ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, cross = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], mix3 = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
 const HOLE = [[-6, -1.6], [-6, 1.6], [-6, 5], [-5.2, 6.1], [-4.3, 7.2], [-2.2, 7.6], [0, 8.05], [2.2, 7.6], [4.3, 7.2], [5.2, 6.1], [6, 5], [6, 1.6], [6, -1.6]]; // the tunnel's own outline
-/* where a wall stands that the tunnel's own do not cover: [across, out, radius], both sides */
-export const GATE_BLOCKS = { crypt: [[9.6, 1.4, 1.5], [13.2, 3, 1.5], [10.9, 4.9, 0.6]], vaults: [[9.4, 1.2, 2], [12.6, 1.2, 2.2], [9.2, 6.2, 1.5], [9.2, 8.8, 1.3]], unlit: [[9.6, 0.6, 1.2], [10.6, 3, 1.1], [10.6, 5.2, 1.1]], marrow: [[9.4, 0.4, 1.5], [9.6, 5.4, 0.9], [8.6, 7.4, 0.9], [10.6, 3, 1]], wurmhollow: [[9.2, 0, 1.6]], trollhold: [[10, 2.6, 1.1], [14, 1, 1.8]], hive: [[9, 0.4, 1]], rotroot: [[9.6, 1.6, 1]], mudwallow: [[9, 1.2, 1]] };
+/* where a wall stands that the tunnel's own do not cover: [across, out, radius], both sides, or only the one named fourth */
+export const GATE_BLOCKS = { crypt: [[9.6, 1.4, 1.5], [13.2, 3, 1.5], [10.9, 4.9, 0.6]], vaults: [[9.4, 1.2, 2], [12.6, 1.2, 2.2], [9.2, 6.2, 1.5], [9.2, 8.8, 1.3]], unlit: [[9.6, 0.6, 1.2], [10.6, 3, 1.1], [10.6, 5.2, 1.1]], marrow: [[9.4, 0.4, 1.5], [9.6, 5.4, 0.9], [8.6, 7.4, 0.9], [10.6, 3, 1]], wurmhollow: [[9.2, 0, 1.6]], trollhold: [[10, 2.6, 1.1], [14, 1, 1.8]], hive: [[9, 0.4, 1]], rotroot: [[9.6, 1.6, 1]], mudwallow: [[9, 1.2, 1]], warren: [[8.2, 2, 1.15, -1], [10.9, 1.9, 1.15, 1]], burrow: [[8.2, 1.9, 1.5]] };
 export const CLEAR = new Set(['crypt', 'marrow', 'wurmhollow', 'hive']); // no loose boulders over the front of these
 export class Mason {
   constructor(heapOf, world, turn, r, n3) { Object.assign(this, { heapOf, world, turn, r, n3 }); }
@@ -38,6 +38,53 @@ export class Mason {
 }
 const both = (f) => { f(-1); f(1); };
 function bar(k, a, b, w, d, n, w2 = w) { const t = unit(sub(b, a)), s = unit(cross(unit(n), t)), o = unit(cross(t, s)), at = (p, i, j, q) => add(p, mul(s, (i * q) / 2), mul(o, (j * d) / 2)), A = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([i, j]) => at(a, i, j, w)), B = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([i, j]) => at(b, i, j, w2)), uv = k.rect('white', 0.2, 0.2, 0.8, 0.8); k.flat(() => { for (const q of [0, 1, 3]) { const e = (q + 1) % 4; k.face([B[q], B[e], A[e], A[q]], uv, mul(k.tint, q ? 0.72 : 1)); } k.face(A, uv, mul(k.tint, 0.7)); k.face([B[3], B[2], B[1], B[0]], uv, mul(k.tint, 0.9)); }); }
+/* ---------- the two in the quarry, after Unreal's mouths_wild.py; here the one who comes stands at -z ---------- */
+const GOLD = [2.1, 1.05, 0.14], ROPE = [1.0, 0.76, 0.43];
+// rope drawn tight where two logs of thickness r cross at c; d: the way the loops lean
+function lashing(k, c, d, r, turns = 5) {
+  const e = unit(d), w = [-e[1], e[0], 0], N = 10; for (let i = 0; i < turns; i++) { const o = add(c, mul(w, (i - (turns - 1) / 2) * 0.13)), P = Array.from({ length: N + 1 }, (_, j) => { const a = (j / N) * TAU; return add(o, mul(e, Math.cos(a) * (r * 1.42 + 0.05)), [0, 0, Math.sin(a) * (r + 0.05)]); }); k.with({ tint: mul(ROPE, 0.82 + 0.12 * (i % 3)) }, () => { for (let j = 0; j < N; j++) k.tube(P[j], P[j + 1], 0.066, 0.066, 4, 'white'); }); }
+}
+// a box of boards with battens round its edges and a slanting one on each side
+function crate(k, c, h, yaw, col) {
+  const cs = Math.cos(yaw), sn = Math.sin(yaw), at = (x, y, z) => add(c, [x * cs + z * sn, y, -x * sn + z * cs]), [a, b, d] = h, t = 0.07, q = 0.2; k.with({ tint: col }, () => k.box(c, [a * 2, b * 2, d * 2], 'planks', yaw));
+  k.with({ tint: mul(col, 1.2) }, () => { both((i) => both((j) => { k.box(at(i * a, 0, j * d), [q, b * 2 + t, q], 'planks', yaw); k.box(at(0, i * b, j * d), [a * 2 + t, q, q], 'planks', yaw); k.box(at(i * a, j * b, 0), [q, q, d * 2 + t], 'planks', yaw); })); });
+  const n = (x, z) => [x * cs + z * sn, 0, -x * sn + z * cs]; k.with({ tint: mul(col, 1.05) }, () => both((i) => { k.beam(at(-a * 0.86, -b * 0.84, i * (d + 0.02)), at(a * 0.86, b * 0.84, i * (d + 0.02)), 0.19, 0.08, n(0, i), { back: true }); k.beam(at(i * (a + 0.02), -b * 0.84, -d * 0.86), at(i * (a + 0.02), b * 0.84, d * 0.86), 0.19, 0.08, n(i, 0), { back: true }); }));
+}
+// a rat's skull from before: a long nose, two great gnawing teeth, arches of bone beside the eyes
+function ratskull(k, T, c, s) {
+  const A = [1.28, 1.12, 0.84], at = (x, y, z) => add(c, [x * s, y * s, z * s]), dark = [0.05, 0.04, 0.035]; k.blob(at(0, 0.42, 0.45), 0.55 * s, A, 0.76, 10, 6, 0.03); k.with({ tint: A }, () => { k.tube(at(0, 0.4, 0.3), at(0, 0.3, -0.2), 0.42 * s, 0.31 * s, 10, 'white'); k.tube(at(0, 0.3, -0.2), at(0, 0.12, -0.72), 0.31 * s, 0.17 * s, 10, 'white', { cap: 'white' }); });
+  both((e) => { k.blob(at(e * 0.33, 0.4, -0.06), 0.16 * s, dark, 0.95, 8, 5, 0.03); k.blob(at(e * 0.07, 0.17, -0.73), 0.06 * s, dark, 1.1, 6, 4, 0.03); T.curve(k, [at(e * 0.2, 0.1, -0.42), at(e * 0.48, 0.04, -0.14), at(e * 0.6, 0.12, 0.22), at(e * 0.42, 0.26, 0.56)], 0.08 * s, 0.06 * s, A, 6);
+    T.curve(k, [at(e * 0.085, 0.04, -0.62), at(e * 0.085, -0.18, -0.76), at(e * 0.08, -0.42, -0.74), at(e * 0.075, -0.64, -0.6)], 0.078 * s, 0.045 * s, [1.25, 0.72, 0.22], 6); for (let i = 0; i < 3; i++) k.box(at(e * 0.17, 0.0, -0.2 + i * 0.16), [0.08 * s, 0.13 * s, 0.1 * s], 'white'); });
+}
+// cloth on a peeled pole, torn below, with three strokes of a claw
+function clawBanner(k, x, y, z, w, drop, seed) {
+  const N = 8, M = 6, low = (i) => drop * (0.72 + 0.28 * Math.abs(Math.sin(i * 2.3 + seed * 1.7))) + (i % 2 ? 0.28 : 0), P = (i, j, o = 0) => { const v = j / M; return [x + (i / N - 0.5) * 2 * w * (1 - 0.06 * Math.sin(v * 3)), y - v * low(i), z + 0.16 * Math.sin((i / N) * 9 + v * 2 + seed) * Math.min(1, v * 2.5) + o]; }, uv = k.rect('white', 0.2, 0.2, 0.8, 0.8);
+  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const edge = i === 0 || i === N - 1 || j === 0, c = mul([0.74, 0.1, 0.07], (edge ? 0.55 : 1) * (0.82 + 0.3 * Math.sin((i / N) * 9 + j / 3 + seed + 1.2) ** 2)), q = [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)]; k.face(q, uv, c); k.face([...q].reverse(), uv, mul(c, 0.7)); }
+  for (const e of [-1, 0, 1]) for (let j = 0; j < 4; j++) { const g = (t) => { const a = N / 2 + e * 1.9 - (t - 0.5) * 1.5, i = Math.floor(a), v = 0.9 + t * 3.1, j0 = Math.floor(v), A = P(i, j0), B = P(i + 1, j0), C = P(i, j0 + 1), D = P(i + 1, j0 + 1), fx = a - i, fy = v - j0; return add(mul(A, (1 - fx) * (1 - fy)), mul(B, fx * (1 - fy)), mul(C, (1 - fx) * fy), mul(D, fx * fy), [0, 0, -0.06]); }, wd = (t) => 0.02 + 0.13 * Math.sin(Math.PI * Math.min(1, t * 0.9 + 0.1)), a = g(j / 4), b = g((j + 1) / 4), wa = wd(j / 4), wb = wd((j + 1) / 4); k.face([add(a, [-wa, 0, 0]), add(a, [wa, 0, 0]), add(b, [wb, 0, 0]), add(b, [-wb, 0, 0])], uv, [1.1, 0.92, 0.62]); }
+}
+const coin = (k, p, up, r, c) => k.with({ tint: c }, () => k.tube(p, add(p, mul(unit(up), 0.05)), r, r, 7, 'white', { cap: 'white', smooth: false }));
+// the rat king's crown: a band between two mouldings, ten leaves with a ball each, stones in the front
+function crown(k, c, Rx, Rz, s) {
+  const N = 40, at = (a, y, o = 0) => add(c, [Math.cos(a) * (Rx + o + 0.1 * y), y * s, Math.sin(a) * (Rz + o + 0.1 * y)]), uv = k.rect('white', 0.2, 0.2, 0.8, 0.8), tall = (i) => 0.34 + 0.62 * (1 - Math.abs(((i / N) * 10 + 0.5) % 1 - 0.5) * 2) ** 1.5;
+  for (let i = 0; i < N; i++) { const a = (i / N) * TAU, b = ((i + 1) / N) * TAU, q = [at(a, -0.28), at(a, tall(i)), at(b, tall(i + 1)), at(b, -0.28)], l = 0.72 + 0.4 * Math.abs(Math.cos(a * 3 + 0.6)); k.face(q, uv, mul(GOLD, l)); k.face([...q].reverse().map((p) => add(mul(sub(p, c), 0.97), c)), uv, mul(GOLD, 0.4)); k.with({ tint: mul(GOLD, l * 1.12) }, () => { k.tube(at(a, -0.26), at(b, -0.26), 0.12, 0.12, 5, 'white'); k.tube(at(a, 0.24, 0.03), at(b, 0.24, 0.03), 0.085, 0.085, 5, 'white'); }); }
+  for (let i = 0; i < 10; i++) k.blob(at((i / 10) * TAU, 1.0, 0.03), 0.18, mul(GOLD, 1.15), 1, 7, 5, 0.02);
+  [[0.12, 0.75, 0.25], [1.4, 0.08, 0.12], [0.15, 0.3, 1.35], [1.4, 0.08, 0.12], [0.12, 0.75, 0.25]].forEach((col, i) => { const a = -TAU / 4 + (i - 2) * 0.55, p = at(a, 0, 0.05), n = unit([Math.cos(a) / Rx, 0, Math.sin(a) / Rz]); k.with({ tint: mul(GOLD, 0.85) }, () => k.tube(p, add(p, mul(n, 0.09)), 0.31, 0.27, 10, 'white', { cap: 'white' })); k.with({ tint: col }, () => k.tube(add(p, mul(n, 0.08)), add(p, mul(n, 0.2)), 0.22, 0.12, 8, 'white', { cap: 'white', smooth: false })); });
+}
+export const WOODEN = {
+  warren(k, T, { HW, HT, r, pale }) {
+    both((s) => lashing(k, [s * (HW + 0.27), HT * 0.98 + 0.05, 0], [s, 1, 0], 0.42)); both((s) => lashing(k, [s * (HW + 0.27), HT * 0.98 + 0.05, 0], [-s, 1, 0], 0.42));
+    both((s) => { const a = [s * 3.1, HT - 1.75, -0.28], b = [-s * 3.1, HT + 1.0, -0.28 - 0.1 * s]; T.bone(k, a, b, 0.2, [1.28, 1.14, 0.88]); }); ratskull(k, T, [0, HT - 0.45, -0.9], 2.0);
+    k.with({ tint: [1.2, 0.95, 0.7] }, () => both((s) => k.tube([s * (HW - 1.7), HT - 1.35, -0.85], [s * (HW + 1.5), HT - 1.3, -0.85], 0.1, 0.09, 6, 'beam0', { cap: 'end' }))); both((s) => { clawBanner(k, s * (HW - 0.1), HT - 1.4, -0.95, 1.0, 3.6, 3 + s); for (const e of [-1.1, 1.1]) k.with({ tint: ROPE }, () => k.tube([s * (HW - 0.1) + e, HT - 1.3, -0.85], [s * (HW - 0.1) + e * 0.9, HT + 0.05, -0.4], 0.045, 0.045, 4, 'white')); });
+    for (const [x, y, z, h, a, t] of [[-HW - 2.2, 0.75, -2.0, [0.95, 0.8, 0.85], 0.26, 1], [HW + 4.9, 0.7, -1.9, [1.0, 0.75, 0.8], -0.42, 0.88], [HW + 4.7, 2.1, -1.85, [0.68, 0.62, 0.62], 0.21, 1.1]]) crate(k, [x, y, z], h, a, mul(pale, t)); void r;
+  },
+  burrow(k, T, { HW, HT, r }) {
+    const post = (s, y) => [s * (HW + 0.6 - (0.35 * (y + 0.6)) / (HT * 0.98 + 0.6)), y, 0], strap = (c, d, q) => { const a = add(c, mul(d, -0.16)), b = add(c, mul(d, 0.16)); k.with({ tint: GOLD }, () => k.tube(a, b, q, q, 12, 'white')); k.with({ tint: mul(GOLD, 1.15) }, () => { for (const e of [-0.16, 0.16]) k.tube(add(c, mul(d, e - 0.035)), add(c, mul(d, e + 0.035)), q + 0.045, q + 0.045, 12, 'white'); }); };
+    both((s) => { for (const y of [1.6, 3.9, 6.2]) strap(post(s, y), [0, 1, 0], 0.46); for (const x of [2.9, HW + 0.95]) strap([s * x, HT + 0.11 - s * x * 0.013, 0], [1, 0, 0], 0.46); });
+    crown(k, [0, HT + 1.25, -0.25], 2.1, 1.15, 1.75);
+    const tint = () => mul([GOLD, [1.9, 0.9, 0.1], [2.3, 1.3, 0.3], [1.5, 0.7, 0.09]][Math.floor(r() * 4)], 0.8 + 0.3 * r()); both((s) => { const cx = s * (HW + 2.2), cz = -1.9, R = 1.9, H = 1.35, top = (t) => Math.max(0, 1 - t ** 1.7) * H; k.with({ tint: [0.85, 0.42, 0.07] }, () => { for (let j = 0; j < 4; j++) k.tube([cx, top(j / 4 + 0.25) - 0.08, cz], [cx, top(j / 4) - 0.08, cz], R * (j / 4 + 0.25), Math.max(0.02, (R * j) / 4), 12, 'white'); });
+      for (let i = 0; i < 105; i++) { const t = Math.sqrt(r()) * 1.22, a = r() * TAU, sl = t < 1 ? ((1.7 * t ** 0.7 * H) / R) * 0.9 : 0; coin(k, [cx + Math.cos(a) * t * R, top(t) + 0.02, cz + Math.sin(a) * t * R], [Math.cos(a) * sl + (r() - 0.5) * 0.5, 1, Math.sin(a) * sl + (r() - 0.5) * 0.5], 0.15 + 0.04 * r(), tint()); } });
+  },
+};
 /* ---------- the nine ---------- */
 export const GATES = {
   crypt(M, k, T) { // a temple for the dead: four columns, a skull in the gable, hooded mourners with unlit lanterns
