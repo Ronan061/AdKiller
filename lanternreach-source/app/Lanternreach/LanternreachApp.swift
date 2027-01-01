@@ -51,7 +51,8 @@ final class Game: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         view.scrollView.bounces = false
         view.scrollView.contentInsetAdjustmentBehavior = .never
         #if DEBUG
-        view.isInspectableIfPossible()
+        view.isInspectable = true
+        if ProcessInfo.processInfo.arguments.contains("-trial") { Task { await trial(view) } }
         #endif
         view.load(URLRequest(url: home))
         return view
@@ -75,6 +76,27 @@ final class Game: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         if let text = ask["copy"] as? String { UIPasteboard.general.string = text }
     }
 
+    #if DEBUG
+    // test builds only: plays a little by itself and writes down what it found (see ci/iphone.yml)
+    private func trial(_ view: WKWebView) async {
+        let steps = """
+        const w = ms => new Promise(r => setTimeout(r, ms)), t0 = performance.now();
+        while (!window.lanternreach || document.getElementById('title').hidden) { if (performance.now() - t0 > 90000) return JSON.stringify({ stuck: document.body.innerText.slice(0, 200) }); await w(200); }
+        const o = { ready: Math.round(performance.now()), app: __LRAPP.version }, kept = __LRAPP.save ? JSON.parse(__LRAPP.save) : null;
+        o.kept = kept && [kept.lvl, kept.gold]; await document.fonts.ready; o.fonts = [...document.fonts].map(f => f.family + ' ' + f.status);
+        o.code = typeof CompressionStream; o.friends = typeof RTCPeerConnection; o.size = [innerWidth, innerHeight, devicePixelRatio];
+        const g = document.createElement('canvas').getContext('webgl2'); o.webgl2 = !!g;
+        lanternreach.startAs('bram'); await w(3000); o.started = [lanternreach.S.lvl, lanternreach.S.gold];
+        if (!kept) { lanternreach.S.lvl = 9; lanternreach.S.gold = 4321; } lanternreach.persist();
+        let n = 0; const t1 = performance.now(); while (performance.now() - t1 < 8000) { await new Promise(requestAnimationFrame); n++; }
+        o.pictures = Math.round(n / (performance.now() - t1) * 10000) / 10; return JSON.stringify(o);
+        """
+        var said = ""
+        do { said = try await view.callAsyncJavaScript(steps, arguments: [:], in: nil, contentWorld: .page) as? String ?? "nothing" } catch { said = "failed: \(error)" }
+        try? said.write(to: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("trial.txt"), atomically: true, encoding: .utf8)
+    }
+    #endif
+
     // only the game itself is shown here
     func webView(_ view: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void) {
         decisionHandler(action.request.url?.scheme == "lanternreach" ? .allow : .cancel)
@@ -85,10 +107,6 @@ final class Game: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         tellGame()
         view.load(URLRequest(url: home))
     }
-}
-
-private extension WKWebView {
-    func isInspectableIfPossible() { if #available(iOS 16.4, *) { isInspectable = true } }
 }
 
 /// Hands the game its own files out of the app.

@@ -1,4 +1,4 @@
-# builds the iPhone app on one of GitHub's Macs, starts it in a simulated iPhone and keeps pictures. Runs only when started by hand.
+# builds the iPhone app on one of GitHub's Macs, plays it briefly in a simulated iPhone and keeps pictures. Runs only when started by hand.
 name: iPhone app
 on: workflow_dispatch
 permissions:
@@ -7,23 +7,34 @@ jobs:
   iphone:
     runs-on: macos-26
     timeout-minutes: 30
+    env: { PHONE: iPhone 17, APP: io.github.ronan061.lanternreach, MADE: out/Build/Products/Debug-iphonesimulator/Lanternreach.app }
     steps:
       - uses: actions/checkout@v4
       - name: Build
         run: |
           xcodebuild -version
-          xcodebuild -project lanternreach-source/app/Lanternreach.xcodeproj -scheme Lanternreach -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath out CODE_SIGNING_ALLOWED=NO build | tail -40
-          exit ${PIPESTATUS[0]}
-      - name: Run in a simulated iPhone
+          (xcrun simctl boot "$PHONE" || true) &
+          set -o pipefail
+          xcodebuild -project lanternreach-source/app/Lanternreach.xcodeproj -scheme Lanternreach -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath out CODE_SIGNING_ALLOWED=NO build | grep -E "error|warning|BUILD" | sort -u | tee -a build.txt || { grep error build.txt | head -5 | sed "s|^|::error::|"; exit 1; }
+          ls -la "$MADE"
+      - name: Build as for a real iPhone, unsigned
         run: |
-          mkdir -p shots; P='iPhone 17'
-          xcrun simctl boot "$P"; xcrun simctl bootstatus "$P" -b
-          xcrun simctl install "$P" out/Build/Products/Debug-iphonesimulator/Lanternreach.app
-          ls -la out/Build/Products/Debug-iphonesimulator/Lanternreach.app
-          xcrun simctl launch "$P" io.github.ronan061.lanternreach
-          for s in 10 30 60; do sleep 20; xcrun simctl io "$P" screenshot shots/at-$s.png; done
-          xcrun simctl spawn "$P" log show --last 3m --predicate 'process == "Lanternreach"' --style compact | tail -60 > shots/log.txt || true
-          xcrun simctl spawn "$P" launchctl list | grep -i lanternreach
+          set -o pipefail
+          xcodebuild -project lanternreach-source/app/Lanternreach.xcodeproj -scheme Lanternreach -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath out2 CODE_SIGNING_ALLOWED=NO build | grep -E "error|warning|BUILD" | sort -u | tee -a build.txt || { grep error build.txt | head -5 | sed "s|^|::error::|"; exit 1; }
+      - name: Play, close, and play again
+        run: |
+          mkdir -p shots; xcrun simctl bootstatus "$PHONE" -b | tail -1
+          xcrun simctl install "$PHONE" "$MADE"
+          for n in 1 2; do
+            xcrun simctl launch "$PHONE" $APP -trial
+            F="$(xcrun simctl get_app_container "$PHONE" $APP data)/Documents/trial.txt"
+            for i in $(seq 1 60); do [ -f "$F" ] && break; [ $i = 3 ] && xcrun simctl io "$PHONE" screenshot shots/$n-start.png; sleep 3; done
+            xcrun simctl io "$PHONE" screenshot shots/$n-play.png
+            [ -f "$F" ] || { echo "::error::no answer from the game"; exit 1; }
+            mv "$F" shots/$n.txt; echo "::notice title=Trial $n::$(cat shots/$n.txt)"
+            xcrun simctl terminate "$PHONE" $APP; sleep 2
+          done
+          grep -q '"kept":\[9,4321\]' shots/2.txt && echo "::notice::heroes kept" || { echo "::error::heroes lost"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: iphone, path: shots, retention-days: 7 }
+        with: { name: iphone, path: shots, retention-days: 7, if-no-files-found: ignore }
