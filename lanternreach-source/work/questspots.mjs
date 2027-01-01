@@ -1,0 +1,3 @@
+// does every quest thing stand where it stood? node work/questspots.mjs <old> <new>
+import { open, sleep } from '../tests/harness.mjs'; const get = async root => { const h = await open({ width: 640, height: 360 }, 1, root); await h.p.goto(h.url('lanternreach.html?local=1')); await h.p.waitForFunction(() => window.lanternreach && !document.getElementById('title').hidden, { timeout: 60000 }); const r = await h.p.evaluate(() => lanternreach.qnodes.map(n => [n.q.id, n.i, n.nd.kind, n.x, n.z].join())); await h.close(); return r; };
+const [a, b] = await Promise.all([get(process.argv[2]), get(process.argv[3])]); console.log('QUEST SPOTS', a.length, b.length, 'different', a.filter((x, i) => x !== b[i]).length); process.exit(0);

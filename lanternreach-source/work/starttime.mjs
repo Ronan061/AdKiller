@@ -1,0 +1,4 @@
+// how long until the title is there: node work/starttime.mjs <build> [app]
+import { open } from '../tests/harness.mjs'; const h = await open({ width: 390, height: 844 }, 2, process.argv[2]); if (process.argv[3]) await h.p.evaluateOnNewDocument(() => { window.__LRAPP = { version: '1.0', save: '' }; });
+await h.p.evaluateOnNewDocument(() => { const t = setInterval(() => { const e = document.getElementById('title'); if (window.lanternreach && e && !e.hidden) { window.__t = Math.round(performance.now()); clearInterval(t); } }, 20); });
+await h.p.goto(h.url('lanternreach.html?local=1'), { waitUntil: 'domcontentloaded' }); await h.p.waitForFunction(() => window.__t, { timeout: 60000 }); console.log(process.argv[3] || 'web', await h.p.evaluate(() => [window.__t, performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd | 0, performance.getEntriesByType('longtask').length])); await h.close(); process.exit(0);

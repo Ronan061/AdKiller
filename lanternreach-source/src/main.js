@@ -731,6 +731,7 @@ const qnodes = [];
     const twin = q.old ? qnodes.filter(n => n.nd === nd) : []; if (twin.length) { twin.forEach((t, i) => qnodes.push({ q, nd, i: i + base, x: t.x, z: t.z, g: null, t: 0, on: false, done: false })); return; } // the same spots as the errand it took over
     const r = rng(hash(q.id + ':' + ni)), pts = [];
     const wet = nd.kind === 'flower' && nd.x < -100 * K;
+    const close = m => o => Math.hypot(o.x - nd.x, o.z - nd.z) < nd.r + m, takenBy = taken.filter(close(3.1)), folk = NPCS.filter(close(6.7)); // Jan 1: only those who can be in the way at all, asked thousands of times at every start
     // Dec 20: three times the spots to pick from in the south
     const cnt = nd.r !== 0 && nd.x < CAVE_X0 && UP(nd.x, nd.z)[1] > Z0 ? nd.n * 3 : nd.n;
     if (nd.city) for (const [a, d] of nd.at) pts.push(spotIn(nd, [a, d])); // a place in Frostwatch or Sunspan
@@ -740,12 +741,12 @@ const qnodes = [];
       if ((wet ? h < -0.7 : h < 0.12) || CITY.near(x, z, 8) || SUN.near(x, z, 8) || deep(x, z) || !inBounds(x, z, 176)) continue;
       const [cx, cz] = collide(x, z, 1.0); if (Math.hypot(cx - x, cz - z) > 0.01) continue;
       const gap = t < 300 * (cnt / nd.n) ? 4.5 : 2.5;
-      if (pts.some(([px, pz]) => Math.hypot(px - x, pz - z) < gap) || taken.some(o => Math.hypot(o.x - x, o.z - z) < 3) || NPCS.some(o => (q.tale || !o.late) && Math.hypot(o.x - x, o.z - z) < 6.6)) continue; // late: somebody who came with a story; the older quests' things stay where they were
+      if (pts.some(([px, pz]) => Math.hypot(px - x, pz - z) < gap) || takenBy.some(o => Math.hypot(o.x - x, o.z - z) < 3) || folk.some(o => (q.tale || !o.late) && Math.hypot(o.x - x, o.z - z) < 6.6)) continue; // late: somebody who came with a story; the older quests' things stay where they were
       pts.push([x, z]);
     }
     if (q.tale && !nd.city && nd.r && pts.length < nd.n) for (let t = 0; t < 3000 && pts.length < nd.n + 2; t++) { // a crowded place (Pike's camp): stand closer to other quests' things rather than come up short
       const a = r() * 6.283, rr = Math.sqrt(r()) * nd.r, x = nd.x + Math.cos(a) * rr, z = nd.z + Math.sin(a) * rr; if (hAt(x, z) < 0.12 || deep(x, z)) continue; const [cx, cz] = collide(x, z, 0.8); if (Math.hypot(cx - x, cz - z) > 0.01) continue;
-      if (pts.some(([px, pz]) => Math.hypot(px - x, pz - z) < 2.5) || taken.some(o => Math.hypot(o.x - x, o.z - z) < 1.2) || NPCS.some(o => Math.hypot(o.x - x, o.z - z) < 3)) continue; pts.push([x, z]); }
+      if (pts.some(([px, pz]) => Math.hypot(px - x, pz - z) < 2.5) || takenBy.some(o => Math.hypot(o.x - x, o.z - z) < 1.2) || folk.some(o => Math.hypot(o.x - x, o.z - z) < 3)) continue; pts.push([x, z]); }
     pts.forEach(([x, z], i) => { taken.push({ x, z }); qnodes.push({ q, nd, i: i + base, x, z, g: null, t: 0, on: false, done: false }); });
   });
 }

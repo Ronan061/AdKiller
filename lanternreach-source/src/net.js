@@ -1,7 +1,8 @@
 // Dec 22: playing together. One phone hosts a room with a short code and the others join it.
 // Phones talk straight to each other (WebRTC); the free public PeerJS service only helps them find each other.
 // The host passes every message on, so each phone keeps one link (a star), which suits up to 10 players.
-import { Peer } from 'peerjs';
+// Jan 1: fetched from the bundle only when somebody plays together. Starting it up checks what the browser can do, which took a whole second of every start
+const newPeer = (...a) => { const { Peer } = require('peerjs'); return new Peer(...a); };
 
 export const MAX_PLAYERS = 10;
 const PREFIX = 'lanternreach-v1-';
@@ -42,7 +43,7 @@ export function makeNet() {
   // ---------- hosting ----------
   function host(info, tries = 0) {
     reset(); N.info = info; N.err = ''; N.state = 'connecting'; N.isHost = true; N.code = newCode(); emit('status');
-    peer = new Peer(PREFIX + N.code, peerOptions());
+    peer = newPeer(PREFIX + N.code, peerOptions());
     peer.on('open', id => {
       N.me = N.hostId = id; N.state = 'on'; N.roster.set(id, info); emit('status'); emit('joined', id, info);
       tick = setInterval(hostTick, 100);
@@ -96,7 +97,7 @@ export function makeNet() {
   function join(code, info) {
     reset(); code = cleanCode(code); N.info = info; N.err = ''; N.code = code; N.state = 'connecting'; emit('status');
     let welcomed = false;
-    peer = new Peer(peerOptions());
+    peer = newPeer(peerOptions());
     const giveUp = setTimeout(() => { if (!welcomed && N.state === 'connecting') fail(`Couldn't connect to game ${code}. Check the code, and that the host still has the game open.`); }, 20000);
     peer.on('open', id => {
       N.me = id;
