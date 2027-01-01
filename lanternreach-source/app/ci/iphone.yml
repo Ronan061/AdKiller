@@ -9,7 +9,7 @@ permissions:
 jobs:
   iphone:
     runs-on: ${{ inputs.phone == 'iPhone Duo' && 'xcode-27' || 'macos-26' }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     env: { NAME: "${{ inputs.phone }}", APP: io.github.ronan061.lanternreach, MADE: out/Build/Products/Debug-iphonesimulator/Lanternreach.app }
     steps:
       - uses: actions/checkout@v5
@@ -42,6 +42,17 @@ jobs:
             xcrun simctl terminate "$PHONE" $APP; sleep 2
           done
           grep -q '"kept":\[9,4321\]' shots/2.txt && echo "::notice::heroes kept" || { echo "::error::heroes lost"; exit 1; }
+      - name: Check the code
+        run: |
+          set -o pipefail
+          xcodebuild -project lanternreach-source/app/Lanternreach.xcodeproj -scheme Lanternreach -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath out CODE_SIGNING_ALLOWED=NO analyze | grep -E "error:|warning:|ANALYZE" | sort -u | tee found.txt
+          grep -E "error:|warning:" found.txt | head -8 | sed "s|^|::warning title=Code check::|" || true
+      - name: Play by tapping
+        run: |
+          xcrun simctl uninstall "$PHONE" $APP || true
+          set +e; xcodebuild -project lanternreach-source/app/Lanternreach.xcodeproj -scheme Lanternreach -destination "id=$PHONE" -derivedDataPath out CODE_SIGN_IDENTITY=- -resultBundlePath shots/tapping.xcresult test > tap.txt 2>&1; R=$?
+          grep -E "error:|Test Case .*(passed|failed)|TEST (SUCC|FAIL)" tap.txt | sort -u | head -8 | sed "s|^|::notice title=Tapping::|"; [ $R = 0 ] || tail -25 tap.txt
+          xcrun xcresulttool export attachments --path shots/tapping.xcresult --output-path shots/tapping && rm -rf shots/tapping.xcresult; exit $R
       - uses: actions/upload-artifact@v5
         if: always()
         with: { name: iphone, path: shots, retention-days: 7, if-no-files-found: ignore }

@@ -15,6 +15,9 @@
 		1FCC45B94B56850AA185ED65 /* Assets.xcassets */ = {isa = PBXBuildFile; fileRef = 241F7CADC15AD7D2686B7090; };
 		112D3BF97E4A0B87430C1180 /* PrivacyInfo.xcprivacy */ = {isa = PBXBuildFile; fileRef = CFD0EC385EED8CAC4AC43D5F; };
 		7C8E45CADF3898ECD46E3076 /* fonts */ = {isa = PBXBuildFile; fileRef = 080021AD6D02EC06106ADA01; };
+		4EED0B79CF4A6BE95B0E6E5E /* PlayTests.swift */ = {isa = PBXBuildFile; fileRef = 361701D5FD2CEB8A7732D72E; };
+		361701D5FD2CEB8A7732D72E /* PlayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayTests.swift; sourceTree = "<group>"; };
+		71F815723DE359268FC9A062 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LanternreachUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		9C8FA1CB49AEDBC4427D966F /* LanternreachApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LanternreachApp.swift"; sourceTree = "<group>"; };
 		733C70A6C4918F37B0368C82 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info.plist"; sourceTree = "<group>"; };
 		241F7CADC15AD7D2686B7090 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets.xcassets"; sourceTree = "<group>"; };
@@ -29,7 +32,13 @@
 		F1F7DBC47780401320EFAE67 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Lanternreach.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E5C79DA2D4896C4BBA8A6EFD = {
 			isa = PBXGroup;
-			children = (040C9BB9C84231F96B46EE24, 9D5793FCA60AF8830179D783, 6B40AE4C06B9E2C7F1159806);
+			children = (040C9BB9C84231F96B46EE24, 9D5793FCA60AF8830179D783, D410BF0A253E72FB2815CA2F, 6B40AE4C06B9E2C7F1159806);
+			sourceTree = "<group>";
+		};
+		D410BF0A253E72FB2815CA2F = {
+			isa = PBXGroup;
+			children = (361701D5FD2CEB8A7732D72E);
+			path = LanternreachUITests;
 			sourceTree = "<group>";
 		};
 		040C9BB9C84231F96B46EE24 = {
@@ -46,7 +55,7 @@
 		};
 		6B40AE4C06B9E2C7F1159806 = {
 			isa = PBXGroup;
-			children = (F1F7DBC47780401320EFAE67);
+			children = (F1F7DBC47780401320EFAE67, 71F815723DE359268FC9A062);
 			name = Products;
 			sourceTree = "<group>";
 		};
@@ -67,6 +76,41 @@
 			buildActionMask = 2147483647;
 			files = ();
 			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2C204AD98D343CEEC8C029AB = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (4EED0B79CF4A6BE95B0E6E5E);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AF725FDAD07B53EBA58D2F7F = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9CC6E6F34454247FF5484AFF = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D31DAACD2D8DFB46C11DCDB2;
+			proxyType = 1;
+			remoteGlobalIDString = D567F5DB9B4149E291C7B963;
+			remoteInfo = Lanternreach;
+		};
+		18564BC9A277908887F412FF = {
+			isa = PBXTargetDependency;
+			target = D567F5DB9B4149E291C7B963;
+			targetProxy = 9CC6E6F34454247FF5484AFF;
+		};
+		D384A8E77D68E9134534119D /* LanternreachUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EE372C2F2F79A3DF31CF6CA2;
+			buildPhases = (2C204AD98D343CEEC8C029AB, AF725FDAD07B53EBA58D2F7F);
+			buildRules = ();
+			dependencies = (18564BC9A277908887F412FF);
+			name = LanternreachUITests;
+			productName = LanternreachUITests;
+			productReference = 71F815723DE359268FC9A062;
+			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 		D567F5DB9B4149E291C7B963 /* Lanternreach */ = {
 			isa = PBXNativeTarget;
@@ -93,7 +137,7 @@
 			productRefGroup = 6B40AE4C06B9E2C7F1159806;
 			projectDirPath = "";
 			projectRoot = "";
-			targets = (D567F5DB9B4149E291C7B963);
+			targets = (D567F5DB9B4149E291C7B963, D384A8E77D68E9134534119D);
 		};
 		2DE844559415AB70CC6D954D /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -158,6 +202,32 @@
 			};
 			name = Release;
 		};
+		CE5CD77E02A082E8F2148284 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = "Automatic";
+				CURRENT_PROJECT_VERSION = "1";
+				GENERATE_INFOPLIST_FILE = "YES";
+				MARKETING_VERSION = "1.0";
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.ronan061.lanternreach.uitests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = "Lanternreach";
+			};
+			name = Debug;
+		};
+		8D9FA1EAD1D5A0E849BB4163 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = "Automatic";
+				CURRENT_PROJECT_VERSION = "1";
+				GENERATE_INFOPLIST_FILE = "YES";
+				MARKETING_VERSION = "1.0";
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.ronan061.lanternreach.uitests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = "Lanternreach";
+			};
+			name = Release;
+		};
 		A97E1A09E8D5C31973D8E624 = {
 			isa = XCConfigurationList;
 			buildConfigurations = (2DE844559415AB70CC6D954D, 4653D5A9C0952218B0E6FB27);
@@ -167,6 +237,12 @@
 		B1F6A7B197EFE7310062A81A = {
 			isa = XCConfigurationList;
 			buildConfigurations = (776888CFC88550AE49FAA945, 10111B709EF941D6BD5A84F2);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		EE372C2F2F79A3DF31CF6CA2 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (CE5CD77E02A082E8F2148284, 8D9FA1EAD1D5A0E849BB4163);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
