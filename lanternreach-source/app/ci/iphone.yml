@@ -1,18 +1,23 @@
 # builds the iPhone app on one of GitHub's Macs, plays it briefly in a simulated iPhone and keeps pictures. Runs only when started by hand.
 name: iPhone app
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      phone: { description: Which iPhone, type: choice, options: [iPhone Duo, iPhone 17], default: iPhone Duo }
 permissions:
   contents: read
 jobs:
   iphone:
-    runs-on: macos-26
+    runs-on: ${{ inputs.phone == 'iPhone Duo' && 'xcode-27' || 'macos-26' }}
     timeout-minutes: 30
-    env: { PHONE: iPhone 17, APP: io.github.ronan061.lanternreach, MADE: out/Build/Products/Debug-iphonesimulator/Lanternreach.app }
+    env: { NAME: "${{ inputs.phone }}", APP: io.github.ronan061.lanternreach, MADE: out/Build/Products/Debug-iphonesimulator/Lanternreach.app }
     steps:
       - uses: actions/checkout@v5
       - name: Build
         run: |
           xcodebuild -version
+          xcrun simctl list devices available | grep -E "^-- iOS|^ *$NAME \("
+          PHONE=$(xcrun simctl list devices available | grep -E "^ *$NAME \(" | head -1 | grep -oE '[0-9A-F-]{36}'); echo "PHONE=$PHONE" >> $GITHUB_ENV
           (xcrun simctl boot "$PHONE" || true) &
           set -o pipefail
           xcodebuild -project lanternreach-source/app/Lanternreach.xcodeproj -scheme Lanternreach -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath out CODE_SIGNING_ALLOWED=NO build | grep -E "error|warning|BUILD" | sort -u | tee -a build.txt || { grep error build.txt | head -5 | sed "s|^|::error::|"; exit 1; }
@@ -25,11 +30,13 @@ jobs:
         run: |
           mkdir -p shots; xcrun simctl bootstatus "$PHONE" -b | tail -1
           xcrun simctl install "$PHONE" "$MADE"
+          xcrun simctl io "$PHONE" enumerate > shots/screens.txt 2>&1 || true
           for n in 1 2; do
             xcrun simctl launch "$PHONE" $APP -trial
             F="$(xcrun simctl get_app_container "$PHONE" $APP data)/Documents/trial.txt"
             for i in $(seq 1 75); do [ -f "$F" ] && break; [ $i = 3 ] && xcrun simctl io "$PHONE" screenshot shots/$n-start.png; sleep 3; done
             xcrun simctl io "$PHONE" screenshot shots/$n-play.png
+            xcrun simctl io "$PHONE" screenshot --display=external shots/$n-other.png || true
             [ -f "$F" ] || { echo "::error::no answer from the game"; exit 1; }
             mv "$F" shots/$n.txt; echo "::notice title=Trial $n::$(cat shots/$n.txt)"
             xcrun simctl terminate "$PHONE" $APP; sleep 2

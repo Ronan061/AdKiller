@@ -5,7 +5,7 @@ The app is the same game as the website, packed inside. It needs no internet, ex
 ## Put it on your phone
 You need a Mac, a cable, and an Apple account. A free one is enough for this.
 
-1. On the Mac, install **Xcode** from the App Store and open it once. Xcode 26.6 needs macOS 26.2 or later; Xcode 26.3 also runs on macOS 15.6. Let it install the iOS part when it asks.
+1. On the Mac, install **Xcode** from the App Store and open it once. For an iPhone Duo you need Xcode 27.1 or later, which needs macOS 26.6 or later. For other iPhones Xcode 26.3 is enough, which also runs on macOS 15.6. Let it install the iOS part when it asks.
 2. Download this repository: the green **Code** button on its GitHub page, then **Download ZIP**. Unpack it. Keep the folders as they are: the app takes the game from the top folder.
 3. Open `lanternreach-source/app/Lanternreach.xcodeproj`.
 4. Xcode > Settings > Accounts: add your Apple account.

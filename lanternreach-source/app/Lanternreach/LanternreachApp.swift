@@ -89,7 +89,7 @@ final class Game: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         while (!window.lanternreach || document.getElementById('title').hidden) { await w(200); }
         const o = window.__trial; o.step = "title"; o.ready = Math.round(performance.now()); o.app = __LRAPP.version; const kept = __LRAPP.save ? JSON.parse(__LRAPP.save) : null;
         o.kept = kept && [kept.lvl, kept.gold]; await document.fonts.ready; o.fonts = [...document.fonts].map(f => f.family + ' ' + f.status);
-        o.code = typeof CompressionStream; o.friends = typeof RTCPeerConnection; o.size = [innerWidth, innerHeight, devicePixelRatio];
+        o.code = typeof CompressionStream; o.friends = typeof RTCPeerConnection; o.size = [innerWidth, innerHeight, devicePixelRatio, screen.width, screen.height]; const s = getComputedStyle(Object.assign(document.body.appendChild(document.createElement('div')), { style: 'position:fixed;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)' })); o.edges = s.padding;
         const g = document.createElement('canvas').getContext('webgl2'); o.webgl2 = !!g;
         o.step = 'starting'; lanternreach.startAs('bram'); await w(3000); o.step = 'playing'; o.started = [lanternreach.S.lvl, lanternreach.S.gold];
         if (!kept) { lanternreach.S.lvl = 9; lanternreach.S.gold = 4321; } lanternreach.persist();
