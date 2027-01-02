@@ -10,7 +10,7 @@ import { blaze } from './fires.js';
 import { bone, skull } from './skulls.js';
 import { cap, coral, caps, clam, eggs } from './growths.js';
 import { ratSeat, tent } from './ratcamp.js';
-import { tomb, idol, husk, drape } from './statues.js';
+import { tomb, idol, husk, drape, shelf, drips } from './statues.js';
 import { ROOM_LAMP, makeRooms, roomScale, roomSize } from './rooms.js';
 
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
@@ -137,7 +137,7 @@ const TRIM = {
   planks(k, { r }) { k.with({ tint: PALE }, () => { for (let i = 0; i < 5; i++) k.beam([-1.2 + i * 0.56, -0.2, 0.55 - 0.02 * i], [-1.2 + i * 0.56 + (r() - 0.5) * 0.15, 2.7 + r() * 1.1, 0.12], 0.46, 0.09, Z, { back: true, segs: 2 }); }); k.with({ tint: WOOD }, () => { k.beam([-1.6, 1.9, 0.42], [1.5, 2.1, 0.38], 0.2, 0.14, Z, { back: true }); k.beam([-1.6, 0.7, 0.62], [1.5, 0.6, 0.6], 0.2, 0.14, Z, { back: true }); }); if (r() < 0.6) k.lantern([0.3, 2.6, 0.4], Z); },
   shards(k, { r, cols }) { for (let i = 0; i < 6; i++) { const x = (i - 2.5) * 0.48, h = 1 + r() * 2 + (i === 2 ? 1.3 : 0); shard(k, [x, -0.2, 0.2], [x + (r() - 0.5) * 0.8, h, 0.75 + r() * 0.5], 0.14 + h * 0.08, cols); } },
   icefall(k, { r, cols }) { for (let i = 0; i < 9; i++) { const x = (i - 4) * 0.36, l = 2 + r() * 3.5, y = 7 + r() * 1.5; shard(k, [x, y, 0.3 + r() * 0.2], [x, y - l, 0.4 + r() * 0.2], 0.2 + r() * 0.1, [mul(cols[0], 0.8), cols[0]]); } },
-  shelf(k, { r, cols }) { k.with({ tint: [0.85, 0.85, 0.95] }, () => { k.stone([0, 1.4, 0.25], [1.9, 0.22, 0.6], 0, 0.04); for (const s of [-1, 1]) k.stone([s * 0.7, 1.15, 0.2], [0.24, 0.32, 0.4], 0, 0.05); k.stone([0, 3.0, 0.2], [2.1, 0.24, 0.44], 0, 0.05); for (const s of [-1, 1]) k.stone([s * 0.98, 2.2, 0.15], [0.26, 1.4, 0.34], 0, 0.05); }); k.with({ tint: [0.1, 0.09, 0.12] }, () => k.box([0, 2.2, 0.1], [1.75, 1.42, 0.05], WHITE, 0, 'z')); skull(k, [-0.45, 1.5, 0.28], 1.1, (r() - 0.5) * 0.7); if (r() < 0.6) skull(k, [0.05, 1.5, 0.25], 1, 0.4); candle(k, [0.52, 1.5, 0.3], 0.3, cols); candle(k, [0.72, 1.5, 0.36], 0.16, cols); },
+  shelf: (k, a) => shelf(k, { ...a, candle, skull }),
   drape,
   tomb: (k, a) => tomb(k, { ...a, candle }),
   coral,
@@ -150,7 +150,7 @@ const TRIM = {
   skulls(k, { r }) { let n = 0; for (let y = 0; y < 4; y++) for (let i = 0; i < 5 - y; i++, n++) skull(k, [(i - (4 - y) / 2) * 0.52 + (r() - 0.5) * 0.08, y * 0.4, 0.45 - y * 0.05 + (r() - 0.5) * 0.12], 1.3, (r() - 0.5) * 0.9, mul([1.38, 1.24, 0.96], 0.75 + r() * 0.3), true); for (const s of [-1, 1]) bone(k, [s * 1.5, 0.08, 0.5], [s * 0.7, 0.12, 1.1], 0.07); },
   ribs(k) { for (let i = 0; i < 6; i++) { const x = -1.6 + i * 0.64, s = 1 - Math.abs(i - 2.5) * 0.12; curve(k, [[x, -0.1, 1.25], [x - 0.05, 1.3 * s, 1.5], [x - 0.1, 2.5 * s, 1.2], [x - 0.12, 3.1 * s, 0.5], [x - 0.12, 3.2 * s, -0.1]], 0.1, 0.15, [1.5, 1.42, 1.2], 6); } },
   husk,
-  drips(k, { r, cols }) { for (let i = 0; i < 7; i++) { const x = (i - 3) * 0.5 + (r() - 0.5) * 0.2, y = 5.5 + r() * 2.5, l = 1 + r() * 3.4, q = 0.1 + r() * 0.09; k.with({ glow: true, tint: mul(cols[0], 0.55 + r() * 0.3) }, () => { k.tube([x, y, 0.2], [x, y - l, 0.42], q * 1.6, q * 0.55, 6, WHITE); k.blob([x, y - l, 0.42], q, mul(cols[0], 1.05), 1.5, 6, 4, 0.02); }); } k.with({ glow: true }, () => { k.blob([0.2, 0.03, 0.85], 0.9, mul(cols[0], 0.42), 0.09, 10, 3, 0.12); }); },
+  drips,
   lamps(k, { r, cols, h = 9 }) { for (let i = 0; i < 4; i++) { const x = (i - 1.5) * 0.85, y = 3 + r() * 2.8; chain(k, [x, Math.min(h, 8.6), 0.8], [x, y + 0.35, 0.8]); lampCase(k, [x, y, 0.8], 0.9 + r() * 0.4, r() < 0.16 ? cols[0] : null); } },
   ring(k, { cols }) { k.with({ tint: [0.95, 0.9, 0.9] }, () => { const n = 12; for (let i = 0; i < n; i++) { const a = (i / n) * TAU, b = ((i + 1) / n) * TAU; k.beam([Math.cos(a) * 1.7, 0, Math.sin(a) * 1.7], [Math.cos(b) * 1.7, 0, Math.sin(b) * 1.7], 0.16, 0.1, Y, { back: true, ends: false }); } for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU; k.beam([Math.cos(a) * 1.7, 0, Math.sin(a) * 1.7], [0, 1.4, 0], 0.05, 0.05, Y, { back: true, ends: false }); } }); chain(k, [0, 5, 0], [0, 1.4, 0]); for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU + 0.2; candle(k, [Math.cos(a) * 1.7, 0.05, Math.sin(a) * 1.7], 0.26, cols); } },
 };
