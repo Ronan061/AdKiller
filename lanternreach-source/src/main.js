@@ -827,6 +827,7 @@ function layoutJump() {
   if (Math.abs((cur[0] || 0) - r) > 2 || Math.abs((cur[1] || 0) - y) > 2) { j._lay = [r, y]; document.documentElement.style.setProperty('--jb', y + jh + 'px'); j.style.right = (W - r) + 'px'; j.style.top = y + 'px'; }
   { const mb = $('mountB'), mr = (W - r + jw + 10) + 'px', mt = y + 'px'; if (mb.style.right !== mr) mb.style.right = mr; if (mb.style.top !== mt) mb.style.top = mt; } // the ride button sits just left of Jump
 }
+if (window.ResizeObserver) new ResizeObserver(() => { const h = $('mmw').offsetHeight; if (h) { document.documentElement.style.setProperty('--mmh', h + 'px'); layT = 0; } }).observe($('mmw')); // a long name under the map takes two lines: the quest line stays below the buttons
 function renderTracker() {
   layT = 0;
   const box = $('qt'); box.textContent = '';

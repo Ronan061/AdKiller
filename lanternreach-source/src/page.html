@@ -53,7 +53,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .ib svg{width:22px;height:22px}
 .ibrow{display:flex;gap:6px}
 /* quest tracker */
-#qt{position:absolute;right:calc(var(--sr) + 10px);top:calc(var(--st) + 196px);width:min(200px,44vw);display:flex;flex-direction:column;gap:6px;pointer-events:none}
+#qt{position:absolute;right:calc(var(--sr) + 10px);top:calc(var(--st) + max(196px,18px + var(--mmh,0px)));width:min(200px,44vw);display:flex;flex-direction:column;gap:6px;pointer-events:none}
 #qt .q{font-size:12px;line-height:1.25;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.8);text-align:right}
 #qt .q b{display:block;color:var(--gold2);font:700 12px/1.2 Outfit,sans-serif}
 #qt .q.done b{color:var(--green)}
