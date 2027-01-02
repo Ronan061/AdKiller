@@ -29,6 +29,7 @@ const CSS = `
 #stwh{position:fixed;left:0;right:0;top:19%;padding:26px 12vw;background:radial-gradient(ellipse at center,rgba(8,5,20,.62),rgba(8,5,20,0) 68%);text-align:center;pointer-events:none;z-index:9;opacity:0;transition:opacity .9s;font:600 clamp(16px,2.5vw,23px)/1.45 Cinzel,Georgia,serif;color:#e6deff;text-shadow:0 0 18px rgba(120,90,255,.9),0 1px 3px #000,0 0 40px #000}
 #stwh.on{opacity:1}
 @media (min-height:501px){html:not(.pc) #stwh{top:max(19%,calc(var(--st) + 210px))}}
+@media (max-height:500px){html:not(.pc) #stwh{top:calc(var(--st) + 84px);padding:12px 32vw 12px 10vw}} /* a phone on its side: under the buttons and the quest */
 body.sthush #big{opacity:0!important}
 #stveil{position:fixed;inset:0;background:#fff3cf;opacity:0;pointer-events:none;z-index:8;transition:opacity 1.6s}
 .qopt.ask{background:rgba(150,130,230,.12);border-color:rgba(170,150,255,.35);font-weight:500}
