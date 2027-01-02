@@ -1,8 +1,8 @@
 // What grows along the dungeons' walls, after Unreal's lamps_wild.py and props_wild.py: coral, mushrooms, the giant clam and eggs. All stand at the wall (z = 0) and face the room (+z).
 import { add, mul, sub, unit, lin } from './village-kit.js';
 const TAU = Math.PI * 2, WHITE = 'white', mix = (a, b, t) => a.map((q, i) => q + (b[i] - q) * t), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const flat = (k) => k.rect(WHITE, 0.5, 0.5, 0.5, 0.5); // one point of the picture: its grain would repeat in every facet and show as patchwork
-const skin = (k, R, C) => { const uv = flat(k), n = R[0].length; for (let j = 0; j + 1 < R.length; j++) for (let i = 0; i < n; i++) { const q = (i + 1) % n; k.face([R[j][q], R[j][i], R[j + 1][i], R[j + 1][q]], uv, [C[j][q], C[j][i], C[j + 1][i], C[j + 1][q]]); } }; // rings from foot to top, a colour for every point
+export const flat = (k) => k.rect(WHITE, 0.5, 0.5, 0.5, 0.5); // one point of the picture: its grain would repeat in every facet and show as patchwork
+export const skin = (k, R, C) => { const uv = flat(k), n = R[0].length; for (let j = 0; j + 1 < R.length; j++) for (let i = 0; i < n; i++) { const q = (i + 1) % n; k.face([R[j][q], R[j][i], R[j + 1][i], R[j + 1][q]], uv, [C[j][q], C[j][i], C[j + 1][i], C[j + 1][q]]); } }; // rings from foot to top, a colour for every point
 const same = (c, n) => Array.from({ length: n }, () => c);
 export const stem = (k, P, r0, r1, lo, hi, tip, n = 5) => { // one bent branch with a rounded, glowing bud
   const m = P.length - 1, R = P.map((p, j) => { const d = unit(sub(P[Math.min(m, j + 1)], P[Math.max(0, j - 1)])), x = unit([d[1], -d[0], 0.001]), y = cross(x, d), q = r0 + (r1 - r0) * (j / m); return Array.from({ length: n }, (_, i) => add(p, mul(x, Math.cos((i / n) * TAU) * q), mul(y, Math.sin((i / n) * TAU) * q))); });
