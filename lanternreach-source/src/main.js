@@ -71,7 +71,7 @@ const slotOf = (b, d) => d < 0 ? b : 4 + b * 4 + d;
 const slotName = i => desk.pc ? 'key ' + keyLabel(i) : i < 4 ? 'button ' + (i + 1) : 'button ' + (((i - 4) >> 2) + 1) + ', swipe ' + DIRS[(i - 4) & 3];
 const fresh = (hero = 'bram') => ({ v: 2, reset: 0, t: 0, at: 0, hero, alts: {}, lvl: 1, xp: 0, gold: 0, hp: -1, x: WP(2, 47)[0], z: WP(2, 47)[1], ry: 0.9, wv: 4, q: {}, bag: [], eq: { w: Object.assign({}, HERO(hero).start.w), a: Object.assign({}, HERO(hero).start.a), c: null }, pot: 3, lant: [], beacon: 0, tal: [], evo: {}, bar: Array(NSLOT).fill(null), opt: { mute: 0, gfx: 0 }, tut: 0, kills: 0, deaths: 0, app: null, hat: 0, mount: 0, home: 'Hollowmere', homeAt: 0, tw: ['Hollowmere'] });
 // what belongs to one hero; the rest of the save is shared by all of them
-const CHAR = ['hat', 'mount', 'home', 'homeAt', 'tw', 'app', 'lvl', 'xp', 'gold', 'hp', 'x', 'z', 'ry', 'q', 'bag', 'eq', 'pot', 'lant', 'beacon', 'tal', 'evo', 'bar', 'kills', 'deaths'];
+const CHAR = ['wv', 'hat', 'mount', 'home', 'homeAt', 'tw', 'app', 'lvl', 'xp', 'gold', 'hp', 'x', 'z', 'ry', 'q', 'bag', 'eq', 'pot', 'lant', 'beacon', 'tal', 'evo', 'bar', 'kills', 'deaths'];
 // Dec 25: the Homeward Lantern in your bag takes you to your home town; the elder of each town can make it your home.
 // It works once every 10 minutes, timed by the clock, so closing the game or switching devices doesn't reset the wait.
 const HOMES = { maren: 'Hollowmere', hedda: 'Wayrest', brannoc: 'Frostwatch', hesk: 'Kettlehearth', maudrey: 'Murkholm', saffa: 'Dunehold', nadira: 'Palmwell' };
@@ -107,13 +107,17 @@ function clean(d) {
   if (d.alts && typeof d.alts === 'object') for (const [k, v] of Object.entries(d.alts)) { const h = okHid(k, v && v.app) ? k : OLD_CLS[k]; if (h && h !== hid && v && typeof v === 'object' && !s.alts[h]) s.alts[h] = charOf(cleanChar(v, h)); }
   return s;
 }
+const strayed = (x, z) => typeof x !== 'number' || typeof z !== 'number' || !isFinite(x + z) || !(Math.abs(x) <= EXT && z > ZMIN && z < ZE || x > EXT && x <= 3400 && caveInside(x, z, 0.4));
 function cleanChar(d, hero) {
   const s = fresh(hero);
+  // Jan 1: heroes not being played were kept without the mark of today's map (wv), so every opening moved them as if they came from the
+  // smaller map, 5.5 times further each time, until pressing Play froze the game. Every hero saved since Dec 24 has one of these fields
+  const wv = d.wv !== undefined ? d.wv : ['app', 'tw', 'home', 'mount'].some(k => k in d) ? 4 : undefined;
   const num = (v, a, b, def) => { v = +v; return isFinite(v) ? clamp(v, a, b) : def; };
   s.app = cleanApp(d.app);
   s.reset = num(d.reset, 0, 9e15, s.reset); s.t = Math.floor(num(d.t, 0, 1e9, 0)); s.at = num(d.at, 0, 9e15, 0);
   s.lvl = Math.floor(num(d.lvl, 1, MAX_LVL, 1)); s.xp = Math.floor(num(d.xp, 0, 1e7, 0)); s.gold = Math.floor(num(d.gold, 0, 1e8, 0));
-  s.hp = num(d.hp, -1, 1e5, -1); s.x = num(d.x, -EXT, 3400, s.x); if (s.x > EXT && !caveInside(s.x, num(d.z, -9e9, 9e9, 0), 0.4)) { const m = MOUTH('warren'); s.x = m.x + m.dx * 6; d.z = m.z + m.dz * 6; } s.z = num(d.z, ZMIN, s.x > EXT ? 9000 : ZE, s.z); if (d.wv !== 4 && typeof d.x === 'number' && typeof d.z === 'number') { const [dx, dz] = d.wv === 3 ? OLD3.U(d.x, d.z) : d.wv === 2 ? OLD2.U(d.x, d.z) : [d.x, d.z], [wx, wz] = WP(dx, dz); s.x = wx; s.z = wz; } s.wv = 4; // move saves from earlier, smaller layouts to the same spot
+  s.hp = num(d.hp, -1, 1e5, -1); s.x = num(d.x, -EXT, 3400, s.x); if (s.x > EXT && !caveInside(s.x, num(d.z, -9e9, 9e9, 0), 0.4)) { const m = MOUTH('warren'); s.x = m.x + m.dx * 6; d.z = m.z + m.dz * 6; } s.z = num(d.z, ZMIN, s.x > EXT ? 9000 : ZE, s.z); if (wv !== 4 && typeof d.x === 'number' && typeof d.z === 'number') { const [dx, dz] = wv === 3 ? OLD3.U(d.x, d.z) : wv === 2 ? OLD2.U(d.x, d.z) : [d.x, d.z], [wx, wz] = WP(dx, dz); s.x = wx; s.z = wz; } s.wv = 4; // move saves from earlier, smaller layouts to the same spot
   s.ry = num(d.ry, -99, 99, 0); s.hat = num(d.hat, 0, 9e15, 0); s.home = HOME_TOWNS.includes(d.home) ? d.home : 'Hollowmere'; s.homeAt = num(d.homeAt, 0, 9e15, 0); s.tw = ['Hollowmere', ...(Array.isArray(d.tw) ? d.tw.filter(t => TOWN_ORDER.includes(t) && t !== 'Hollowmere') : [])].filter((t, i, a) => a.indexOf(t) === i); s.mount = d.mount ? 1 : 0; // Dec 25: the riding frog stays yours once Jory gives it to you
   if (d.q && typeof d.q === 'object') for (const q of QUESTS) { const e = d.q[q.id]; if (e && (e.s === 1 || e.s === 2)) { s.q[q.id] = { s: e.s, c: q.obj.map((o, i) => clamp(Math.floor(+(e.c || [])[i]) || 0, 0, o.n)) }; if (e.s === 1 && Array.isArray(e.k)) s.q[q.id].k = [...new Set(e.k.map(v => Math.floor(+v)).filter(v => v >= 0 && v < 99))]; } }
   if (Array.isArray(d.bag)) s.bag = d.bag.map(cleanItem).filter(Boolean).map(canonW).slice(0, 40);
@@ -128,6 +132,7 @@ function cleanChar(d, hero) {
   if (Array.isArray(d.lant)) s.lant = [...new Set(d.lant.map(v => Math.floor(+v)).filter(v => v >= 0 && v < LANTERNS.length))];
   s.beacon = d.beacon ? 1 : 0; s.tut = Math.floor(num(d.tut, 0, 99, 0)); s.kills = Math.floor(num(d.kills, 0, 1e9, 0)); s.deaths = Math.floor(num(d.deaths, 0, 1e9, 0));
   if (d.opt && typeof d.opt === 'object') { s.opt.mute = d.opt.mute ? 1 : 0; s.opt.gfx = clamp(Math.floor(+d.opt.gfx) || 0, 0, 2); if (typeof d.opt.mpName === 'string') s.opt.mpName = d.opt.mpName.replace(/[\u0000-\u001f]/g, '').slice(0, 18); }
+  if (wv === 4 && strayed(d.x, d.z)) { const t = s.tw.length > 1 ? s.tw[s.tw.length - 1] : s.q.ds0_0 ? 'Dunehold' : s.home; [s.x, s.z] = homeSpot(t); s.hp = -1; } // lost off the map: wakes by the elder of the last town they reached
   return s;
 }
 // Dec 24: heroes sync between devices through the Ad killer player's GitHub saves. Two saves are merged hero by hero: each hero
