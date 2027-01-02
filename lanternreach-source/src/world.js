@@ -128,6 +128,7 @@ function pathDistD(x, z) {
   return best * S(x, z); // in world steps, so roads keep their width where the land is stretched
 }
 // the world-facing versions take world positions
+export const DOORS = []; // every house: [x, z, turn, size]; its door looks to (sin turn, cos turn)
 export const pathDist = (x, z) => { const [a, b] = U(x, z); return pathDistD(a, b); };
 export const inBounds = (x, z, lim) => { if (x > CAVE_X0) return caveInside(x, z, 1.5); if (inTubeArea(x, z)) return false; const [a, b] = U(x, z); if (b > DPASS_N) return b > DPASS_S + 4 && Math.abs(a) <= DXI - (182 - lim) && b <= DZI1 - (182 - lim); return Math.abs(a) <= lim && Math.abs(b < -211 ? b - SZ : b) <= lim; };
 const MTS = [[112, -112, 26, 16], [116, 118, 26, 15], [88, 104, 14, 8], [-104, 120, 24, 15], [-132, -78, 24, 15], [-162, -120, 16, 11], [-60, 96, 12, 6], [130, -40, 16, 9], [-112, -26, 14, 7], [62, 120, 12, 5]];
@@ -806,6 +807,7 @@ export function buildWorld(scene) {
     const c = Math.cos(ry), s = Math.sin(ry);
     for (const d of [-1.4 * sc, 1.4 * sc]) { colliders.push({ x: x + c * d, z: z - s * d, r: 2.3 * sc }); occl.push({ x: x + c * d, z: z - s * d, r: 2.4 * sc, y0: y - 1, y1: y + 5.5 * sc }); }
   }
+  for (const [x, z, ry, , s = 1] of houses.concat(MORE)) DOORS.push([x, z, ry, s]);
   buildHollowmere(stat, houses.slice(0, HOLLOWMERE.length), hAt);
   const block = (x, z, ry, s, kind) => { const c = Math.cos(ry), n = Math.sin(ry); for (const [a, b, q] of COTTAGE_BLOCKS[kind] || []) colliders.push({ x: x + (c * a + n * b) * s, z: z + (c * b - n * a) * s, r: q * s }); }; HOLLOWMERE.forEach((h, i) => block(houses[i][0], houses[i][1], houses[i][2], h.size, h.design));
   const dressed = dressTowns(stat, houses.slice(HOLLOWMERE.length).filter(h => !inCity(h[0], h[1])).concat(MORE), hAt, (x, z) => { const [a, b] = U(x, z), r = region(a, b); return b > 204 ? 'desert' : r === 'swamp' || r === 'fen' ? 'marsh' : r === 'ridge' ? 'north' : 'vale'; }); for (const q of dressed) for (const kind in q.by) for (const [x, z, ry, , s] of q.by[kind]) block(x, z, ry, s, kind);
