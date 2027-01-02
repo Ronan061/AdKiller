@@ -113,7 +113,8 @@ body.flon .ab:not(.flk),body.flon #jump,body.flon #talk{opacity:.22;transition:o
 .ft.xp{color:#c8a6ff;font-size:14px}
 .ft.gold{color:var(--gold2);font-size:14px}
 /* toasts */
-#toasts{position:absolute;left:50%;top:41%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;width:min(420px,86vw)}
+#hud.off~#toasts{display:none}body:has(.sheet:not([hidden])) #toasts{top:auto;bottom:calc(var(--sb) + 20px)}body:has(.sheet:not([hidden])) .toast{background:#14180f;box-shadow:0 2px 14px #000}
+#toasts{position:fixed;z-index:12;pointer-events:none;left:50%;top:41%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;width:min(420px,86vw)}
 .toast{padding:6px 12px;border-radius:12px;background:rgba(10,14,10,.78);border:1px solid var(--line);font-size:13px;text-align:center;animation:tin .25s ease-out}
 .toast.q{color:var(--gold2)}.toast.g{color:#9fe79a}.toast.r{color:#ff9f8a}
 .toast .c1{color:#fff}.toast .c2{color:var(--green)}.toast .c3{color:var(--blue)}.toast .c4{color:var(--purple)}.toast .c0{color:#a8a8a8}
@@ -284,7 +285,6 @@ body.flon .ab:not(.flk),body.flon #jump,body.flon #talk{opacity:.22;transition:o
     </div>
   </div>
   <div id="qt"></div>
-  <div id="toasts" aria-live="polite"></div>
   <div id="big"><div class="a" id="biga"></div><div class="b" id="bigb"></div></div>
   <div id="joyhint">Drag here<br>to walk</div>
   <div id="joy"><i></i></div>
@@ -329,6 +329,7 @@ body.flon .ab:not(.flk),body.flon #jump,body.flon #talk{opacity:.22;transition:o
   </div>
 </div></div>
 
+<div id="toasts" aria-live="polite"></div>
 <div class="sheet" id="dlg" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="dlgName"><button class="x" data-close aria-label="Close">×</button><h2 id="dlgName"></h2><div class="who" id="dlgWho"></div><div id="dlgBody"></div></div></div>
 <div class="sheet" id="bag" hidden><div class="card" role="dialog" aria-modal="true" aria-label="Bag"><button class="x" data-close aria-label="Close">×</button><h2 id="bagTitle">Gear &amp; Bag</h2><div class="who" id="bagSub"></div><div id="bagBody"></div></div></div>
 <div class="sheet" id="log" hidden><div class="card" role="dialog" aria-modal="true" aria-label="Quest log"><button class="x" data-close aria-label="Close">×</button><h2>Quest Log</h2><div id="logBody"></div></div></div>

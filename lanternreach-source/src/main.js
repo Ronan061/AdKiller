@@ -1013,7 +1013,8 @@ function completeQuest(q) {
 let shopMode = false;
 let shopWho = 'Tobbin', shopId = 'tobbin';
 const curShop = () => SHOPS[shopId] || SHOP;
-const homeLeft = () => Math.max(0, (S.homeAt || 0) + HOME_CD - Date.now());
+const homeLeft = () => (S.homeAt || 0) > Date.now() + 60000 ? 0 : Math.max(0, (S.homeAt || 0) + HOME_CD - Date.now()); // a time in the future comes from a device whose clock was wrong: it must not keep the lantern dim
+const homeWhy = () => { const m = Math.ceil(homeLeft() / 60000); return player.dead ? 'Not while you are down.' : m > 0 ? `Ready again in ${m} minute${m === 1 ? '' : 's'}.` : player.inCombat ? 'Not while you are fighting. Close the bag, get clear of the fight and try again.' : ''; };
 function homeSpot(t) { const id = Object.keys(HOMES).find(k => HOMES[k] === t), n = npcs.find(x => x.id === id), sh = n ? { x: n.x + Math.sin(n.ry) * 3, z: n.z + Math.cos(n.ry) * 3 } : SHRINE; let a = 0; /* you arrive in front of the town's elder */ for (let i = 0; i < 12; i++) { a = i * 0.52 + 1.6; const [x, z] = collide(sh.x + Math.sin(a) * 3.2, sh.z + Math.cos(a) * 3.2, 0.5); if (!deep(x, z)) return [x, z, a]; } return [sh.x, sh.z, 0]; }
 function useHome() {
   const left = homeLeft(); if (left > 0) { const m = Math.ceil(left / 60000); toast(`The Homeward Lantern is still dim. Ready in ${m} minute${m === 1 ? '' : 's'}.`, 'r', 2400); return; }
@@ -1038,7 +1039,7 @@ function renderBag() {
     h += '</div>';
     if (S.bag.some(it => it.k === 'j')) h += `<div class="btnrow"><button class="btn alt" id="sellJunk">Sell all junk (${S.bag.filter(i => i.k === 'j').reduce((a, i) => a + itemValue(i), 0)} gold)</button></div>`;
   } else {
-    { const left = homeLeft(), m = Math.ceil(left / 60000); h += `<h3>Homeward Lantern</h3><div class="items"><div class="it">${itemSquare({ k: 'home', r: 3 })}<div class="nm2"><span class="r3">Homeward Lantern</span><div class="st">Takes you home to ${esc(S.home)}. ${left > 0 ? 'Ready again in ' + m + ' minute' + (m === 1 ? '' : 's') + '.' : 'Ready to use.'}</div></div><button class="btn small${left > 0 ? ' alt' : ''}" id="useHome">Use</button></div></div>`; }
+    { const left = homeWhy(); h += `<h3>Homeward Lantern</h3><div class="items"><div class="it">${itemSquare({ k: 'home', r: 3 })}<div class="nm2"><span class="r3">Homeward Lantern</span><div class="st">Takes you home to ${esc(S.home)}. ${left || 'Ready to use.'}</div></div><button class="btn small${left ? ' alt' : ''}" id="useHome">Use</button></div></div>`; }
     h += '<h3>Equipped</h3><div class="slots">';
     for (const [k, nm] of [['w', 'Weapon'], ['a', 'Armor'], ['c', 'Charm']]) { const it = S.eq[k]; h += `<div class="slot"><div class="k">${nm}</div>${it ? `${itemSquare(it, wicon(it))}<div class="nme r${it.r}">${esc(dname(it))}</div><div class="st">${esc(itemStat(it))}</div>` : emptySquare(k) + '<div class="st">Empty</div>'}</div>`; }
     h += '</div>';
