@@ -4,7 +4,7 @@ const TAU = Math.PI * 2, WHITE = 'white', mix = (a, b, t) => a.map((q, i) => q +
 const flat = (k) => k.rect(WHITE, 0.5, 0.5, 0.5, 0.5); // one point of the picture: its grain would repeat in every facet and show as patchwork
 const skin = (k, R, C) => { const uv = flat(k), n = R[0].length; for (let j = 0; j + 1 < R.length; j++) for (let i = 0; i < n; i++) { const q = (i + 1) % n; k.face([R[j][q], R[j][i], R[j + 1][i], R[j + 1][q]], uv, [C[j][q], C[j][i], C[j + 1][i], C[j + 1][q]]); } }; // rings from foot to top, a colour for every point
 const same = (c, n) => Array.from({ length: n }, () => c);
-const stem = (k, P, r0, r1, lo, hi, tip, n = 5) => { // one bent branch with a rounded, glowing bud
+export const stem = (k, P, r0, r1, lo, hi, tip, n = 5) => { // one bent branch with a rounded, glowing bud
   const m = P.length - 1, R = P.map((p, j) => { const d = unit(sub(P[Math.min(m, j + 1)], P[Math.max(0, j - 1)])), x = unit([d[1], -d[0], 0.001]), y = cross(x, d), q = r0 + (r1 - r0) * (j / m); return Array.from({ length: n }, (_, i) => add(p, mul(x, Math.cos((i / n) * TAU) * q), mul(y, Math.sin((i / n) * TAU) * q))); });
   k.smooth(); skin(k, R, P.map((_, j) => same(mix(lo, hi, j / m), n))); k.g = 0; if (!tip) return;
   const d = unit(sub(P[m], P[m - 1])), e = add(P[m], mul(d, r1 * 1.9)), B = R[m].map((q) => add(P[m], mul(sub(q, P[m]), 1.35), mul(d, r1 * 0.5))), uv = flat(k); k.with({ glow: true }, () => { for (let i = 0; i < n; i++) { const q = (i + 1) % n; k.face([R[m][q], R[m][i], B[i], B[q]], uv, mul(tip, 0.6)); k.face([B[q], B[i], e], uv.slice(0, 3), [mul(tip, 0.8), mul(tip, 0.8), tip]); } });
