@@ -7,6 +7,7 @@ import { houseMaterials } from './village.js';
 import { CUTSTONE } from './cavern-assets.js';
 import { GATES, Mason, WOODEN, standing } from './gates.js';
 import { blaze } from './fires.js';
+import { bone, skull } from './skulls.js';
 import { ROOM_LAMP, makeRooms, roomScale, roomSize } from './rooms.js';
 
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
@@ -86,9 +87,7 @@ class Heap { // skin: 0 floor, 1 wall, 2 roof
 const ONE = [1, 1, 1], whole = (job) => { let q; do q = job.next(); while (!q.done); return q.value; }; // work that is cut in slices, done in one go
 
 /* ---------- things that stand, lie and hang in caves ---------- */
-const bone = (k, a, b, r, col = [1.5, 1.42, 1.22]) => k.with({ tint: col }, () => { const d = unit(sub(b, a)); k.tube(a, b, r * 0.8, r * 0.8, 5, WHITE); for (const [p, s] of [[a, 1], [b, -1]]) k.blob(add(p, mul(d, s * r * 0.3)), r * 1.55, col, 0.9, 5, 3, 0.2); });
 const curve = (k, P, r0, r1, col, n = 6, tile = WHITE) => k.with({ tint: col }, () => { const N = P.length - 1; for (let i = 0; i < N; i++) k.tube(P[i], P[i + 1], mix(r0, r1, i / N), mix(r0, r1, (i + 1) / N), n, tile, { smooth: true }); });
-const skull = (k, c, s, yaw = 0, col = [1.55, 1.45, 1.22]) => { const f = (x, y, z) => add(c, [(x * Math.cos(yaw) + z * Math.sin(yaw)) * s, y * s, (-x * Math.sin(yaw) + z * Math.cos(yaw)) * s]); k.blob(f(0, 0.24, 0), 0.23 * s, col, 0.92, 8, 5, 0.04); k.box(f(0, 0.09, 0.13), [0.2 * s, 0.13 * s, 0.18 * s], WHITE, yaw, 'xXyYzZ', 0.8); k.with({ tint: [0.05, 0.04, 0.04] }, () => { for (const e of [-1, 1]) k.blob(f(e * 0.085, 0.23, 0.185), 0.055 * s, [0.05, 0.04, 0.04], 1, 6, 4, 0.05); k.box(f(0, 0.155, 0.222), [0.035 * s, 0.05 * s, 0.02 * s], WHITE, yaw, 'xXyYzZ', 0.3); }); };
 const flame = (k, c, h, cols) => { (k.fires || (k.fires = [])).push([c, h, cols]); }; // only marked here; fires.js draws them where the piece ends up
 const burn = (k, out, x, y, z, ry = 0, s = 1) => { const cs = Math.cos(ry), sn = Math.sin(ry); for (const [[a, b, d], h, cols] of k.fires || []) out.push([x + (a * cs + d * sn) * s, y + (b - h * 0.08) * s, z + (d * cs - a * sn) * s, h * s * 1.05, h * s * 1.6, [mul(cols[0], 0.55), mul(cols[1], 0.5)], h > 0.4 ? 2 : 1]); };
 const candle = (k, c, h, cols) => { k.with({ tint: [1.7, 1.55, 1.25] }, () => { k.tube(c, add(c, [0, h, 0]), 0.085, 0.07, 7, WHITE); k.tube(add(c, [0.05, 0, 0.03]), add(c, [0.07, h * 0.55, 0.04]), 0.04, 0.025, 5, WHITE); }); flame(k, add(c, [0, h, 0]), 0.2, cols); };
